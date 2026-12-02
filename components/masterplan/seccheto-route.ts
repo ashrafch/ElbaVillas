@@ -1,0 +1,85 @@
+import { CatmullRomCurve3, MathUtils, Vector3 } from "three"
+
+export type Building = "D" | "E"
+type Point = [number, number, number]
+type Key = [progress: number, eye: Point, aim: Point, lens: number]
+
+// All survey and render coordinates are Blender metres. glTF is Y-up.
+const world = ([x, y, z]: Point) => new Vector3(x, z, -y)
+export const roofPoints = { D: world([-11, -31, 13.57158]), E: world([11.23, -30.42, 13.19275]) }
+
+const wide: Key = [0, [-65, -59, 45], [1, -29, 6], 39]
+const d: Key[] = [
+  wide,
+  [.42, [-46, -66, 26], [-7, -30, 8], 39],
+  [1, [-24, -61, 11], [-11, -31, 8.3], 39],
+  [1.45, [-16, -45, 7.25], [-13.7, -32, 7.1], 29],
+  [1.8, [-13.87, -37.9, 6.96], [-13.6, -32, 6.9], 25],
+  [2, [-13.74, -34.4, 6.96], [-13.55, -29.8, 6.8], 24],
+  [2.28, [-13.67, -33.28, 6.96], [-13.6, -29.6, 6.65], 23],
+  [2.6, [-13.3, -32.55, 6.96], [-14, -29.6, 6.35], 23],
+  [3, [-12.37, -32.59, 6.96], [-14.32, -29.56, 6.05], 23],
+]
+const e: Key[] = [
+  wide,
+  [.38, [-35, -72, 32], [8, -30, 7.2], 39],
+  [.72, [3, -71, 18], [13, -29, 7.5], 39],
+  [1, [29, -62, 12], [15, -29, 7.5], 39],
+]
+
+// Separate curve at the surveyed living pose keeps every phase-one sample intact.
+// The three runs follow the tread centres of meshes 142–174, with the eye above them.
+const interior: Key[] = [
+  d[d.length - 1],
+  [3.18, [-12.12,-31.55,6.98], [-14.45,-29.4,6.25], 22],
+  [3.37, [-12.2,-29.15,6.99], [-15.36,-28.3,6.7], 21],
+  [3.54, [-12.88,-27.86,6.99], [-16,-27.89,6.9], 21],
+  [3.76, [-14.78,-27.91,7.14], [-17.07,-26.54,7.49], 21],
+  [4, [-15.94,-27.92,7.11], [-17.19,-27.62,6.41], 18],
+  [4.16, [-16.77,-27.85,7.64], [-17.52,-27.22,6.88], 18],
+  [4.27, [-17.26,-27.76,7.89], [-17.39,-26.44,7.04], 18],
+  [4.49, [-17.24,-26.62,8.53], [-17.12,-25.34,7.61], 18],
+  [4.65, [-17.12,-25.61,9.09], [-16.18,-25.42,8.31], 18],
+  [4.82, [-16.34,-25.58,9.54], [-15.13,-25.62,8.92], 18],
+  [5, [-15.13,-25.69,10.13], [-14.72,-26.94,9.76], 19],
+  [5.17, [-14.84,-26.75,10.13], [-14.34,-28.16,10.05], 19],
+  [5.31, [-14.7,-28.03,10.13], [-13.48,-28.44,10.0], 19],
+  [5.43, [-14.19,-28.13,10.13], [-13.1,-28.95,9.79], 20],
+  [5.57, [-13.92,-28.55,10.13], [-13.06,-29.13,9.55], 20],
+  [5.79, [-13.94,-30.34,10.13], [-12.84,-29.11,9.43], 22],
+  [6, [-13.72,-31.78,10.12], [-12.9,-28.95,9.34], 22],
+  [6.18, [-13.51,-31.53,10.12], [-11.9,-30.92,9.9], 22],
+  [6.34, [-13.49,-31.51,10.12], [-12.68,-32.62,10.03], 23],
+  [6.47, [-13.52,-31.76,10.10], [-13.46,-34.54,10.06], 23],
+  [6.59, [-13.53,-32.22,10.10], [-13.53,-35.14,10.05], 23],
+  [6.79, [-13.49,-33.95,10.14], [-15.44,-42,9.65], 24],
+  [7, [-13.2,-36.5,10.18], [-19,-56,6.9], 24],
+  [7.4, [-13.18,-36.77,10.22], [-19,-56,8.64], 27],
+]
+
+export const coastPose = 7.4
+
+function rail(keys: Key[]) {
+  const eyes = new CatmullRomCurve3(keys.map(k => world(k[1])))
+  const aims = new CatmullRomCurve3(keys.map(k => world(k[2])))
+  return (position: number, eye: Vector3, aim: Vector3) => {
+    const next = keys.findIndex((k, i) => i > 0 && position <= k[0])
+    const i = next < 0 ? keys.length - 2 : next - 1
+    const a = keys[i], b = keys[i + 1]
+    const fraction = MathUtils.clamp((position - a[0]) / (b[0] - a[0]), 0, 1)
+    const t = (i + fraction) / (keys.length - 1)
+    eyes.getPoint(t, eye)
+    aims.getPoint(t, aim)
+    return MathUtils.lerp(a[3], b[3], fraction)
+  }
+}
+const approachD = rail(d)
+const upstairsD = rail(interior)
+export const sampleRoute = {
+  D: (p: number, eye: Vector3, aim: Vector3) => (p <= 3 ? approachD : upstairsD)(p, eye, aim),
+  E: rail(e),
+}
+
+export function sashOffset(position: number, building: Building) {
+  return building === "D" ? MathUtils.smoothstep(position, 1.65, 2.08) : 0
+}

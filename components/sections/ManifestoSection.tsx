@@ -47,7 +47,7 @@ export function ManifestoSection() {
   const inView = useInView(ref, { once: true, margin: "-15%" })
 
   return (
-    <section ref={ref} className="relative bg-[#172522]">
+    <section ref={ref} id="manifesto" tabIndex={-1} className="relative scroll-mt-18 bg-[#172522]">
       {/* Content area */}
       <div className="container-premium pt-20 pb-14 lg:pt-28 lg:pb-20">
         <div className="mx-auto max-w-5xl">

@@ -1,6 +1,5 @@
-import { MasterplanExplorer } from "@/components/masterplan/MasterplanExplorer"
-import { villas } from "@/lib/villas"
+import { SecchetoVisit } from "@/components/masterplan/SecchetoVisit"
 
 export function HeroSection() {
-  return <MasterplanExplorer plots={villas.map(({ id, name }) => ({ id, name }))} />
+  return <SecchetoVisit />
 }

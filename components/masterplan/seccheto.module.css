@@ -1,0 +1,60 @@
+.track { height: calc(100svh + var(--stops) * 90svh); background: #172522; overflow-anchor:none; }
+.stage { position: sticky; top: 0; height: 100svh; min-height: 390px; isolation: isolate; overflow: hidden; color: #fff9ee; background: #172522; }
+.layer,.shade,.frame { position: absolute; inset: 0; }
+.layer img { object-fit: cover; object-position: center; }
+.pinPlane { position:absolute; top:50%; left:50%; width:max(100%,160svh,624px); aspect-ratio:8/5; transform:translate(-50%,-50%); pointer-events:none; }
+.projectedPins,.canvas { position:absolute; inset:0; pointer-events:none; }
+.canvas canvas { width:100%; height:100%; display:block; }
+.coast { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+.fullscreen { display:flex; align-items:center; gap:8px; padding:8px 12px; color:#fff9ee; background:#172522a6; border:1px solid #fff9ee70; }
+.meta { align-items:center; }
+.pin { position:absolute; transform:translate(-50%,-50%); pointer-events:auto; cursor:pointer; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; border:1px solid #fcf1d2b3; color:#fff9ee; background:#172522df; box-shadow:0 0 0 4px #17252236; font-size:14px; }
+.pin:hover,.pin:focus-visible { background:#efe7d8; color:#172522; }
+.shade { background: linear-gradient(180deg,#091814a8,transparent 23%,transparent 42%,#081911b8 83%,#101e18f2); }
+.stage[data-view="costa"] .shade { background: linear-gradient(180deg,#12261c70,transparent 30%,#17252266 65%,#0d1e1a); }
+.frame { display: flex; flex-direction: column; padding: 98px clamp(20px,5.4vw,108px) max(18px,3vh); pointer-events: none; }
+.meta { display: flex; justify-content: space-between; font-size: 10px; text-transform: uppercase; letter-spacing: .22em; text-shadow: 0 1px 5px #172522; }
+.body { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 24px 0 clamp(20px,4vh,58px); }
+.caption .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .23em; }
+.title { font: 500 clamp(54px,7vw,118px)/1 var(--font-heading),Georgia,serif; letter-spacing: -.05em; margin: 4px 0 9px; }
+.title span { color: #e7c89c; }
+.caption p { font-size: 15px; }
+.actions,.types,.foot,.stops,.cta { display: flex; align-items: center; gap: 12px; }
+.actions { flex-wrap: wrap; justify-content: flex-end; }
+.frame button,.frame a { pointer-events: auto; cursor: pointer; }
+.types { gap: 0; }
+.types button,.cta { padding: 12px 18px; border: 1px solid #fff9ee70; font-size: 13px; background: #172522a6; }
+.types button+button { border-left: 0; }
+.types button[aria-pressed="true"],.cta { background: #f7f1e7; color: #172522; }
+.foot { border-top: 1px solid #f7f1e760; padding-top: 12px; gap: 21px; }
+.foot>button { padding: 10px; } .foot>button:disabled { opacity:.35; cursor:default; }
+.stops { flex: 1; align-items: stretch; gap: 6px; }
+.chapterSelect { display:none; }
+.stops button { text-align: left; flex: 1; min-height: 40px; font-size: 11px; }
+.stops i { display: block; height: 2px; margin-bottom: 6px; background: #ffffff52; }
+.stops [aria-current] i,.stops button:hover i { background: #f2d3a2; }
+.map { padding: 8px 0; font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
+.frame :is(button,a):focus-visible { outline: 2px solid #ffe6bc; outline-offset: 3px; }
+@media(max-width:760px) {
+  .frame { padding-top: 87px; }
+  .body { flex-direction: column; align-items:flex-start; gap:18px; }
+  .actions { justify-content: flex-start; gap: 8px; }
+  .stops span { display:none; }
+  .foot { gap:8px; }
+  .stops { display:none; }
+  .chapterSelect { display:block; pointer-events:auto; flex:1; min-width:0; background:#172522dd;
+    color:#fff9ee; border:1px solid #fff9ee70; min-height:40px; padding:0 6px; font-size:12px; }
+  .chapterSelect:focus-visible { outline:2px solid #ffe6bc; outline-offset:2px; }
+  .stage:not([data-view="aerea"]) .title { font-size:clamp(39px,11vw,56px); }
+  .map { font-size:11px; white-space:nowrap; }
+  .types button,.cta { padding:11px 12px; }
+  .meta { font-size:9px; }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .stage { min-height:300px; }
+  .frame { padding:78px 18px 8px; }
+  .title { font-size:42px; }
+  .body { flex-direction:row; align-items:flex-end; padding:4px 0 6px; }
+  .foot { padding-top:2px; }
+}
+@media(prefers-reduced-motion:reduce) { .track { height:auto; } .stage { position:relative; } }
