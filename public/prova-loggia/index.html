@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Camera D, loggia e mare · Seccheto</title>
+<link rel="stylesheet" href="prova.css">
+<main>
+  <section class="stage" aria-label="Studio della luce diurna">
+    <header><span>Elba Luce Villas</span><button id="open-pairs">Tre confronti</button></header>
+    <figure>
+      <video id="film" muted playsinline preload="metadata" poster="camera-dopo.webp"
+             aria-label="Dalla camera del primo piano alla loggia e alla costa di Seccheto"></video>
+      <img id="still" src="camera-dopo.webp" alt="Vista dal piede del letto verso la testiera" hidden>
+    </figure>
+    <footer>
+      <div class="caption"><div><small>Seccheto / Tipo D</small><h1 id="place">La camera</h1></div>
+        <p id="note">Scorri per percorrere la stanza in entrambi i sensi.</p></div>
+      <input id="position" type="range" min="0" max="182" step="1" value="0" aria-label="Posizione nella sequenza">
+      <nav aria-label="Scegli una posa"><button data-frame="0">Camera</button><button data-frame="44">Soglia</button>
+        <button data-frame="94">Loggia</button><button data-frame="125">Costa</button></nav>
+    </footer>
+  </section>
+</main>
+<dialog aria-labelledby="pair-title">
+  <div class="dialog-head"><h2 id="pair-title">Confronto di luce e materiali</h2><button id="close-pairs">Chiudi</button></div>
+  <nav aria-label="Posa di confronto"><button data-pair="camera">Camera</button><button data-pair="soglia">Soglia</button>
+    <button data-pair="loggia">Loggia</button></nav>
+  <figure><img id="pair-image" src="camera-dopo.webp" alt="Camera, dopo"></figure>
+  <div class="versions"><button data-look="prima">Prima</button><button data-look="dopo">Dopo</button></div>
+</dialog>
+<script type="module" src="prova.js"></script>
+</html>
