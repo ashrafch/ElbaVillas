@@ -29,6 +29,42 @@ const e: Key[] = [
   [1, [29, -62, 12], [15, -29, 7.5], 39],
 ]
 
+// Type E uses the nine surveyed terrace points, including the sampled threshold.
+const terraceE: Key[] = [
+  e[e.length - 1],
+  [1.22, [25.4,-51,9.3], [18.4,-31.6,6.6], 34],
+  [1.47, [22.75,-42.7,7.15], [18.4,-31.6,6.45], 29],
+  [1.67, [20.15,-37.4,6.53], [18.35,-31.1,6.39], 25],
+  [1.82, [19.23,-34.65,6.49], [18.1,-30.3,6.4], 23],
+  [1.92, [18.82,-32.42,6.49], [18,-29.4,6.39], 22],
+  [2, [18.60,-31.67,6.49], [18.2,-28.6,6.38], 22],
+  [2.4, [18.32,-30.65,6.49], [20.15,-28.7,6.25], 21],
+  [3, [17.78,-29.15,6.49], [21.75,-30.3,5.97], 21],
+]
+
+// Tread sequence 253–287 rises from 4.95 to 8.15 m. The final eye stays indoors.
+const upperE: Key[] = [
+  terraceE[terraceE.length - 1],
+  [3.23, [18.38,-28.79,6.49], [21,-28.2,6.1], 21],
+  [3.46, [19.11,-27.75,6.49], [20.45,-25.5,6.36], 21],
+  [3.71, [19.47,-26.32,6.49], [20.55,-24.94,6.5], 20],
+  [3.85, [19.54,-25.37,6.49], [21.3,-24.65,6.3], 19],
+  [4, [19.99,-25.06,6.62], [21.41,-24.62,6.08], 18],
+  [4.17, [20.77,-24.80,7.16], [21.63,-25.07,6.58], 18],
+  [4.29, [21.43,-24.71,7.51], [21.72,-25.96,6.95], 18],
+  [4.49, [21.73,-25.74,8.05], [22.06,-26.9,7.52], 18],
+  [4.65, [21.99,-26.84,8.65], [21.35,-27.07,8.14], 18],
+  [4.84, [21.28,-27.06,9.12], [20.14,-27.38,8.68], 19],
+  [5, [20.38,-27.36,9.69], [19.33,-28.42,9.43], 20],
+  [5.16, [19.92,-27.41,9.69], [19.77,-28.46,9.50], 20],
+  [5.28, [19.75,-27.79,9.69], [20.31,-29.44,9.49], 21],
+  [5.38, [19.82,-28.11,9.69], [20.51,-29.95,9.46], 21],
+  [5.53, [20.12,-29.02,9.69], [20.67,-30.55,9.48], 22],
+  [5.66, [20.46,-30.15,9.69], [21.54,-32.02,9.44], 22],
+  [5.81, [21.03,-30.88,9.69], [22.3,-32.89,9.4], 22],
+  [6, [21.96,-32.06,9.69], [24.32,-38.62,8.94], 23],
+]
+
 // Join the interior rail at the selected living-room composition.
 // The three runs follow the tread centres of meshes 142–174, with the eye above them.
 const interior: Key[] = [
@@ -83,11 +119,18 @@ function rail(keys: Key[]) {
 }
 const approachD = rail(d)
 const upstairsD = rail(interior)
+const approachE = rail(e)
+const enterE = rail(terraceE)
+const upstairsE = rail(upperE)
 export const sampleRoute = {
   D: (p: number, eye: Vector3, aim: Vector3) => (p <= 3 ? approachD : upstairsD)(p, eye, aim),
-  E: rail(e),
+  E: (p: number, eye: Vector3, aim: Vector3) => (p <= 1 ? approachE : p <= 3 ? enterE : upstairsE)(p, eye, aim),
 }
 
 export function sashOffset(position: number, building: Building) {
   return building === "D" ? MathUtils.smoothstep(position, 1.65, 2.08) : 0
+}
+
+export function terraceSashE(position: number, building: Building) {
+  return building === "E" ? MathUtils.smoothstep(position, 1.65, 1.91) : 0
 }

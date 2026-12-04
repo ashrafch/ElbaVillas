@@ -35,8 +35,8 @@ export function SecchetoVisit() {
   const index = Math.min(last, Math.round(position))
   const chapter = visit[index]
   const place = index === 0 ? "Il masterplan" : chapter.file === "costa" ? "Il territorio"
-    : building === "E" || index === 1 ? `Seccheto · Tipo ${building}`
-    : index < 4 ? "Tipo D · Piano terra" : index === 4 ? "Tipo D · Dal piano terra al primo" : "Tipo D · Primo piano"
+    : index === 1 ? `Seccheto · Tipo ${building}`
+    : index < 4 ? `Tipo ${building} · Piano terra` : index === 4 ? `Tipo ${building} · Dal piano terra al primo` : `Tipo ${building} · Primo piano`
   const live = ready && !reduced
   const dissolve = Math.min(1, Math.max(0, (position - 7.27) / .37))
   const sceneOpacity = live ? 1 - dissolve * dissolve * (3 - 2 * dissolve) : 0
@@ -57,9 +57,9 @@ export function SecchetoVisit() {
         if (i > 0 && t === 0) return null
         return <div key={item.label} className={styles.layer} style={{ opacity: i === 0 ? 1 : t * t * (3 - 2 * t) }}>
           <picture>
-            {(item.file === "living" || item.file === "camera") &&
+            {(item.file === "living" || item.file === "camera" || (building === "E" && i >= 2)) &&
               <source media="(orientation: portrait)" srcSet={`/seccheto/${item.file}-verticale.jpg`} />}
-            <Image src={shot(item.file, building)} alt={item.detail} fill sizes="100vw" unoptimized
+            <Image src={shot(item.file)} alt={item.detail} fill sizes="100vw" unoptimized
             loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />
           </picture>
         </div>

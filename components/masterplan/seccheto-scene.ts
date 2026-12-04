@@ -8,7 +8,7 @@ import { addSky } from "./scene-materials"
 import { coastalBackdrop } from "./seccheto-backdrop"
 import { studioFinishes } from "./seccheto-finishes"
 import { studioTrees } from "./seccheto-trees"
-import { filmHeightForAspect, roofPoints, sampleRoute, sashOffset, type Building } from "./seccheto-route"
+import { filmHeightForAspect, roofPoints, sampleRoute, sashOffset, terraceSashE, type Building } from "./seccheto-route"
 
 function release(scene: Scene | import("three").Object3D) {
   scene.traverse(obj => {
@@ -44,6 +44,11 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   const stairLight = new PointLight("#ffedcf", 13, 6)
   stairLight.position.set(-16.75,10.5,26.2)
   scene.add(stairLight)
+  const terraceLight = new PointLight("#f4efe5", 11, 8)
+  terraceLight.position.set(19, 7.1, 31.4)
+  const landingLight = new PointLight("#fff2db", 9, 6)
+  landingLight.position.set(20.1, 10.1, 27.1)
+  scene.add(terraceLight, landingLight)
   const sun = new DirectionalLight("#ffe1b3", 2.8)
   sun.target.position.set(0, 5, 28)
   sun.position.set(-38, 57, 78)
@@ -58,6 +63,7 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   const aim = new Vector3(), projected = new Vector3()
   let building: Building = "D", progress = 0, ready = false, disposed = false
   let sash: import("three").Object3D | undefined
+  let sashE: import("three").Object3D | undefined
   const coast = coastalBackdrop(draw)
   const finishes = studioFinishes(draw)
   const trees = studioTrees(draw)
@@ -85,6 +91,8 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
       const t = sashOffset(progress, building)
       sash.position.set(.77 * t, 0, .018 * t)
     }
+    const slide = terraceSashE(progress, building)
+    sashE?.position.set(.85 * slide, 0, -.285 * slide)
     renderer.render(scene, camera)
     for (const id of ["D", "E"] as const) {
       projected.copy(roofPoints[id]).project(camera)
@@ -117,10 +125,13 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
       obj.castShadow = obj.material.name !== "Vetro"
     })
     scene.add(asset)
-    if (name === "modello") sash = asset.getObjectByName("D-anta-terrazzo")
+    if (name === "modello") {
+      sash = asset.getObjectByName("D-anta-terrazzo")
+      sashE = asset.getObjectByName("E-anta-terrazzo")
+    }
   }
-  Promise.all([load("modello"), load("arredo-living"), load("camera-vestita")]).then(() => {
-    if (disposed || renderer.getContext().isContextLost() || !sash) return
+  Promise.all([load("modello"), load("arredo-living"), load("camera-vestita"), load("arredo-e")]).then(() => {
+    if (disposed || renderer.getContext().isContextLost() || !sash || !sashE) return
     ready = true
     renderer.shadowMap.needsUpdate = true
     draw()
