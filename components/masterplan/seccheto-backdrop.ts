@@ -6,7 +6,10 @@ import { coastPose, sampleRoute } from "./seccheto-route"
 export function coastalBackdrop(redraw: () => void) {
   const texture = new TextureLoader().load("/seccheto/costa-poster.webp", redraw)
   texture.colorSpace = SRGBColorSpace
-  const mesh = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: texture, toneMapped: false, fog: false }))
+  const mesh = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({
+    map: texture, toneMapped: false, fog: false, transparent: true, depthWrite: false,
+  }))
+  mesh.renderOrder = -1
   const camera = new PerspectiveCamera()
   const target = new Vector3()
   const lens = sampleRoute.D(coastPose, camera.position, target)

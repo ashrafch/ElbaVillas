@@ -16,17 +16,19 @@ export function studioTrees(redraw: () => void) {
     for (let i = 0; i < uv.count; i++) uv.setX(i, (type + uv.getX(i)) / 4)
     const material = new MeshBasicMaterial({ map: atlas, alphaTest: .39, toneMapped: false })
     const mesh = new InstancedMesh(geometry, material, rows.length)
+    mesh.castShadow = true
     mesh.frustumCulled = false
     group.add(mesh)
     return { mesh, rows }
   })
   return {
     group,
-    orient(eye: Vector3) {
+    orient(eye: Vector3, progress: number) {
       for (const { mesh, rows } of batches) {
         rows.forEach(([, x, y, z, size], i) => {
           dummy.position.set(x, y, z)
           dummy.rotation.y = Math.atan2(eye.x - x, eye.z - z)
+          dummy.rotation.z = .006 * Math.sin(progress * 3 + x * .37 + z * .61)
           dummy.scale.setScalar(size)
           dummy.updateMatrix()
           mesh.setMatrixAt(i, dummy.matrix)

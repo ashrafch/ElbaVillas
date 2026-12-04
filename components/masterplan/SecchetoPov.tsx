@@ -3,6 +3,8 @@
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 
+import { filmHeightForAspect } from "./seccheto-route"
+
 /** Equirectangular Cycles render. Draw only when the view changes. */
 export function SecchetoPov({ src, onClose }: { src: string; onClose: () => void }) {
   const host = useRef<HTMLDivElement>(null)
@@ -32,7 +34,8 @@ export function SecchetoPov({ src, onClose }: { src: string; onClose: () => void
       const camera = new T.PerspectiveCamera(70, 1, .1, 10)
       el.appendChild(renderer.domElement)
       renderer.setPixelRatio(Math.min(1.7, devicePixelRatio))
-      let yaw = 0, pitch = 0, lastX = 0, lastY = 0
+      // Cycles places the optical axis at the equirectangular midpoint (u = .5).
+      let yaw = -Math.PI / 2, pitch = 0, lastX = 0, lastY = 0
       function draw() {
         camera.rotation.order = "YXZ"
         camera.rotation.set(pitch, yaw, 0)
@@ -41,6 +44,7 @@ export function SecchetoPov({ src, onClose }: { src: string; onClose: () => void
       const resize = new ResizeObserver(() => {
         renderer.setSize(el.clientWidth, el.clientHeight)
         camera.aspect = el.clientWidth / Math.max(1, el.clientHeight)
+        camera.fov = T.MathUtils.radToDeg(2 * Math.atan(filmHeightForAspect(camera.aspect) / (2 * 22)))
         camera.updateProjectionMatrix()
         draw()
       })
@@ -72,8 +76,8 @@ export function SecchetoPov({ src, onClose }: { src: string; onClose: () => void
   return <dialog ref={dialog}
     onCancel={onClose} aria-label="Panorama interno" className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-[#172522] text-white">
     <div ref={host} className="h-full w-full cursor-grab touch-none" />
-    {failed && <Image src={src.replace("-360.jpg", ".jpg")} fill unoptimized sizes="100vw"
-      className="object-cover" alt={src.includes("living") ? "Render del soggiorno D" : "Render della camera D"} />}
+    {failed && <picture><source media="(orientation: portrait)" srcSet={src.replace("-360.jpg", "-verticale.jpg")} /><Image src={src.replace("-360.jpg", ".jpg")} fill unoptimized sizes="100vw"
+      className="object-cover" alt={src.includes("living") ? "Render del soggiorno D" : "Render della camera D"} /></picture>}
     <p className="absolute bottom-8 left-1/2 -translate-x-1/2 rounded bg-black/70 px-4 py-2 text-center text-sm">
       {failed ? "Vista fissa dell’ambiente" : "Trascina o usa le frecce per guardarti intorno"}
     </p>

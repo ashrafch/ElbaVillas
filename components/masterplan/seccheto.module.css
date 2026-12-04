@@ -58,3 +58,11 @@
   .foot { padding-top:2px; }
 }
 @media(prefers-reduced-motion:reduce) { .track { height:auto; } .stage { position:relative; } }
+
+@media (max-width: 760px) {
+  .nextInterior { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .stage:is([data-view="living"],[data-view="camera"]) .body { gap:10px; padding-bottom:14px; }
+  .stage:is([data-view="living"],[data-view="camera"]) .shade {
+    background:linear-gradient(180deg,#09181485,transparent 24%,transparent 55%,#102019bf 85%,#102019ef);
+  }
+}

@@ -14,7 +14,7 @@ const dVisit = [
   { title: "Il pianerottolo", label: "Primo piano", file: "pianta", detail: "In cima alla scala, la porta della camera." },
   { title: "La camera", label: "Camera", file: "camera", detail: "Primo piano · Proposta di arredo" },
   { title: "La loggia", label: "Loggia", file: "loggia", detail: "Primo piano · Affaccio indicativo" },
-  { title: "Verso il mare", label: "Costa", file: "costa", detail: "Una ripresa della costa elbana." },
+  { title: "Verso il mare", label: "Costa", file: "costa", detail: "Ripresa del territorio" },
 ] as const
 
 export function visitFor(building: Building) {

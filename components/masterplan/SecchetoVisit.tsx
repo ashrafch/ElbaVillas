@@ -49,14 +49,19 @@ export function SecchetoVisit() {
 
   return <section ref={track} id="home" className={styles.track}
     style={{ "--stops": last } as CSSProperties} aria-label="Visita di Seccheto">
-    <div ref={stage} className={styles.stage} data-view={chapter.file} data-renderer={live ? "webgl" : "poster"}>
+    <div ref={stage} className={styles.stage} data-view={chapter.file} data-motion={reduced ? "reduced" : "scroll"}
+      data-renderer={live ? "webgl" : "poster"}>
       {!live && visit.map((item, i) => {
         if (Math.abs(position - i) > 1.65) return null
         const t = Math.min(1, Math.max(0, (position - i + .81) / .62))
         if (i > 0 && t === 0) return null
         return <div key={item.label} className={styles.layer} style={{ opacity: i === 0 ? 1 : t * t * (3 - 2 * t) }}>
-          <Image src={shot(item.file, building)} alt={item.detail} fill sizes="100vw" unoptimized
+          <picture>
+            {(item.file === "living" || item.file === "camera") &&
+              <source media="(orientation: portrait)" srcSet={`/seccheto/${item.file}-verticale.jpg`} />}
+            <Image src={shot(item.file, building)} alt={item.detail} fill sizes="100vw" unoptimized
             loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />
+          </picture>
         </div>
       })}
       {live && building === "D" && position > 6.35 && <SecchetoCoast progress={position} />}
@@ -93,7 +98,8 @@ export function SecchetoVisit() {
             {index === last ? <a className={styles.cta} href={building === "D" ? "#manifesto" : "#progetto"}>
               {building === "D" ? "Leggi il manifesto" : "Scopri il progetto"} <ArrowDown size={16}/></a>
               : <button className={styles.cta} onClick={() => go(index + 1)}>
-                {index === 0 ? "Inizia la visita" : index === 1 ? "Vai al terrazzo" : index === 2 ? "Entra in soggiorno" : "Continua"} <ArrowRight size={16}/>
+                <span className={chapter.file === "living" || chapter.file === "camera" ? styles.nextInterior : undefined}>
+                {index === 0 ? "Inizia la visita" : index === 1 ? "Vai al terrazzo" : index === 2 ? "Entra in soggiorno" : "Continua"}</span> <ArrowRight size={16}/>
               </button>}
           </div>
         </div>

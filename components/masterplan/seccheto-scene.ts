@@ -8,7 +8,7 @@ import { addSky } from "./scene-materials"
 import { coastalBackdrop } from "./seccheto-backdrop"
 import { studioFinishes } from "./seccheto-finishes"
 import { studioTrees } from "./seccheto-trees"
-import { roofPoints, sampleRoute, sashOffset, type Building } from "./seccheto-route"
+import { filmHeightForAspect, roofPoints, sampleRoute, sashOffset, type Building } from "./seccheto-route"
 
 function release(scene: Scene | import("three").Object3D) {
   scene.traverse(obj => {
@@ -29,14 +29,16 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   scene.fog = new Fog("#c7d2ca", 105, 300)
   addSky(scene)
   const ground = new Mesh(new PlaneGeometry(1400, 1400), new MeshStandardMaterial({ color: "#739999" }))
+  ground.material.depthWrite = false
+  ground.renderOrder = -.5
   ground.rotation.x = -Math.PI / 2
   ground.position.y = -6.2
   scene.add(ground)
-  scene.add(new HemisphereLight("#fff5e3", "#9d9787", 1.7))
-  const windowLight = new PointLight("#fff1da", 17, 7)
-  windowLight.position.set(-14, 7.7, 32.5)
+  scene.add(new HemisphereLight("#f4f4ef", "#aca298", 1.8))
+  const windowLight = new PointLight("#f1f3f5", 6, 8)
+  windowLight.position.set(-13.8, 7.1, 32.8)
   scene.add(windowLight)
-  const upperLight = new PointLight("#fff1da", 20, 7)
+  const upperLight = new PointLight("#f1f3f5", 8, 7)
   upperLight.position.set(-13,10.7,31.7)
   scene.add(upperLight)
   const stairLight = new PointLight("#ffedcf", 13, 6)
@@ -48,7 +50,8 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -39, right: 39, top: 39, bottom: -39, far: 145 })
   sun.shadow.mapSize.set(2048, 2048)
-  sun.shadow.normalBias = .025
+  sun.shadow.normalBias = .014
+  sun.shadow.bias = -.00012
   scene.add(sun, sun.target)
 
   const camera = new PerspectiveCamera(38, 1, .035, 1800)
@@ -65,13 +68,19 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
     camera.lookAt(aim)
     camera.aspect = host.clientWidth / host.clientHeight
     // Match the 8:5 Blender frame on desktop. Keep both roofs in a portrait overview.
-    const filmHeight = MathUtils.lerp(22.5, 31, MathUtils.smoothstep(1 / camera.aspect, 1, 2))
+    const filmHeight = filmHeightForAspect(camera.aspect)
     camera.fov = MathUtils.radToDeg(2 * Math.atan(filmHeight / (2 * lens)))
     camera.updateProjectionMatrix()
-    coast.mesh.visible = building === "D" && progress >= 5.85
-    ground.visible = !coast.mesh.visible
+    // Keep the illustrated sea during the diagonal turn. Introduce the photograph
+    // only once the loggia camera faces inside the plate, including in portrait.
+    const coastalMix = building === "D" ? MathUtils.smoothstep(progress, 6.79, 7.08) : 0
+    coast.mesh.visible = coastalMix > 0
+    coast.mesh.material.opacity = coastalMix
+    ground.visible = coastalMix < 1
     coast.fit(camera.aspect, filmHeight)
-    trees.orient(camera.position)
+    finishes.breeze.value = progress * 5
+    trees.orient(camera.position, progress)
+    renderer.shadowMap.needsUpdate = true
     if (sash) {
       const t = sashOffset(progress, building)
       sash.position.set(.77 * t, 0, .018 * t)
@@ -100,16 +109,17 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
     asset.traverse(obj => {
       if (!(obj instanceof Mesh)) return
       obj.receiveShadow = true
-      if (obj.material instanceof MeshStandardMaterial) finishes.apply(obj.material)
-      obj.castShadow = obj.material.name !== "Vetro"
-      if (obj.material.name === "Vetro") {
-        Object.assign(obj.material, { transparent: true, opacity: .46, depthWrite: false })
+      if (obj.material instanceof MeshStandardMaterial) {
+        const curtain = obj.name.startsWith("Tenda raccolta") || obj.name.startsWith("Tenda_raccolta")
+        if (curtain) obj.material = obj.material.clone()
+        finishes.apply(obj.material, curtain)
       }
+      obj.castShadow = obj.material.name !== "Vetro"
     })
     scene.add(asset)
     if (name === "modello") sash = asset.getObjectByName("D-anta-terrazzo")
   }
-  Promise.all([load("modello"), load("arredo-living"), load("arredo-camera")]).then(() => {
+  Promise.all([load("modello"), load("arredo-living"), load("camera-vestita")]).then(() => {
     if (disposed || renderer.getContext().isContextLost() || !sash) return
     ready = true
     renderer.shadowMap.needsUpdate = true

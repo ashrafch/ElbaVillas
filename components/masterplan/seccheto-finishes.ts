@@ -34,27 +34,76 @@ export function studioFinishes(redraw: () => void) {
   // the batched studio mesh and separately transformed furniture.
   const surfaces: Record<string, [Texture, number, number]> = {
     Legno: [wood, .65, .56], Rovere: [wood, .65, .65],
-    Pietra: [stone, 1.2, .54], Pavimento: [stone, 1.2, .32], Pedate: [stone, .75, .48],
+    Pietra: [stone, 1.2, .54], Pavimento: [wood, .65, .42], Pedate: [stone, .75, .48],
     Travertino: [stone, .8, .38], Pareti: [plaster, .45, .34],
     "Lino écru": [linen, .064, .86], "Tessuto oliva": [linen, .064, .86],
   }
+  const breeze = { value: 0 }
+  surfaces["Betulla · studio"] = surfaces.Rovere
+  surfaces["Lino écru · trama"] = surfaces["Lino écru"]
+  surfaces["Lino salvia · trama"] = surfaces["Tessuto oliva"]
   return {
-    apply(material: MeshStandardMaterial) {
+    breeze,
+    apply(material: MeshStandardMaterial, curtain = false) {
+      if (material.name === "Lino salvia · trama") material.color.set("#9ba290")
+      if (material.name === "Betulla · studio") material.color.set("#ab907b")
+      if (material.name === "Stampa su carta naturale") {
+        material.onBeforeCompile = shader => {
+          shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>",
+            `#include <map_fragment>
+             diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.2126,.7152,.0722))), diffuseColor.rgb, .54);`)
+        }
+        return
+      }
+      if (material.name === "Vetro") {
+        material.transparent = true
+        material.depthWrite = false
+        material.roughness = .13
+        material.onBeforeCompile = shader => {
+          shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `
+            float grazing = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 5.0);
+            vec3 reflected = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
+            vec3 coastSky = mix(vec3(.22,.23,.21), vec3(.71,.76,.79), smoothstep(-.06,.20,reflected.y));
+            outgoingLight = mix(outgoingLight, coastSky, .45 + .48*grazing);
+            diffuseColor.a = .06 + .59*grazing;
+            #include <opaque_fragment>
+          `)
+        }
+        return
+      }
       const surface = surfaces[material.name]
       if (!surface) return
       const [map, metres, weight] = surface
       material.map = map
       material.onBeforeCompile = shader => {
-        shader.vertexShader = "varying vec3 studioPoint;\n" + shader.vertexShader.replace(
-          "#include <begin_vertex>", "#include <begin_vertex>\nstudioPoint = (modelMatrix * vec4(position, 1.)).xyz;")
+        shader.uniforms.studioBreeze = breeze
+        shader.vertexShader = "varying vec3 studioPoint; uniform float studioBreeze;\n" + shader.vertexShader.replace(
+          "#include <begin_vertex>", `#include <begin_vertex>
+            studioPoint = (modelMatrix * vec4(position, 1.)).xyz;
+            ${curtain ? "transformed.z += .035 * pow(clamp((11.11-studioPoint.y)/2.39,0.,1.),1.5) * sin(studioBreeze + studioPoint.x*7.);" : ""}`)
         shader.fragmentShader = "varying vec3 studioPoint;\n" + shader.fragmentShader.replace("#include <map_fragment>", `
           vec3 axis = abs(normalize(cross(dFdx(studioPoint), dFdy(studioPoint))));
           vec2 metric = axis.y > max(axis.x, axis.z) ? studioPoint.xz : (axis.x > axis.z ? studioPoint.zy : studioPoint.xy);
-          diffuseColor.rgb *= mix(vec3(1.), texture2D(map, metric / ${metres.toFixed(3)}).rgb, ${weight.toFixed(2)});
+          vec3 grain = texture2D(map, metric / ${metres.toFixed(3)}).rgb;
+          diffuseColor.rgb *= mix(vec3(1.), grain, ${weight.toFixed(2)});
+          ${material.name === "Pavimento" ? `
+            // Joints in the illustrative floor finish retain a metric scale in perspective.
+            vec2 boards = metric / vec2(.18,1.35);
+            boards.y += .5 * mod(floor(boards.x), 2.);
+            vec2 edge = .5 - abs(fract(boards)-.5);
+            vec2 joint = smoothstep(vec2(0.), fwidth(boards)+vec2(.007,.001), edge);
+            diffuseColor.rgb *= mix(.86, 1., min(joint.x,joint.y));` : ""}
           ${material.name === "Pedate" ? "diffuseColor.rgb *= mix(.70, 1.06, axis.y);" : ""}
+        `).replace("#include <normal_fragment_maps>", `
+          #include <normal_fragment_maps>
+          vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition);
+          vec3 sx = cross(dy, normal), sy = cross(normal, dx);
+          float det = dot(dx,sx);
+          float relief = dot(grain,vec3(.2126,.7152,.0722)) * .0018;
+          normal = normalize(normal - sign(det)*(dFdx(relief)*sx+dFdy(relief)*sy)/max(abs(det),1e-8));
         `)
       }
-      material.customProgramCacheKey = () => `studio-${material.name}`
+      material.customProgramCacheKey = () => `studio-${material.name}-${curtain}`
       material.needsUpdate = true
     },
     dispose() { for (const texture of [wood, stone, plaster, linen]) texture.dispose() },

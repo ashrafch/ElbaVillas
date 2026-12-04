@@ -21,6 +21,6 @@ export function SecchetoCoast({ progress }: { progress: number }) {
   }, [progress])
   return <video ref={ref} className={styles.coast} muted playsInline preload="metadata"
     style={{ transform: `scale(${1 + .45 * Math.min(1, Math.max(0, (8 - progress) / .36))})` }}
-    aria-label="Ripresa della baia dell’Elba" src="/seccheto/costa.mp4" poster="/seccheto/costa-poster.webp"
+    aria-label="Ripresa del territorio" src="/seccheto/costa.mp4" poster="/seccheto/costa-poster.webp"
     onLoadedData={seek} onLoadedMetadata={seek} onSeeked={seek} />
 }

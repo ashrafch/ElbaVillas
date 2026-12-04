@@ -63,8 +63,8 @@ const seccheto = glbNodes("/seccheto/modello.glb")
 for (const name of ["D", "E", "D-tetto", "E-tetto", "D-anta-terrazzo", "Sito"]) {
   assert(seccheto.has(name), `Missing ${name} in the Seccheto GLB`)
 }
-for (const name of ["arredo-camera", "arredo-living"]) assert(glbNodes(`/seccheto/${name}.glb`).size > 0)
-for (const name of ["aerea", "facciata-d", "facciata-e", "living", "pianta", "scala", "camera", "loggia", "living-360", "camera-360"]) {
+for (const name of ["camera-vestita", "arredo-living"]) assert(glbNodes(`/seccheto/${name}.glb`).size > 0)
+for (const name of ["aerea", "facciata-d", "facciata-e", "living", "pianta", "scala", "camera", "loggia", "living-360", "camera-360", "living-verticale", "camera-verticale"]) {
   asset(`/seccheto/${name}.jpg`)
 }
 for (const name of ["betulla", "chiome", "intonaco", "pietra"]) asset(`/seccheto/materiali/${name}.webp`)
