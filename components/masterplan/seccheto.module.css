@@ -3,6 +3,11 @@
 .layer,.shade,.frame { position: absolute; inset: 0; }
 .layer img { object-fit: cover; object-position: center; }
 .pinPlane { position:absolute; top:50%; left:50%; width:max(100%,160svh,624px); aspect-ratio:8/5; transform:translate(-50%,-50%); pointer-events:none; }
+.pinPlane { --roof-D-x:45.018%; --roof-D-y:47.211%; --roof-E-x:56.913%; --roof-E-y:29.048%; }
+@media (orientation:portrait) {
+  .pinPlane { aspect-ratio:420/908; width:max(100%,46.256svh,180.4px);
+    --roof-D-x:37.492%; --roof-D-y:47.975%; --roof-E-x:67.355%; --roof-E-y:34.793%; }
+}
 .projectedPins,.canvas { position:absolute; inset:0; pointer-events:none; }
 .canvas canvas { width:100%; height:100%; display:block; }
 .coast { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }

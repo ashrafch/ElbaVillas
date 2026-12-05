@@ -7,6 +7,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js"
 import { addSky } from "./scene-materials"
 import { coastalBackdrop } from "./seccheto-backdrop"
 import { studioFinishes } from "./seccheto-finishes"
+import { studioHillside } from "./seccheto-hillside"
 import { studioTrees } from "./seccheto-trees"
 import { filmHeightForAspect, roofPoints, sampleRoute, sashOffset, terraceSashE, type Building } from "./seccheto-route"
 
@@ -28,13 +29,14 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   scene.background = new Color("#cfdbd4")
   scene.fog = new Fog("#c7d2ca", 105, 300)
   addSky(scene)
-  const ground = new Mesh(new PlaneGeometry(1400, 1400), new MeshStandardMaterial({ color: "#739999" }))
-  ground.material.depthWrite = false
+  const ground = new Mesh(new PlaneGeometry(1400, 1400), new MeshStandardMaterial({ color: "#437e88" }))
+  ground.material.roughness = .42
   ground.renderOrder = -.5
   ground.rotation.x = -Math.PI / 2
   ground.position.y = -6.2
   scene.add(ground)
-  scene.add(new HemisphereLight("#f4f4ef", "#aca298", 1.8))
+  const daylight = new HemisphereLight("#e4efff", "#a69578", 1.22)
+  scene.add(daylight)
   const windowLight = new PointLight("#f1f3f5", 6, 8)
   windowLight.position.set(-13.8, 7.1, 32.8)
   scene.add(windowLight)
@@ -66,10 +68,16 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   let sashE: import("three").Object3D | undefined
   const coast = coastalBackdrop(draw)
   const finishes = studioFinishes(draw)
+  const hill = studioHillside()
+  finishes.apply(hill.material)
+  scene.add(hill)
   const trees = studioTrees(draw)
   scene.add(coast.mesh, trees.group)
   function draw() {
     if (!ready || disposed || !host.clientHeight) return
+    // Retain the approved interior fill after the facade.
+    const inside = MathUtils.smoothstep(progress, 1, 2)
+    daylight.intensity = MathUtils.lerp(1.22, 1.8, inside)
     const lens = sampleRoute[building](progress, camera.position, aim)
     camera.lookAt(aim)
     camera.aspect = host.clientWidth / host.clientHeight

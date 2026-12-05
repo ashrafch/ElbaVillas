@@ -57,7 +57,7 @@ export function SecchetoVisit() {
         if (i > 0 && t === 0) return null
         return <div key={item.label} className={styles.layer} style={{ opacity: i === 0 ? 1 : t * t * (3 - 2 * t) }}>
           <picture>
-            {(item.file === "living" || item.file === "camera" || (building === "E" && i >= 2)) &&
+            {(item.file === "aerea" || item.file.startsWith("facciata-") || item.file === "living" || item.file === "camera" || (building === "E" && i >= 2)) &&
               <source media="(orientation: portrait)" srcSet={`/seccheto/${item.file}-verticale.jpg`} />}
             <Image src={shot(item.file)} alt={item.detail} fill sizes="100vw" unoptimized
             loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />
@@ -69,8 +69,7 @@ export function SecchetoVisit() {
       <div className={styles.shade} />
       {position < .36 && <div className={live ? styles.projectedPins : styles.pinPlane}>
         {(["D", "E"] as const).map(value => <button key={value} className={styles.pin}
-          style={{ left: live ? `var(--roof-${value}-x)` : value === "D" ? "45.04%" : "55.84%",
-            top: live ? `var(--roof-${value}-y)` : value === "D" ? "48.49%" : "26.28%" }}
+          style={{left: `var(--roof-${value}-x)`, top: `var(--roof-${value}-y)`}}
           aria-label={`Visita l’edificio di tipo ${value}`} onClick={() => {
             types.current?.querySelector<HTMLButtonElement>(`[data-type="${value}"]`)?.focus({ preventScroll: true })
             select(value)

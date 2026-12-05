@@ -33,6 +33,7 @@ export function studioFinishes(redraw: () => void) {
   // Physical tile width in metres. Apply in world space to retain scale across
   // the batched studio mesh and separately transformed furniture.
   const surfaces: Record<string, [Texture, number, number]> = {
+    Granito: [stone, .76, .86], Terreno: [stone, 2.85, .45], Giardino: [stone, 1.7, .65],
     Legno: [wood, .65, .56], Rovere: [wood, .65, .65],
     Pietra: [stone, 1.2, .54], Pavimento: [wood, .65, .42], Pedate: [stone, .75, .48],
     Travertino: [stone, .8, .38], Pareti: [plaster, .45, .34],
@@ -55,6 +56,18 @@ export function studioFinishes(redraw: () => void) {
         }
         return
       }
+      if (material.name.startsWith("Lonicera")) {
+        material.transparent = false
+        material.alphaTest = .35
+        material.depthWrite = true
+        material.roughness = .9
+      }
+      if (material.name === "Terreno") material.color.set("#78815f")
+      if (material.name === "Pietra") material.color.set("#c9bcaa")
+      if (material.name === "Coppi" && material.map) {
+        material.map.anisotropy = 8
+        material.roughness = .88
+      }
       if (material.name === "Vetro") {
         material.transparent = true
         material.depthWrite = false
@@ -63,9 +76,10 @@ export function studioFinishes(redraw: () => void) {
           shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `
             float grazing = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 5.0);
             vec3 reflected = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
-            vec3 coastSky = mix(vec3(.22,.23,.21), vec3(.71,.76,.79), smoothstep(-.06,.20,reflected.y));
+            vec3 coastSky = mix(vec3(.15,.16,.115), vec3(.74,.82,.87), smoothstep(-.05,.10,reflected.y));
+            coastSky = mix(coastSky, vec3(.26,.49,.73), smoothstep(.10,.82,reflected.y));
             outgoingLight = mix(outgoingLight, coastSky, .45 + .48*grazing);
-            diffuseColor.a = .06 + .59*grazing;
+            diffuseColor.a = .085 + .67*grazing;
             #include <opaque_fragment>
           `)
         }
@@ -86,6 +100,10 @@ export function studioFinishes(redraw: () => void) {
           vec2 metric = axis.y > max(axis.x, axis.z) ? studioPoint.xz : (axis.x > axis.z ? studioPoint.zy : studioPoint.xy);
           vec3 grain = texture2D(map, metric / ${metres.toFixed(3)}).rgb;
           diffuseColor.rgb *= mix(vec3(1.), grain, ${weight.toFixed(2)});
+          ${material.name === "Terreno" ? `
+            float coverTone = texture2D(map, metric / 31.).r;
+            diffuseColor.rgb *= mix(vec3(.72,.79,.60),vec3(1.05,1.,.86),smoothstep(.10,.53,coverTone));
+          ` : ""}
           ${material.name === "Pavimento" ? `
             // Joints in the illustrative floor finish retain a metric scale in perspective.
             vec2 boards = metric / vec2(.18,1.35);
