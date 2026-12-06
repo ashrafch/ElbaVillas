@@ -1,45 +1,29 @@
+import Link from "next/link"
+import { ArrowUp } from "lucide-react"
+
 import { siteConfig } from "@/lib/site"
 
 export function Footer() {
   return (
-    <footer className="bg-[#172522] py-14 text-white">
-      <div className="container-premium grid gap-10 md:grid-cols-[1.2fr_0.8fr_0.8fr]">
+    <footer className="bg-[#172522] text-[#f7f1e7]">
+      <div className="container-premium flex flex-wrap items-end justify-between gap-7 py-10 md:py-13">
         <div>
-          <p className="font-heading text-3xl">{siteConfig.name}</p>
-          <p className="mt-4 max-w-md text-sm leading-7 text-white/65">{siteConfig.claim}</p>
-        </div>
-        <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-white/45">Contatti</p>
-          <div className="mt-4 space-y-2 text-sm text-white/70">
-            <p>{siteConfig.email}</p>
-            <p>{siteConfig.phone}</p>
-            <p>{siteConfig.location}</p>
-          </div>
-        </div>
-        <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-white/45">Navigazione</p>
-          <div className="mt-4 grid grid-cols-2 gap-2 text-sm text-white/70">
-            {siteConfig.navItems.map((item) => (
-              <a key={item.href} href={item.href} className="transition hover:text-white">
-                {item.label}
-              </a>
-            ))}
-            <a href="/privacy" className="transition hover:text-white">Privacy</a>
-            <a href="/cookie" className="transition hover:text-white">Cookie</a>
-          </div>
-        </div>
-      </div>
-      <div className="container-premium mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
-        <span>© 2026 {siteConfig.name}. Tutti i diritti riservati.</span>
-        <span>
-          Site by{" "}
-          <a
-            href="mailto:ashraf.ch1998@gmail.com"
-            className="text-white/55 transition hover:text-white/80"
-          >
-            Ashraf Chouikh
+          <p className="font-heading text-4xl font-medium leading-none tracking-tight">{siteConfig.name}</p>
+          <a href={`mailto:${siteConfig.email}`} className="mt-4 inline-block text-sm text-[#f7f1e7]/72 hover:text-[#f7f1e7]">
+            {siteConfig.email}
           </a>
-        </span>
+        </div>
+        <a href="#home" className="inline-flex min-h-11 items-center gap-2.5 border-b border-[#f7f1e7]/32 text-sm hover:border-[#f7f1e7]">
+          Torna alla visita <ArrowUp className="size-4" aria-hidden="true" />
+        </a>
+      </div>
+      <div className="container-premium flex flex-wrap items-center justify-between gap-3 border-t border-[#f7f1e7]/16 py-5 text-xs text-[#f7f1e7]/65">
+        <span>© 2026 {siteConfig.name}</span>
+        <div className="flex flex-wrap gap-5">
+          <Link href="/privacy" className="hover:text-[#f7f1e7]">Privacy</Link>
+          <Link href="/cookie" className="hover:text-[#f7f1e7]">Cookie</Link>
+          <a href="mailto:ashraf.ch1998@gmail.com" className="hover:text-[#f7f1e7]">Site by Ashraf Chouikh</a>
+        </div>
       </div>
     </footer>
   )

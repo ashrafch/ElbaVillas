@@ -10,6 +10,7 @@ import { siteConfig } from "@/lib/site"
 export function MobileMenu() {
   const [open, setOpen] = useState(false)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -18,6 +19,7 @@ export function MobileMenu() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false)
+        menuButtonRef.current?.focus({ preventScroll: true })
       }
     }
 
@@ -64,7 +66,6 @@ export function MobileMenu() {
                   onClick={() => setOpen(false)}
                 >
                   <span>{item.label}</span>
-                  <span className="h-px w-10 bg-white/22" />
                 </a>
               ))}
             </nav>
@@ -75,9 +76,6 @@ export function MobileMenu() {
             >
               Richiedi informazioni
             </a>
-            <div className="mt-8 border-t border-white/10 pt-5 text-sm leading-6 text-white/62">
-              {siteConfig.claim}
-            </div>
           </div>,
           document.body
         )
@@ -86,6 +84,7 @@ export function MobileMenu() {
   return (
     <div className="md:hidden">
       <Button
+        ref={menuButtonRef}
         type="button"
         variant="ghost"
         size="icon"

@@ -64,13 +64,13 @@ export function LeadForm() {
         <Field id="email" label="Email" error={errors.email?.message}>
           <Input id="email" type="email" className="h-11 rounded-none bg-white/70" autoComplete="email" {...register("email")} />
         </Field>
-        <Field id="phone" label="Telefono" error={errors.phone?.message}>
+        <Field id="phone" label="Telefono (facoltativo)" error={errors.phone?.message}>
           <Input id="phone" type="tel" className="h-11 rounded-none bg-white/70" autoComplete="tel" {...register("phone")} />
         </Field>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="budget" label="Budget indicativo" error={errors.budget?.message}>
-          <Input id="budget" className="h-11 rounded-none bg-white/70" placeholder="Es. 1M - 2M" {...register("budget")} />
+        <Field id="budget" label="Budget indicativo (facoltativo)" error={errors.budget?.message}>
+          <Input id="budget" className="h-11 rounded-none bg-white/70" {...register("budget")} />
         </Field>
         <Field id="interest" label="Interesse" error={errors.interest?.message}>
           <select id="interest" className="h-11 w-full border border-input bg-white/70 px-3 text-sm outline-none transition focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50" {...register("interest")}>
@@ -83,8 +83,8 @@ export function LeadForm() {
           </select>
         </Field>
       </div>
-      <Field id="message" label="Messaggio" error={errors.message?.message}>
-        <Textarea id="message" className="min-h-32 rounded-none bg-white/70" {...register("message")} />
+      <Field id="message" label="Messaggio (facoltativo)" error={errors.message?.message}>
+        <Textarea id="message" className="min-h-24 rounded-none bg-white/70" {...register("message")} />
       </Field>
       <div className="flex items-start gap-3">
         <input
@@ -109,7 +109,7 @@ export function LeadForm() {
       ) : null}
       <Button type="submit" disabled={isSubmitting} className="min-h-12 rounded-none bg-primary px-5 py-3 text-xs uppercase tracking-[0.12em] text-primary-foreground hover:bg-primary/90 sm:px-6 sm:text-sm sm:tracking-[0.18em]">
         {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : null}
-        Richiedi informazioni riservate
+        Invia la richiesta
       </Button>
     </form>
   )

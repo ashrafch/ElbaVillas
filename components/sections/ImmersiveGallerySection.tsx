@@ -1,55 +1,70 @@
 "use client"
 
 import Image from "next/image"
-import { useState } from "react"
+import { ArrowUpRight, X } from "lucide-react"
+import { useRef, useState } from "react"
 
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { galleryItems, type GalleryItem } from "@/lib/gallery"
 
 export function ImmersiveGallerySection() {
   const [selected, setSelected] = useState<GalleryItem | null>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
 
   return (
-    <section id="gallery" className="bg-background py-20 sm:py-24 md:py-32">
+    <section id="gallery" aria-labelledby="titolo-architettura" className="scroll-mt-18 bg-[#efe7d8] py-16 text-[#172522] sm:py-22 lg:py-26">
       <div className="container-premium">
-        <div className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr]">
-          <div className="mx-auto max-w-2xl text-center lg:sticky lg:top-28 lg:h-fit lg:text-left">
-            <p className="text-xs uppercase tracking-[0.28em] text-accent">Gallery</p>
-            <h2 className="mt-5 font-heading text-4xl font-medium md:text-6xl">Immagini pensate come un dossier visivo.</h2>
-            <p className="mt-6 text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-              Esterni, interni, viste, materiali e planimetrie sono gia organizzati per accogliere render e fotografie reali.
-            </p>
-          </div>
-          <div className="grid auto-rows-[230px] grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:auto-rows-[260px]">
-            {galleryItems.map((item, index) => (
+        <h2 id="titolo-architettura" className="mb-8 text-balance font-heading text-[clamp(3rem,5.4vw,5.75rem)] font-medium leading-[0.94] tracking-[-0.043em] lg:mb-12">
+          L’architettura, da vicino
+        </h2>
+        <ul className="grid gap-8 md:grid-cols-3 md:gap-5 lg:gap-7">
+          {galleryItems.map((item) => (
+            <li key={item.id}>
               <button
-                key={item.id}
                 type="button"
-                onClick={() => setSelected(item)}
-                className={`group relative overflow-hidden text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${index === 0 || index === 3 ? "sm:row-span-2" : ""}`}
+                aria-label={`Ingrandisci: ${item.title}`}
+                onClick={(event) => {
+                  trigger.current = event.currentTarget
+                  setSelected(item)
+                }}
+                className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#172522]"
               >
-                <Image src={item.src} alt={item.alt} fill className="object-cover transition duration-700 group-hover:scale-105" sizes="(min-width: 1024px) 40vw, 100vw" />
-                <span className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
-                <span className="absolute bottom-4 left-4 right-4 text-white">
-                  <span className="block text-xs uppercase tracking-[0.22em] text-white/55">{item.category}</span>
-                  <span className="mt-1 block font-heading text-2xl">{item.title}</span>
+                <div className="relative aspect-[5/4] overflow-hidden bg-[#d8d1c5] md:aspect-[4/3]">
+                  <Image src={item.src} alt={item.alt} fill sizes="(min-width: 1280px) 390px, (min-width: 768px) 33vw, 100vw"
+                    className={`${item.fit === "contain" ? "object-contain" : "object-cover"} motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.035]`} />
+                </div>
+                <span className="mt-3 flex min-h-12 items-center justify-between gap-4 border-b border-[#172522]/18 pb-3">
+                  <span>
+                    <span className="block font-heading text-[1.75rem] font-semibold leading-none">{item.title}</span>
+                    <span className="mt-1.5 block text-xs text-[#172522]/68">{item.caption}</span>
+                  </span>
+                  <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
                 </span>
               </button>
-            ))}
-          </div>
-        </div>
+            </li>
+          ))}
+        </ul>
       </div>
-      <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-w-5xl bg-[#172522] p-2 text-white" showCloseButton>
-          {selected ? (
+      <Dialog open={selected !== null} onOpenChange={(open) => { if (!open) setSelected(null) }}>
+        <DialogContent
+          className="z-[70] gap-0 rounded-none bg-[#172522] p-0 text-[#f7f1e7] sm:max-w-[min(70rem,92vw)]"
+          showCloseButton={false}
+          finalFocus={() => trigger.current}
+        >
+          {selected && (
             <>
-              <DialogTitle className="sr-only">{selected.title}</DialogTitle>
-              <div className="relative aspect-[16/10] overflow-hidden">
-                <Image src={selected.src} alt={selected.alt} fill className="object-cover" sizes="90vw" />
+              <div className="flex items-center justify-between gap-4 px-4 py-2">
+                <DialogTitle className="font-heading text-2xl">{selected.title}</DialogTitle>
+                <DialogClose aria-label="Chiudi immagine" className="grid size-11 shrink-0 place-items-center focus-visible:outline-2 focus-visible:outline-[#f7f1e7]">
+                  <X aria-hidden="true" className="size-5" />
+                </DialogClose>
               </div>
-              <p className="px-2 pb-2 text-sm text-white/70">{selected.title}</p>
+              <div className="relative h-[min(65svh,640px)] bg-[#0f1c19]">
+                <Image src={selected.src} alt={selected.alt} fill sizes="92vw" className="object-contain" />
+              </div>
+              <p className="px-4 py-3 text-xs text-[#f7f1e7]/72">{selected.caption}</p>
             </>
-          ) : null}
+          )}
         </DialogContent>
       </Dialog>
     </section>

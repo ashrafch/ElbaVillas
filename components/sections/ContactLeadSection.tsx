@@ -1,20 +1,21 @@
 import { LeadForm } from "@/components/forms/LeadForm"
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton"
 
 export function ContactLeadSection() {
   return (
-    <section id="contatti" className="bg-background py-20 sm:py-24 md:py-32">
-      <div className="container-premium grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
-        <div className="text-center lg:text-left">
-          <p className="text-xs uppercase tracking-[0.28em] text-accent">Contatti</p>
-          <h2 className="mt-5 font-heading text-4xl font-medium md:text-6xl">Ricevi materiali, disponibilita e dettagli del progetto.</h2>
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8 lg:mx-0">
-            Ti ricontatteremo con informazioni riservate, stato delle unita e prossimi passaggi per brochure o visita.
-          </p>
-          <div className="mx-auto mt-10 max-w-md border-y border-border py-5 text-sm leading-7 text-muted-foreground lg:mx-0">
-            Le richieste vengono gestite con riservatezza e senza invii automatici promozionali.
+    <section id="contatti" aria-labelledby="titolo-contatti" className="scroll-mt-18 bg-[#f7f1e7] py-16 text-[#172522] sm:py-22 lg:py-26">
+      <div className="container-premium grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+        <div>
+          <p className="text-xs uppercase tracking-[0.24em] text-[#42604f]">Contatti</p>
+          <h2 id="titolo-contatti" className="mt-4 max-w-[12ch] font-heading text-[clamp(3.2rem,5.8vw,6rem)] font-medium leading-[0.93] tracking-[-0.045em]">
+            Parliamo del progetto
+          </h2>
+          <p className="mt-5 max-w-[30ch] leading-7 text-[#172522]/74">Chiedi il dossier o concorda una visita a Seccheto.</p>
+          <div className="mt-5">
+            <WhatsAppButton />
           </div>
         </div>
-        <div className="bg-[#efe7d8] p-5 sm:p-6 md:p-10">
+        <div className="border-t border-[#172522]/18 pt-7 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
           <LeadForm />
         </div>
       </div>

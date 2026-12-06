@@ -1,79 +1,32 @@
-"use client"
+import Image from "next/image"
+import { ArrowDownRight } from "lucide-react"
 
-import { useRef } from "react"
-import { motion, useInView } from "framer-motion"
-
-const LINES = [
-  { text: "Non si costruisce sul mare.", italic: false, delay: 0 },
-  { text: "Si costruisce con il mare.",  italic: true,  delay: 0.18 },
-]
-
-function RevealLine({
-  text,
-  italic,
-  delay,
-  inView,
-}: {
-  text: string
-  italic: boolean
-  delay: number
-  inView: boolean
-}) {
-  const words = text.split(" ")
-  return (
-    <span className={`block${italic ? " text-white/52" : ""}`}>
-      {words.map((word, i) => (
-        <span key={i} className="mr-[0.26em] inline-block overflow-hidden last:mr-0">
-          <motion.span
-            className={`inline-block origin-bottom${italic ? " italic pr-[0.1em]" : ""}`}
-            initial={{ y: "105%", opacity: 0, scale: 0.86 }}
-            animate={inView ? { y: 0, opacity: 1, scale: 1 } : {}}
-            transition={{
-              duration: 1.1,
-              ease: [0.16, 1, 0.3, 1],
-              delay: delay + i * 0.075,
-            }}
-          >
-            {word}
-          </motion.span>
-        </span>
-      ))}
-    </span>
-  )
-}
+import { projectMedia } from "@/lib/project-media"
 
 export function ManifestoSection() {
-  const ref = useRef<HTMLElement>(null)
-  const inView = useInView(ref, { once: true, margin: "-15%" })
-
   return (
-    <section ref={ref} id="manifesto" tabIndex={-1} className="relative scroll-mt-18 bg-[#172522]">
-      {/* Content area */}
-      <div className="container-premium pt-20 pb-14 lg:pt-28 lg:pb-20">
-        <div className="mx-auto max-w-5xl">
-          <p
-            className="font-heading text-[clamp(2.6rem,6.5vw,6rem)] leading-[1.08] tracking-[-0.025em] text-white"
-            aria-label="Non si costruisce sul mare. Si costruisce con il mare."
-          >
-            {LINES.map((line) => (
-              <RevealLine key={line.text} inView={inView} {...line} />
-            ))}
+    <section id="manifesto" tabIndex={-1} aria-labelledby="titolo-progetto" className="scroll-mt-18 bg-[#172522] text-[#f7f1e7]">
+      <div id="progetto" className="container-premium grid scroll-mt-18 items-center gap-9 border-t border-white/12 py-16 sm:gap-12 sm:py-22 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16 lg:py-26">
+        <div>
+          <p className="text-xs uppercase tracking-[0.24em] text-[#e2c8a9]">Il progetto</p>
+          <h2 id="titolo-progetto" className="mt-4 max-w-[10ch] font-heading text-[clamp(3.35rem,6.3vw,6.6rem)] font-medium leading-[0.9] tracking-[-0.045em]">
+            Abitare il pendio
+          </h2>
+          <p className="mt-6 max-w-[32ch] text-base leading-7 text-[#f7f1e7]/74">
+            A Seccheto, le ville seguono le quote del terreno. Basamenti in pietra, terrazze e pergolati disegnano il passaggio tra casa e paesaggio.
           </p>
-
-          <motion.div
-            className="mt-8 flex items-center gap-4"
-            initial={{ opacity: 0 }}
-            animate={inView ? { opacity: 1 } : {}}
-            transition={{ duration: 1.2, delay: 0.85 }}
-          >
-            <div className="h-px w-8 bg-white/18" />
-            <span className="text-[0.57rem] uppercase tracking-[0.32em] text-white/25">
-              Elba Luce Villas · Isola d&apos;Elba
-            </span>
-          </motion.div>
+          <a href="#gallery" className="mt-7 inline-flex min-h-11 items-center gap-3 border-b border-[#e2c8a9]/50 text-sm text-[#f7f1e7] transition hover:border-[#f7f1e7]">
+            Guarda i dettagli <ArrowDownRight className="size-4" aria-hidden="true" />
+          </a>
         </div>
+        <figure>
+          <div className="relative aspect-[4/3] overflow-hidden bg-[#2c3b32] sm:aspect-[16/10]">
+            <Image src={projectMedia.villas.src} alt={projectMedia.villas.alt} fill className="object-cover"
+              sizes="(min-width: 1280px) 650px, (min-width: 1024px) 56vw, 100vw" />
+          </div>
+          <figcaption className="mt-3 text-xs text-[#f7f1e7]/62">Render di progetto · Le ville sul pendio</figcaption>
+        </figure>
       </div>
-
     </section>
   )
 }

@@ -4,7 +4,6 @@ import { ArrowUpRight } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { MobileMenu } from "@/components/layout/MobileMenu"
-import { ScrollProgress } from "@/components/motion/ScrollProgress"
 import { siteConfig } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
@@ -22,7 +21,6 @@ export function Header() {
 
   return (
     <>
-      <ScrollProgress />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:text-[#172522] focus:shadow-xl"
@@ -45,7 +43,7 @@ export function Header() {
             active ? "h-18" : "h-20"
           )}
         >
-          <a href="#" className="font-heading text-2xl tracking-wide">
+          <a href="#home" className="font-heading text-[1.65rem] font-semibold leading-none tracking-tight">
             {siteConfig.name}
           </a>
           <nav className="hidden items-center gap-7 md:flex" aria-label="Navigazione principale">
@@ -57,9 +55,9 @@ export function Header() {
           </nav>
           <a
             href="#contatti"
-            className="hidden h-10 items-center gap-2 border border-white/25 px-4 text-xs uppercase tracking-[0.18em] text-white transition hover:border-white hover:bg-white hover:text-[#172522] md:inline-flex"
+            className="hidden h-10 items-center gap-2 border border-white/30 px-4 text-xs uppercase tracking-[0.14em] text-white transition hover:border-[#f7f1e7] hover:bg-[#f7f1e7] hover:text-[#172522] md:inline-flex"
           >
-            Richiedi informazioni
+            Contatti
             <ArrowUpRight className="size-4" />
           </a>
           <MobileMenu />

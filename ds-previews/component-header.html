@@ -10,8 +10,6 @@
   body{font-family:system-ui,-apple-system,sans-serif;background:#2a3d36;padding:0;min-width:1200px}
   .label{font-size:10px;text-transform:uppercase;letter-spacing:.22em;color:rgba(255,255,255,.4);padding:20px 32px 12px;background:#1a2c26}
   /* Progress bar */
-  .progress{height:2px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
-  .progress-fill{position:absolute;left:0;top:0;height:100%;background:#4A8B62;width:35%;opacity:.7}
   /* Transparent header (on hero) */
   .header{display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid transparent;transition:all .5s}
   .header-transparent{background:transparent;height:80px}
@@ -33,16 +31,16 @@
 <body>
 
 <div class="label">Header — Stato trasparente (hero visibile)</div>
-<div class="progress"><div class="progress-fill"></div></div>
+
 <div class="header header-transparent">
   <a class="logo" href="#">Elba Luce Villas</a>
   <nav class="nav">
-    <a class="nav-link" href="#">Progetto</a>
-    <a class="nav-link" href="#">Le ville</a>
-    <a class="nav-link" href="#">Location</a>
-    <a class="nav-link" href="#">Investimento</a>
+    <a class="nav-link" href="#home">Visita</a><a class="nav-link" href="#progetto">Progetto</a>
+    <a class="nav-link" href="#gallery">Architettura</a>
+    <a class="nav-link" href="#location">Seccheto</a>
+
   </nav>
-  <a class="cta-btn" href="#">Richiedi informazioni ↗</a>
+  <a class="cta-btn" href="#">Contatti ↗</a>
 </div>
 
 <div class="spacer"></div>
@@ -51,19 +49,18 @@
 <div class="header header-scrolled">
   <a class="logo" href="#">Elba Luce Villas</a>
   <nav class="nav">
-    <a class="nav-link" href="#">Progetto</a>
-    <a class="nav-link" href="#">Le ville</a>
-    <a class="nav-link" href="#">Location</a>
-    <a class="nav-link" href="#">Investimento</a>
+    <a class="nav-link" href="#home">Visita</a><a class="nav-link" href="#progetto">Progetto</a>
+    <a class="nav-link" href="#gallery">Architettura</a>
+    <a class="nav-link" href="#location">Seccheto</a>
+
   </nav>
-  <a class="cta-btn" href="#">Richiedi informazioni ↗</a>
+  <a class="cta-btn" href="#">Contatti ↗</a>
 </div>
 
 <div class="annotations">
   <div><div class="ann-label">Comportamento</div><div class="ann-val">Trasparente su hero<br>Scrolled dopo 24px<br>bg-[#172522]/86 + blur(20px)<br>Hover su header: attiva scrolled</div></div>
   <div><div class="ann-label">Logo</div><div class="ann-val">font-heading text-2xl<br>tracking-wide text-white<br>→ sostituire con Image<br>quando arriva logo SVG</div></div>
   <div><div class="ann-label">Nav links</div><div class="ann-val">text-xs uppercase<br>tracking-[.2em]<br>text-white/80<br>hover:text-white</div></div>
-  <div><div class="ann-label">Progress bar</div><div class="ann-val">h-0.5 fixed top-0 z-60<br>bg-accent/70<br>width = scroll%<br>ScrollProgress component</div></div>
 </div>
 
 </body>

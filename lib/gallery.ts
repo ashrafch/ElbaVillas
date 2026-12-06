@@ -1,19 +1,22 @@
 import { projectMedia } from "@/lib/project-media"
 
-export type GalleryCategory = "esterni" | "interni" | "vista" | "materiali" | "planimetrie"
-
 export type GalleryItem = {
   id: string
   src: string
   alt: string
-  category: GalleryCategory
   title: string
+  caption: string
+  fit?: "contain"
 }
 
 export const galleryItems: GalleryItem[] = [
-  { id: "coastline", ...projectMedia.coast, category: "vista", title: "La costa dell’Elba" },
-  { id: "facade", ...projectMedia.facade, category: "esterni", title: "Facciate e terrazze" },
-  { id: "living", src: "/masterplan/living-a.jpg", alt: "Studio 3D del living con cucina a isola e vetrate", category: "interni", title: "Studio del living" },
-  { id: "stone", ...projectMedia.pergola, category: "materiali", title: "Pietra e legno" },
-  { id: "plan", ...projectMedia.upperFloor, category: "planimetrie", title: "Primo piano arredato" },
+  { id: "pergola", ...projectMedia.pergola, title: "Pietra e pergolati", caption: "Render di progetto" },
+  {
+    id: "camera",
+    src: "/seccheto/camera.jpg",
+    alt: "Camera del tipo D, con letto in lino, ampie aperture e pavimento chiaro",
+    title: "La camera del tipo D",
+    caption: "Studio d’interni",
+  },
+  { id: "pianta", ...projectMedia.upperFloor, title: "Il primo piano", caption: "Render di progetto", fit: "contain" },
 ]

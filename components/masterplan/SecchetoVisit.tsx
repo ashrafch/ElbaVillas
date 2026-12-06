@@ -1,7 +1,6 @@
 "use client"
 
 import Image from "next/image"
-import Link from "next/link"
 import { ArrowDown, ArrowLeft, ArrowRight, Maximize, Minimize, Rotate3D } from "lucide-react"
 import { type CSSProperties, useRef, useState, useSyncExternalStore } from "react"
 
@@ -95,7 +94,7 @@ export function SecchetoVisit() {
             {(chapter.file === "living" || chapter.file === "camera") &&
               <button className={styles.cta} onClick={() => setPano(chapter.file)}><Rotate3D size={18}/> Guarda a 360°</button>}
             {index === last ? <a className={styles.cta} href={building === "D" ? "#manifesto" : "#progetto"}>
-              {building === "D" ? "Leggi il manifesto" : "Scopri il progetto"} <ArrowDown size={16}/></a>
+              Scopri il progetto <ArrowDown size={16}/></a>
               : <button className={styles.cta} onClick={() => go(index + 1)}>
                 <span className={chapter.file === "living" || chapter.file === "camera" ? styles.nextInterior : undefined}>
                 {index === 0 ? "Inizia la visita" : index === 1 ? "Vai al terrazzo" : index === 2 ? "Entra in soggiorno" : "Continua"}</span> <ArrowRight size={16}/>
@@ -113,7 +112,6 @@ export function SecchetoVisit() {
             {visit.map((item, i) => <option key={item.label} value={i}>{item.label}</option>)}
           </select>
           <button className={styles.map} onClick={() => setModel(true)}>Modello 3D ↗</button>
-          <Link className={styles.map} href="/masterplan">Nove ville ↗</Link>
         </div>
       </div>
     </div>
