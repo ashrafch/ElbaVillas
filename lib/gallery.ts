@@ -19,4 +19,12 @@ export const galleryItems: GalleryItem[] = [
     caption: "Studio d’interni",
   },
   { id: "pianta", ...projectMedia.upperFloor, title: "Il primo piano", caption: "Render di progetto", fit: "contain" },
+  {
+    id: "distribuzione-d",
+    src: "/seccheto/pianta.jpg",
+    alt: "Vista dall’alto del tipo D a tetto aperto, con i vani scala e le terrazze lungo la facciata",
+    title: "Le terrazze del tipo D",
+    caption: "Vista ricavata dal modello dello studio",
+    fit: "contain",
+  },
 ]

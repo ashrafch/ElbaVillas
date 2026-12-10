@@ -14,7 +14,7 @@ export function ImmersiveGallerySection() {
   return (
     <section id="gallery" aria-label="Immagini di progetto" className="scroll-mt-18 bg-[#efe7d8] pb-16 text-[#172522] sm:pb-22 lg:pb-24">
       <div className="container-premium">
-        <ul className="grid gap-8 md:grid-cols-3 md:gap-5 lg:gap-7">
+        <ul className="grid gap-8 sm:grid-cols-2 md:gap-5 lg:grid-cols-4 lg:gap-7">
           {galleryItems.map((item) => (
             <li key={item.id}>
               <button
@@ -27,7 +27,7 @@ export function ImmersiveGallerySection() {
                 className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#172522]"
               >
                 <div className="relative aspect-[5/4] overflow-hidden bg-[#d8d1c5] md:aspect-[4/3]">
-                  <Image src={item.src} alt={item.alt} fill sizes="(min-width: 1280px) 390px, (min-width: 768px) 33vw, 100vw"
+                  <Image src={item.src} alt={item.alt} fill sizes="(min-width: 1280px) 275px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                     className={`${item.fit === "contain" ? "object-contain" : "object-cover"} motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.035]`} />
                 </div>
                 <span className="mt-3 flex min-h-12 items-center justify-between gap-4 border-b border-[#172522]/18 pb-3">
