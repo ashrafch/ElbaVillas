@@ -46,7 +46,7 @@ export function Header() {
           <a href="#home" className="font-heading text-[1.65rem] font-semibold leading-none tracking-tight">
             {siteConfig.name}
           </a>
-          <nav className="hidden items-center gap-7 md:flex" aria-label="Navigazione principale">
+          <nav className="hidden items-center gap-5 lg:flex xl:gap-7" aria-label="Navigazione principale">
             {siteConfig.navItems.map((item) => (
               <a key={item.href} href={item.href} className="text-xs uppercase tracking-[0.2em] text-white/80 transition hover:text-white">
                 {item.label}
@@ -55,7 +55,7 @@ export function Header() {
           </nav>
           <a
             href="#contatti"
-            className="hidden h-10 items-center gap-2 border border-white/30 px-4 text-xs uppercase tracking-[0.14em] text-white transition hover:border-[#f7f1e7] hover:bg-[#f7f1e7] hover:text-[#172522] md:inline-flex"
+            className="hidden h-10 items-center gap-2 border border-white/30 px-4 text-xs uppercase tracking-[0.14em] text-white transition hover:border-[#f7f1e7] hover:bg-[#f7f1e7] hover:text-[#172522] lg:inline-flex"
           >
             Contatti
             <ArrowUpRight className="size-4" />

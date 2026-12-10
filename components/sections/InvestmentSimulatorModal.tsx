@@ -4,7 +4,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } from "framer-motion"
 import { Calculator, ChevronDown, Info, TrendingUp, X } from "lucide-react"
 
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 
 // ─── Market constants ─────────────────────────────────────────────────────────
@@ -135,6 +135,8 @@ function SimSlider({
         type="range"
         min={min} max={max} step={step} value={value}
         onChange={(e) => onChange(Number(e.target.value))}
+        aria-label={label}
+        aria-valuetext={format(value)}
         className="simulator-slider w-full"
         style={{ "--slider-pct": `${pct}%` } as unknown as CSSProperties}
       />
@@ -167,7 +169,7 @@ function YieldGauge({ netYield }: { netYield: number }) {
       </div>
       <div className="flex justify-between text-[0.55rem] text-white/20">
         <span>0%</span>
-        <span>basso · medio · ottimo</span>
+        <span>Scala indicativa</span>
         <span>12%</span>
       </div>
     </div>
@@ -246,9 +248,6 @@ export function InvestmentSimulatorModal() {
   const leftScrollRef  = useRef<HTMLDivElement>(null)
   const rightScrollRef = useRef<HTMLDivElement>(null)
 
-  // Reset tab to params when modal opens
-  useEffect(() => { if (open) setMobileTab("params") }, [open])
-
   // Left scroll hint — re-runs on mode change (mortgage adds sliders)
   useEffect(() => {
     const el = leftScrollRef.current
@@ -263,7 +262,7 @@ export function InvestmentSimulatorModal() {
     const ro = new ResizeObserver(check)
     ro.observe(el)
     return () => { clearTimeout(t); el.removeEventListener("scroll", check); ro.disconnect() }
-  }, [open, mode])
+  }, [open, mode, mobileTab])
 
   // Right scroll hint — re-runs when costs accordion opens/closes
   useEffect(() => {
@@ -277,7 +276,7 @@ export function InvestmentSimulatorModal() {
     const t = setTimeout(check, 350) // accordion animation is 0.25s
     el.addEventListener("scroll", check, { passive: true })
     return () => { clearTimeout(t); el.removeEventListener("scroll", check) }
-  }, [open, costsOpen])
+  }, [open, costsOpen, mobileTab])
 
   const set = (key: keyof Inputs) => (v: number) =>
     setInputs((prev) => ({ ...prev, [key]: v }))
@@ -286,19 +285,17 @@ export function InvestmentSimulatorModal() {
   const cashPositive = R.cashFlow >= 0
 
   return (
-    <>
-      {/* ── Trigger ────────────────────────────────────────────── */}
-      <button
+    <Dialog open={open} onOpenChange={(nextOpen) => {
+      if (nextOpen) setMobileTab("params")
+      setOpen(nextOpen)
+    }}>
+      <DialogTrigger
         type="button"
-        onClick={() => setOpen(true)}
-        className="group inline-flex h-12 items-center justify-center gap-2.5 border border-white/20 px-6 text-[0.7rem] uppercase tracking-[0.18em] text-white/65 transition-all duration-200 hover:border-white/45 hover:text-white sm:px-8"
+        className="inline-flex min-h-11 items-center gap-2.5 bg-[#172522] px-5 py-2.5 text-sm text-[#f7f1e7] transition hover:bg-[#30443a] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#172522]"
       >
-        <Calculator className="size-3.5 shrink-0 opacity-70 transition-opacity group-hover:opacity-100" />
+        <Calculator aria-hidden="true" className="size-4 shrink-0" />
         Simula il tuo investimento
-      </button>
-
-      {/* ── Modal ──────────────────────────────────────────────── */}
-      <Dialog open={open} onOpenChange={setOpen}>
+      </DialogTrigger>
         <DialogContent
           showCloseButton={false}
           className="fixed inset-0 flex max-h-none max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 bg-[#0d1a18] p-0 text-white shadow-none ring-0 data-open:zoom-in-100 sm:max-w-none"
@@ -318,7 +315,7 @@ export function InvestmentSimulatorModal() {
 
             <div className="flex items-center gap-3">
               {/* Mode toggle — desktop */}
-              <div className="hidden items-center gap-px border border-white/12 p-0.5 sm:flex">
+              <div className="hidden items-center gap-px border border-white/12 p-0.5 lg:flex">
                 {(["direct", "mortgage"] as const).map((m) => (
                   <button
                     key={m}
@@ -332,13 +329,12 @@ export function InvestmentSimulatorModal() {
                   </button>
                 ))}
               </div>
-              <button
-                onClick={() => setOpen(false)}
-                className="flex size-9 items-center justify-center border border-white/15 text-white/45 transition hover:border-white/40 hover:text-white"
-                aria-label="Chiudi"
+              <DialogClose
+                className="flex size-11 items-center justify-center border border-white/15 text-white/75 transition hover:border-white/40 hover:text-white"
+                aria-label="Chiudi simulatore"
               >
-                <X className="size-3.5" />
-              </button>
+                <X aria-hidden="true" className="size-4" />
+              </DialogClose>
             </div>
           </div>
 
@@ -401,7 +397,7 @@ export function InvestmentSimulatorModal() {
               <p className="mb-7 text-[0.6rem] uppercase tracking-[0.28em] text-white/25">Parametri</p>
               <div className="space-y-7">
                 <SimSlider
-                  label="Prezzo di acquisto"
+                  label="Prezzo di acquisto ipotizzato"
                   value={inputs.price} min={400000} max={2500000} step={50000}
                   format={eur} onChange={set("price")}
                 />
@@ -443,11 +439,9 @@ export function InvestmentSimulatorModal() {
                 )}
               </div>
 
-              <p className="mt-8 flex items-start gap-2 text-[0.58rem] leading-relaxed text-white/22">
-                <Info className="mt-px size-3 shrink-0" />
-                Stime basate su medie di mercato (Casevacanza.it, Globalpropertyguide.com,
-                D.L.&nbsp;50/2017 cedolare secca). Non costituisce consulenza finanziaria o fiscale.
-                Vedi CALCOLI_SIMULATORE.md per la metodologia completa.
+              <p className="mt-8 flex items-start gap-2 text-xs leading-relaxed text-white/64">
+                <Info aria-hidden="true" className="mt-px size-4 shrink-0" />
+                Prezzo, ricavi, costi e imposte sono ipotesi di scenario. Il risultato è indicativo.
               </p>
             </div>
             <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[#0d1a18] to-transparent" />
@@ -491,7 +485,7 @@ export function InvestmentSimulatorModal() {
                 <YieldGauge netYield={R.netYield} />
                 {R.netIncome < 0 && (
                   <p className="mt-2 text-[0.62rem] text-amber-300/55">
-                    Rendita insufficiente a coprire i costi — abbassa il prezzo o aumenta le notti
+                    I ricavi ipotizzati sono inferiori ai costi stimati.
                   </p>
                 )}
               </div>
@@ -541,6 +535,7 @@ export function InvestmentSimulatorModal() {
                 <button
                   type="button"
                   onClick={() => setCostsOpen((v) => !v)}
+                  aria-expanded={costsOpen}
                   className="flex w-full items-center justify-between py-1 text-left"
                 >
                   <span className="text-[0.6rem] uppercase tracking-[0.2em] text-white/25">
@@ -567,10 +562,10 @@ export function InvestmentSimulatorModal() {
                 >
                   <div className="pt-3">
                     <CostRow label="Gestione locativa" value={R.managementCost} sub="22% lordo" totalCosts={R.totalCosts} />
-                    <CostRow label="Cedolare secca" value={R.taxCost} sub="21% lordo" totalCosts={R.totalCosts} />
+                    <CostRow label="Accantonamento fiscale (ipotesi)" value={R.taxCost} sub="21% lordo" totalCosts={R.totalCosts} />
                     <CostRow label="Manutenzione" value={R.maintenanceCost} sub="1.2% prezzo" totalCosts={R.totalCosts} />
                     <CostRow label="Assicurazione" value={R.insuranceCost} sub="0.4% prezzo" totalCosts={R.totalCosts} />
-                    <CostRow label="IMU e tasse locali" value={R.imuCost} sub="~0.2% prezzo" totalCosts={R.totalCosts} />
+                    <CostRow label="Oneri locali (ipotesi)" value={R.imuCost} sub="~0.2% prezzo" totalCosts={R.totalCosts} />
                     <CostRow label="Utenze, piscina, giardino" value={R.fixedCosts} totalCosts={R.totalCosts} />
                   </div>
                 </motion.div>
@@ -609,7 +604,6 @@ export function InvestmentSimulatorModal() {
             </div>
           </div>
         </DialogContent>
-      </Dialog>
-    </>
+    </Dialog>
   )
 }

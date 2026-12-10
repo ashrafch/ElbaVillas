@@ -82,7 +82,7 @@ export function MobileMenu() {
       : null
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <Button
         ref={menuButtonRef}
         type="button"

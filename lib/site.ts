@@ -11,8 +11,10 @@ export const siteConfig: SiteConfig = {
   navItems: [
     { label: "Visita", href: "#home" },
     { label: "Progetto", href: "#progetto" },
-    { label: "Architettura", href: "#gallery" },
+    { label: "Ville", href: "#ville" },
+    { label: "Architettura", href: "#architettura" },
     { label: "Seccheto", href: "#location" },
+    { label: "Investimento", href: "#investimento" },
   ],
   socialLinks: [
     { label: "Instagram", href: "#" },

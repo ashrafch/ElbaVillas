@@ -12,11 +12,8 @@ export function ImmersiveGallerySection() {
   const trigger = useRef<HTMLButtonElement>(null)
 
   return (
-    <section id="gallery" aria-labelledby="titolo-architettura" className="scroll-mt-18 bg-[#efe7d8] py-16 text-[#172522] sm:py-22 lg:py-26">
+    <section id="gallery" aria-label="Immagini di progetto" className="scroll-mt-18 bg-[#efe7d8] pb-16 text-[#172522] sm:pb-22 lg:pb-24">
       <div className="container-premium">
-        <h2 id="titolo-architettura" className="mb-8 text-balance font-heading text-[clamp(3rem,5.4vw,5.75rem)] font-medium leading-[0.94] tracking-[-0.043em] lg:mb-12">
-          L’architettura, da vicino
-        </h2>
         <ul className="grid gap-8 md:grid-cols-3 md:gap-5 lg:gap-7">
           {galleryItems.map((item) => (
             <li key={item.id}>

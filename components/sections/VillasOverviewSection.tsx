@@ -1,98 +1,53 @@
-"use client"
+import Image from "next/image"
+import { ArrowDownRight, ArrowUpRight } from "lucide-react"
 
-import { useState } from "react"
-import { ChevronDown } from "lucide-react"
-
-import { FadeIn } from "@/components/motion/FadeIn"
-import { VillaCard } from "@/components/sections/VillaCard"
-import { cn } from "@/lib/utils"
-import { villas } from "@/lib/villas"
-
-const PREVIEW = 3 // cards shown on mobile before "show all"
+const residences = [
+  {
+    name: "Tipo D",
+    title: "Dal terrazzo alla loggia",
+    image: "/seccheto/facciata-d.jpg",
+    alt: "Facciata del tipo D, con terrazze, pergolati e coperture in coppi",
+    description: "Il soggiorno si apre sul terrazzo. Al primo piano, la camera prosegue verso la loggia, riparata dal pergolato.",
+  },
+  {
+    name: "Tipo E",
+    title: "Due piani attorno al vuoto",
+    image: "/seccheto/facciata-e.jpg",
+    alt: "Facciata del tipo E, con aperture su due piani e basamento in pietra",
+    description: "Dal terrazzo si raggiunge la zona giorno. La scala risale accanto al vuoto a doppia altezza fino all’affaccio del primo piano.",
+  },
+] as const
 
 export function VillasOverviewSection() {
-  const [showAll, setShowAll] = useState(false)
-
-  const total = villas.length
-  const available = villas.filter((v) => v.status === "available").length
-  const preview = villas.slice(0, PREVIEW)
-  const rest = villas.slice(PREVIEW)
-
   return (
-    <section id="ville" className="bg-[#efe7d8] py-20 sm:py-24 md:py-32">
+    <section id="ville" aria-labelledby="titolo-ville" className="scroll-mt-18 bg-[#f7f1e7] py-16 text-[#172522] sm:py-22 lg:py-24">
       <div className="container-premium">
-        <FadeIn className="mx-auto max-w-3xl text-center">
-          <p className="text-xs uppercase tracking-[0.28em] text-primary/70">Le ville</p>
-          <h2 className="mt-5 font-heading text-4xl font-medium md:text-6xl">
-            Nove ville, un&apos;unica isola.
+        <div className="mb-9 flex flex-wrap items-end justify-between gap-4 lg:mb-12">
+          <h2 id="titolo-ville" className="font-heading text-[clamp(3.2rem,5.8vw,6rem)] font-medium leading-[0.93] tracking-[-0.045em]">
+            Le ville di Seccheto
           </h2>
-          <p className="mt-6 text-base leading-7 text-foreground/70 sm:text-lg sm:leading-8">
-            Ogni residenza ha identità, orientamento e spazi esterni propri. Una collezione pensata
-            per offrire scelta senza rinunciare alla privacy.
-          </p>
-
-          {/* Live availability indicator */}
-          <div className="mt-7 inline-flex items-center gap-2.5 border border-[#172522]/12 bg-white/40 px-4 py-2">
-            <span className="relative flex size-2">
-              <span className="timeline-pulse absolute inline-flex size-full rounded-full bg-[#2f6754]" />
-              <span className="relative inline-flex size-2 rounded-full bg-[#2f6754]" />
-            </span>
-            <span className="text-[0.7rem] uppercase tracking-[0.18em] text-[#172522]/70">
-              {available} disponibili · {total} ville in totale
-            </span>
-          </div>
-        </FadeIn>
-
-        {/* Preview cards — always visible */}
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {preview.map((villa, index) => (
-            <FadeIn key={villa.id} delay={index * 0.06}>
-              <VillaCard villa={villa} />
-            </FadeIn>
-          ))}
-        </div>
-
-        {/* Remaining cards — collapsible on mobile, always shown on sm+ */}
-        <div
-          className={cn(
-            "grid gap-6 overflow-hidden transition-[max-height,opacity,margin] duration-700 ease-out sm:!mt-6 sm:!max-h-none sm:!opacity-100 sm:grid-cols-2 lg:grid-cols-3",
-            showAll ? "mt-6 max-h-[6000px] opacity-100" : "mt-0 max-h-0 opacity-0",
-          )}
-        >
-          {rest.map((villa, index) => (
-            <FadeIn key={villa.id} delay={(index % 3) * 0.06}>
-              <VillaCard villa={villa} />
-            </FadeIn>
-          ))}
-        </div>
-
-        {/* Mobile-only expand / collapse control */}
-        <div className="mt-8 flex flex-col items-center gap-3 sm:hidden">
-          <span className="text-[0.7rem] uppercase tracking-[0.2em] text-[#172522]/40">
-            {showAll ? total : PREVIEW} di {total} ville
-          </span>
-          <button
-            type="button"
-            onClick={() => setShowAll((v) => !v)}
-            className="group inline-flex items-center gap-2.5 border border-[#172522]/30 bg-[#172522] px-6 py-3.5 text-xs uppercase tracking-[0.18em] text-white transition hover:bg-[#172522]/90"
-            aria-expanded={showAll}
-          >
-            {showAll ? "Mostra meno" : `Scopri tutte le ${total} ville`}
-            <ChevronDown
-              className={cn("size-4 transition-transform duration-300", showAll && "rotate-180")}
-            />
-          </button>
-        </div>
-
-        {/* Bridge to availability section */}
-        <FadeIn delay={0.15} className="mt-10 flex justify-end">
-          <a
-            href="#disponibilita"
-            className="text-xs uppercase tracking-[0.2em] text-[#172522]/45 transition hover:text-[#172522]"
-          >
-            Verifica la disponibilità →
+          <a href="#home" className="inline-flex min-h-11 items-center gap-3 border-b border-[#172522]/35 text-sm hover:border-[#172522]">
+            Scegli una tipologia nella visita <ArrowUpRight aria-hidden="true" className="size-4" />
           </a>
-        </FadeIn>
+        </div>
+        <div className="grid gap-10 md:grid-cols-2 md:gap-6 lg:gap-9">
+          {residences.map((residence) => (
+            <article key={residence.name}>
+              <div className="relative aspect-[4/3] overflow-hidden bg-[#c4cbbd] sm:aspect-video">
+                <Image src={residence.image} alt={residence.alt} fill className="object-cover"
+                  sizes="(min-width: 1280px) 570px, (min-width: 768px) 48vw, 100vw" />
+              </div>
+              <p className="mt-4 text-xs uppercase tracking-[0.2em] text-[#42604f]">{residence.name} · Vista del modello</p>
+              <h3 className="mt-2 font-heading text-3xl font-semibold leading-none sm:text-4xl">{residence.title}</h3>
+              <p className="mt-3 max-w-[46ch] text-sm leading-6 text-[#172522]/75">{residence.description}</p>
+            </article>
+          ))}
+        </div>
+        <div className="mt-8 border-t border-[#172522]/18 pt-4">
+          <a href="#disponibilita" className="inline-flex min-h-11 items-center gap-3 text-sm underline decoration-[#172522]/35 underline-offset-8 hover:decoration-[#172522]">
+            Verifica la disponibilità <ArrowDownRight aria-hidden="true" className="size-4" />
+          </a>
+        </div>
       </div>
     </section>
   )
