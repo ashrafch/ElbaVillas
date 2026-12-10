@@ -126,7 +126,7 @@ function SimSlider({
   return (
     <div>
       <div className="mb-3 flex items-baseline justify-between">
-        <span className="text-[0.65rem] uppercase tracking-[0.18em] text-white/45">{label}</span>
+        <span className="text-[0.65rem] uppercase tracking-[0.18em] text-white/72">{label}</span>
         <span className="font-heading text-lg leading-none text-white tabular-nums">
           {format(value)}
         </span>
@@ -167,9 +167,9 @@ function YieldGauge({ netYield }: { netYield: number }) {
           transition={{ duration: 0.45, ease: "easeOut" }}
         />
       </div>
-      <div className="flex justify-between text-[0.55rem] text-white/20">
+      <div className="flex justify-between text-[0.62rem] text-white/58">
         <span>0%</span>
-        <span>Scala indicativa</span>
+        <span>Scenario indicativo</span>
         <span>12%</span>
       </div>
     </div>
@@ -213,7 +213,7 @@ function Tile({
       "flex flex-col gap-1.5 border px-4 py-3.5",
       accent ? "border-white/18 bg-white/5" : "border-white/8",
     )}>
-      <span className="text-[0.58rem] uppercase tracking-[0.2em] text-white/35">{label}</span>
+      <span className="text-[0.65rem] uppercase tracking-[0.16em] text-white/68">{label}</span>
       <span className={cn(
         "font-heading text-xl leading-none",
         warn ? "text-amber-300/80" : "text-white",
@@ -362,7 +362,7 @@ export function InvestmentSimulatorModal() {
                 onClick={() => setMobileTab(tab)}
                 className={cn(
                   "relative flex flex-1 flex-col items-center gap-0.5 py-3 transition-colors",
-                  mobileTab === tab ? "text-white" : "text-white/30",
+                  mobileTab === tab ? "text-white" : "text-white/64",
                 )}
               >
                 <span className="text-[0.6rem] uppercase tracking-[0.2em]">
@@ -473,8 +473,8 @@ export function InvestmentSimulatorModal() {
 
               {/* 1. NET INCOME — always at top */}
               <div className="mb-6 border-b border-white/8 pb-6">
-                <p className="mb-1 text-[0.6rem] uppercase tracking-[0.22em] text-white/30">
-                  Rendita netta annua
+                <p className="mb-1 text-[0.6rem] uppercase tracking-[0.2em] text-white/70">
+                  Rendita netta annua stimata
                 </p>
                 <p className={cn(
                   "font-heading text-[2.6rem] leading-none",
@@ -518,8 +518,8 @@ export function InvestmentSimulatorModal() {
               {/* 3. GROSS INCOME — secondary */}
               <div className="mb-1 border-t border-white/8 pt-5">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-[0.6rem] uppercase tracking-[0.2em] text-white/25">
-                    Rendita lorda annua
+                  <span className="text-[0.6rem] uppercase tracking-[0.17em] text-white/64">
+                    Ricavi lordi annui stimati
                   </span>
                   <span className="font-heading text-xl text-white/60">
                     <AnimatedEur value={R.grossIncome} />
@@ -538,7 +538,7 @@ export function InvestmentSimulatorModal() {
                   aria-expanded={costsOpen}
                   className="flex w-full items-center justify-between py-1 text-left"
                 >
-                  <span className="text-[0.6rem] uppercase tracking-[0.2em] text-white/25">
+                  <span className="text-[0.6rem] uppercase tracking-[0.17em] text-white/64">
                     Costi stimati annui
                   </span>
                   <div className="flex items-center gap-2">
