@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { leadSchema } from "@/lib/validations"
+import { villaInquiryEvent, villas } from "@/lib/villas"
 import type { LeadFormValues } from "@/types/lead"
 
 const interests = [
@@ -25,11 +26,22 @@ export function LeadForm() {
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LeadFormValues>({
     resolver: zodResolver(leadSchema),
-    defaultValues: { website: "", privacyAccepted: false },
+    defaultValues: { website: "", villaId: "", privacyAccepted: false },
   })
+
+  useEffect(() => {
+    function chooseVilla(event: Event) {
+      if (event instanceof CustomEvent && villas.some(({ id }) => id === event.detail)) {
+        setValue("villaId", event.detail, { shouldDirty: true })
+      }
+    }
+    window.addEventListener(villaInquiryEvent, chooseVilla)
+    return () => window.removeEventListener(villaInquiryEvent, chooseVilla)
+  }, [setValue])
 
   async function onSubmit(values: LeadFormValues) {
     setStatus(null)
@@ -46,7 +58,7 @@ export function LeadForm() {
     }
 
     setStatus({ type: "success", message: payload.message })
-    reset({ website: "", privacyAccepted: false })
+    reset({ website: "", villaId: "", privacyAccepted: false })
   }
 
   return (
@@ -83,6 +95,14 @@ export function LeadForm() {
           </select>
         </Field>
       </div>
+      <Field id="villaId" label="Residenza (facoltativa)" error={errors.villaId?.message}>
+        <select id="villaId" className="h-11 w-full border border-input bg-white/70 px-3 text-sm outline-none transition focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50" {...register("villaId")}>
+          <option value="">Qualsiasi residenza</option>
+          {villas.filter(({ confirmedStatus }) => confirmedStatus !== "sold").map(({ id, name }) => (
+            <option key={id} value={id}>{name}</option>
+          ))}
+        </select>
+      </Field>
       <Field id="message" label="Messaggio (facoltativo)" error={errors.message?.message}>
         <Textarea id="message" className="min-h-24 rounded-none bg-white/70" {...register("message")} />
       </Field>

@@ -11,6 +11,7 @@ export type Villa = {
   outdoor: string
   pool: boolean
   status: VillaStatus
+  confirmedStatus?: VillaStatus
   highlights: string[]
   featured?: boolean  // shown in VillasOverviewSection editorial cards
   priceLabel?: string // e.g. "Da €850.000" — show when ready

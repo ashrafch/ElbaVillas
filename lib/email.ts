@@ -1,5 +1,6 @@
 import { Resend } from "resend"
 
+import { villas } from "@/lib/villas"
 import type { LeadFormValues } from "@/types/lead"
 
 export type LeadEmailMeta = {
@@ -32,6 +33,7 @@ function renderLeadText(data: LeadFormValues, meta: LeadEmailMeta) {
     `Telefono: ${data.phone || "Non indicato"}`,
     `Budget: ${data.budget || "Non indicato"}`,
     `Interesse: ${data.interest}`,
+    `Residenza: ${villas.find(({ id }) => id === data.villaId)?.name || "Non indicata"}`,
     `Messaggio: ${data.message || "Non indicato"}`,
     `Origine: ${meta.source}`,
     `User agent: ${meta.userAgent}`,
@@ -61,6 +63,7 @@ function renderLeadHtml(data: LeadFormValues, meta: LeadEmailMeta) {
           ["Telefono", data.phone || "Non indicato"],
           ["Budget", data.budget || "Non indicato"],
           ["Interesse", data.interest],
+          ["Residenza", villas.find(({ id }) => id === data.villaId)?.name || "Non indicata"],
           ["Messaggio", data.message || "Non indicato"],
           ["Origine", meta.source],
           ["User agent", meta.userAgent],

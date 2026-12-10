@@ -9,11 +9,11 @@ export const siteConfig: SiteConfig = {
   email: "info@elbalucevillas.it",
   phone: "+39 0565 000 000",
   navItems: [
-    { label: "Visita", href: "#home" },
     { label: "Progetto", href: "#progetto" },
     { label: "Ville", href: "#ville" },
     { label: "Architettura", href: "#architettura" },
     { label: "Seccheto", href: "#location" },
+    { label: "Disponibilità", href: "#disponibilita" },
     { label: "Investimento", href: "#investimento" },
   ],
   socialLinks: [

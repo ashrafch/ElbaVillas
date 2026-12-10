@@ -8,6 +8,7 @@ import { ImmersiveGallerySection } from "@/components/sections/ImmersiveGalleryS
 import { InvestmentSection } from "@/components/sections/InvestmentSection"
 import { LocationSection } from "@/components/sections/LocationSection"
 import { ManifestoSection } from "@/components/sections/ManifestoSection"
+import { TimelineSection } from "@/components/sections/TimelineSection"
 import { VillasOverviewSection } from "@/components/sections/VillasOverviewSection"
 
 export default function Home() {
@@ -21,12 +22,9 @@ export default function Home() {
         <ArchitectureSection />
         <ImmersiveGallerySection />
         <LocationSection />
-        <div className="bg-[#efe7d8] py-14 text-[#172522] sm:py-20">
-          <div className="container-premium grid gap-8 lg:grid-cols-2 lg:gap-12">
-            <AvailabilitySection />
-            <InvestmentSection />
-          </div>
-        </div>
+        <TimelineSection />
+        <AvailabilitySection />
+        <InvestmentSection />
         <ContactLeadSection />
       </main>
       <Footer />

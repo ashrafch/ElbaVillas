@@ -1,9 +1,10 @@
 import type { Villa } from "@/types/villa"
 
+export const villaInquiryEvent = "elba:villa-inquiry"
+
 // Nine villas. Names are evocative placeholders (winds, Mediterranean plants,
 // light) — the studio can rename them; the structure is production-ready.
-// `featured` villas appear as large editorial cards in VillasOverviewSection;
-// all nine appear in the AvailabilitySection status board.
+// Add confirmedStatus only after the studio confirms the current sales status.
 export const villas: Villa[] = [
   {
     id: "villa-azzurra",
