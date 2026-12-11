@@ -12,6 +12,8 @@
 .projectedPins,.canvas { position:absolute; inset:0; pointer-events:none; }
 .canvas canvas { width:100%; height:100%; display:block; }
 .coast { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+.coastFallback { position:absolute; inset:0; container-type:size; overflow:hidden; pointer-events:none; background:center/cover url("/seccheto/costa-poster.webp"); }
+.coastFrames { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:max(100cqw,177.778cqh); aspect-ratio:16/9; background-image:url("/seccheto/costa-scroll.webp"); background-repeat:no-repeat; }
 .fullscreen { display:flex; align-items:center; gap:8px; padding:8px 12px; color:#fff9ee; background:#172522a6; border:1px solid #fff9ee70; }
 .meta { align-items:center; }
 .pin { position:absolute; transform:translate(-50%,-50%); pointer-events:auto; cursor:pointer; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; border:1px solid #fcf1d2b3; color:#fff9ee; background:#172522df; box-shadow:0 0 0 4px #17252236; font-size:14px; }

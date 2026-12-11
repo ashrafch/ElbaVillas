@@ -70,4 +70,5 @@ for (const name of ["aerea", "facciata-d", "facciata-e", "living", "pianta", "sc
 for (const name of ["betulla", "chiome", "intonaco", "pietra"]) asset(`/seccheto/materiali/${name}.webp`)
 asset("/seccheto/costa.mp4")
 asset("/seccheto/costa-poster.webp")
+asset("/seccheto/costa-scroll.webp")
 console.log(`Validated ${villas.length} villas, ${villas.length * 2} homes and the Seccheto GLBs, posters, panoramas and coastal clip.`)
