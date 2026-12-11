@@ -5,7 +5,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, Maximize, Minimize, Rotate3D } from "
 import { type CSSProperties, useRef, useState, useSyncExternalStore } from "react"
 
 import { useMotionPreference } from "@/components/motion/use-motion-preference"
-import { shot, visitFor } from "@/lib/seccheto"
+import { coastTiming, shot, visitFor } from "@/lib/seccheto"
 import { SecchetoCanvas } from "./SecchetoCanvas"
 import { SecchetoCoast } from "./SecchetoCoast"
 import { SecchetoModel } from "./SecchetoModel"
@@ -37,8 +37,10 @@ export function SecchetoVisit() {
     : index === 1 ? `Seccheto · Tipo ${building}`
     : index < 4 ? `Tipo ${building} · Piano terra` : index === 4 ? `Tipo ${building} · Dal piano terra al primo` : `Tipo ${building} · Primo piano`
   const live = ready && !reduced
-  const dissolve = Math.min(1, Math.max(0, (position - 7.27) / .37))
+  const timing = coastTiming[building]
+  const dissolve = Math.min(1, Math.max(0, (position - timing.dissolveStart) / (timing.videoStart - timing.dissolveStart)))
   const sceneOpacity = live ? 1 - dissolve * dissolve * (3 - 2 * dissolve) : 0
+  const coastProgress = Math.min(1, Math.max(0, (position - timing.videoStart) / (timing.end - timing.videoStart)))
   async function expand() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -49,22 +51,23 @@ export function SecchetoVisit() {
   return <section ref={track} id="home" className={styles.track}
     style={{ "--stops": last } as CSSProperties} aria-label="Visita di Seccheto">
     <div ref={stage} className={styles.stage} data-view={chapter.file} data-motion={reduced ? "reduced" : "scroll"}
-      data-renderer={live ? "webgl" : "poster"}>
+      data-renderer={live ? "webgl" : "poster"} data-building={building}
+      style={{ "--journey-progress": `${100 * position / last}%` } as CSSProperties}>
       {!live && visit.map((item, i) => {
         if (Math.abs(position - i) > 1.65) return null
         const t = Math.min(1, Math.max(0, (position - i + .81) / .62))
         if (i > 0 && t === 0) return null
         return <div key={item.label} className={styles.layer} style={{ opacity: i === 0 ? 1 : t * t * (3 - 2 * t) }}>
           <picture>
-            {(item.file === "aerea" || item.file.startsWith("facciata-") || item.file === "living" || item.file === "camera" || (building === "E" && i >= 2)) &&
+            {(item.file === "aerea" || item.file.startsWith("facciata-") || item.file === "living" || item.file === "camera" || (building === "E" && i >= 2 && item.file !== "costa")) &&
               <source media="(orientation: portrait)" srcSet={`/seccheto/${item.file}-verticale.jpg`} />}
             <Image src={shot(item.file)} alt={item.detail} fill sizes="100vw" unoptimized
             loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />
           </picture>
         </div>
       })}
-      {live && building === "D" && position > 6.35 && <SecchetoCoast progress={position} />}
-      {!reduced && <SecchetoCanvas building={building} position={Math.min(position, 7.4)} onReady={setReady} opacity={sceneOpacity} />}
+      {live && position > timing.preload && <SecchetoCoast progress={coastProgress} />}
+      {!reduced && <SecchetoCanvas building={building} position={position} onReady={setReady} opacity={sceneOpacity} />}
       <div className={styles.shade} />
       {position < .36 && <div className={live ? styles.projectedPins : styles.pinPlane}>
         {(["D", "E"] as const).map(value => <button key={value} className={styles.pin}
@@ -93,7 +96,7 @@ export function SecchetoVisit() {
             </div>
             {(chapter.file === "living" || chapter.file === "camera") &&
               <button className={styles.cta} onClick={() => setPano(chapter.file)}><Rotate3D size={18}/> Guarda a 360°</button>}
-            {index === last ? <a className={styles.cta} href={building === "D" ? "#manifesto" : "#progetto"}>
+            {index === last ? <a className={styles.cta} href="#manifesto">
               Scopri il progetto <ArrowDown size={16}/></a>
               : <button className={styles.cta} onClick={() => go(index + 1)}>
                 <span className={chapter.file === "living" || chapter.file === "camera" ? styles.nextInterior : undefined}>

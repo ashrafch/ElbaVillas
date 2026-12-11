@@ -1,10 +1,15 @@
-import { projectMedia } from "./project-media"
 import type { Building } from "@/components/masterplan/seccheto-route"
+
+export const coastTiming = {
+  D: { pose: 7.4, preload: 6.35, backdropStart: 6.79, backdropEnd: 7.08, dissolveStart: 7.27, videoStart: 7.64, end: 8 },
+  E: { pose: 6, preload: 5.7, backdropStart: 6.03, backdropEnd: 6.30, dissolveStart: 6.24, videoStart: 6.62, end: 7 },
+} as const
 
 const exterior = [
   { title: "Seccheto", label: "Il complesso", file: "aerea", detail: "Scegli un edificio per avvicinarti alla facciata." },
   { title: "La facciata", label: "Facciata", file: "facciata-d", detail: "Coppi, pergole e logge su due livelli." },
 ] as const
+const coast = { title: "Verso il mare", label: "Costa", file: "costa", detail: "Ripresa del territorio" } as const
 
 const dVisit = [
   ...exterior,
@@ -14,7 +19,7 @@ const dVisit = [
   { title: "Il pianerottolo", label: "Primo piano", file: "pianta", detail: "In cima alla scala, la porta della camera." },
   { title: "La camera", label: "Camera", file: "camera", detail: "Primo piano · Proposta di arredo" },
   { title: "La loggia", label: "Loggia", file: "loggia", detail: "Primo piano · Affaccio indicativo" },
-  { title: "Verso il mare", label: "Costa", file: "costa", detail: "Ripresa del territorio" },
+  coast,
 ] as const
 
 const eVisit = [
@@ -25,6 +30,7 @@ const eVisit = [
   { title: "La scala", label: "Scala", file: "scala-e", detail: "Le tre rampe tra i due livelli." },
   { title: "Il pianerottolo", label: "Primo piano", file: "piano-e", detail: "Lo sbarco della scala al primo piano." },
   { title: "L’affaccio", label: "Affaccio", file: "affaccio-e", detail: "Vista dal vano al primo piano verso il terrazzo." },
+  coast,
 ] as const
 
 export function visitFor(building: Building) {
@@ -32,6 +38,6 @@ export function visitFor(building: Building) {
 }
 
 export function shot(file: string) {
-  if (file === "costa") return projectMedia.coast.src
+  if (file === "costa") return "/seccheto/costa-poster.webp"
   return `/seccheto/${file}.jpg`
 }

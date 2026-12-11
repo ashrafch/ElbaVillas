@@ -101,16 +101,22 @@ export function filmHeightForAspect(aspect: number) {
   return MathUtils.lerp(22.5, 31, MathUtils.smoothstep(1 / aspect, 1, 2))
 }
 
-export const coastPose = 7.4
-
 function rail(keys: Key[]) {
   const eyes = new CatmullRomCurve3(keys.map(k => world(k[1])))
   const aims = new CatmullRomCurve3(keys.map(k => world(k[2])))
+  const rates = keys.slice(1).map(([p], i) => 1 / (p - keys[i][0]))
+  const slopes = [0, ...rates.slice(1).map((right, i) => {
+    const left = rates[i]
+    return 2 * left * right / (left + right)
+  }), 0]
   return (position: number, eye: Vector3, aim: Vector3) => {
     const next = keys.findIndex((k, i) => i > 0 && position <= k[0])
     const i = next < 0 ? keys.length - 2 : next - 1
     const a = keys[i], b = keys[i + 1]
-    const fraction = MathUtils.clamp((position - a[0]) / (b[0] - a[0]), 0, 1)
+    const x = MathUtils.clamp((position - a[0]) * rates[i], 0, 1)
+    const w = 1 - x
+    // Keep the surveyed spline, with a continuous scroll speed across its keys.
+    const fraction = MathUtils.clamp(x * x * (3 - 2 * x) + x * w * (w * slopes[i] - x * slopes[i + 1]) / rates[i], 0, 1)
     const t = (i + fraction) / (keys.length - 1)
     eyes.getPoint(t, eye)
     aims.getPoint(t, aim)

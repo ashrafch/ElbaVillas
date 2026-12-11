@@ -62,7 +62,7 @@ export function studioFinishes(redraw: () => void) {
         material.depthWrite = true
         material.roughness = .9
       }
-      if (material.name === "Terreno") material.color.set("#78815f")
+      if (material.name === "Terreno") material.color.set("#7c8260")
       if (material.name === "Pietra") material.color.set("#c9bcaa")
       if (material.name === "Coppi" && material.map) {
         material.map.anisotropy = 8
@@ -71,15 +71,15 @@ export function studioFinishes(redraw: () => void) {
       if (material.name === "Vetro") {
         material.transparent = true
         material.depthWrite = false
-        material.roughness = .13
+        material.roughness = .16
         material.onBeforeCompile = shader => {
           shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `
             float grazing = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 5.0);
             vec3 reflected = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
-            vec3 coastSky = mix(vec3(.15,.16,.115), vec3(.74,.82,.87), smoothstep(-.05,.10,reflected.y));
-            coastSky = mix(coastSky, vec3(.26,.49,.73), smoothstep(.10,.82,reflected.y));
-            outgoingLight = mix(outgoingLight, coastSky, .45 + .48*grazing);
-            diffuseColor.a = .085 + .67*grazing;
+            vec3 coastSky = mix(vec3(.075,.105,.065), vec3(.64,.74,.78), smoothstep(-.05,.13,reflected.y));
+            coastSky = mix(coastSky, vec3(.25,.42,.57), smoothstep(.13,.82,reflected.y));
+            outgoingLight = mix(outgoingLight, coastSky, .31 + .57*grazing);
+            diffuseColor.a = .072 + .66*grazing;
             #include <opaque_fragment>
           `)
         }
@@ -101,8 +101,8 @@ export function studioFinishes(redraw: () => void) {
           vec3 grain = texture2D(map, metric / ${metres.toFixed(3)}).rgb;
           diffuseColor.rgb *= mix(vec3(1.), grain, ${weight.toFixed(2)});
           ${material.name === "Terreno" ? `
-            float coverTone = texture2D(map, metric / 31.).r;
-            diffuseColor.rgb *= mix(vec3(.72,.79,.60),vec3(1.05,1.,.86),smoothstep(.10,.53,coverTone));
+            float coverTone = mix(texture2D(map, metric / 31.).r, texture2D(map, metric / 9.).r, .34);
+            diffuseColor.rgb *= mix(vec3(.56,.68,.43),vec3(1.06,1.02,.82),smoothstep(.12,.58,coverTone));
           ` : ""}
           ${material.name === "Pavimento" ? `
             // Joints in the illustrative floor finish retain a metric scale in perspective.

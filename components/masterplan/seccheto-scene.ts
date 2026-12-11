@@ -4,6 +4,7 @@ import {
 } from "three"
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js"
+import { coastTiming } from "@/lib/seccheto"
 import { addSky } from "./scene-materials"
 import { coastalBackdrop } from "./seccheto-backdrop"
 import { studioFinishes } from "./seccheto-finishes"
@@ -23,11 +24,12 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   const renderer = new WebGLRenderer({ antialias: true, alpha: false })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
   renderer.toneMapping = ACESFilmicToneMapping
+  renderer.toneMappingExposure = .96
   renderer.shadowMap.enabled = true
   renderer.shadowMap.autoUpdate = false
   const scene = new Scene()
   scene.background = new Color("#cfdbd4")
-  scene.fog = new Fog("#c7d2ca", 105, 300)
+  scene.fog = new Fog("#d4d7c5", 108, 310)
   addSky(scene)
   const ground = new Mesh(new PlaneGeometry(1400, 1400), new MeshStandardMaterial({ color: "#437e88" }))
   ground.material.roughness = .42
@@ -35,12 +37,12 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   ground.rotation.x = -Math.PI / 2
   ground.position.y = -6.2
   scene.add(ground)
-  const daylight = new HemisphereLight("#e4efff", "#a69578", 1.22)
+  const daylight = new HemisphereLight("#edf1fc", "#a88c69", 1.13)
   scene.add(daylight)
-  const windowLight = new PointLight("#f1f3f5", 6, 8)
+  const windowLight = new PointLight("#fff1da", 7.2, 8)
   windowLight.position.set(-13.8, 7.1, 32.8)
   scene.add(windowLight)
-  const upperLight = new PointLight("#f1f3f5", 8, 7)
+  const upperLight = new PointLight("#fff0d9", 8.5, 7)
   upperLight.position.set(-13,10.7,31.7)
   scene.add(upperLight)
   const stairLight = new PointLight("#ffedcf", 13, 6)
@@ -51,9 +53,9 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   const landingLight = new PointLight("#fff2db", 9, 6)
   landingLight.position.set(20.1, 10.1, 27.1)
   scene.add(terraceLight, landingLight)
-  const sun = new DirectionalLight("#ffe1b3", 2.8)
+  const sun = new DirectionalLight("#ffdfaa", 3.05)
   sun.target.position.set(0, 5, 28)
-  sun.position.set(-38, 57, 78)
+  sun.position.set(-56, 49, 72)
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -39, right: 39, top: 39, bottom: -39, far: 145 })
   sun.shadow.mapSize.set(2048, 2048)
@@ -75,9 +77,11 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   scene.add(coast.mesh, trees.group)
   function draw() {
     if (!ready || disposed || !host.clientHeight) return
-    // Retain the approved interior fill after the facade.
+    const timing = coastTiming[building]
+    // The full-screen coastal plate covers WebGL after the transition.
+    if (progress >= timing.videoStart) return
     const inside = MathUtils.smoothstep(progress, 1, 2)
-    daylight.intensity = MathUtils.lerp(1.22, 1.8, inside)
+    daylight.intensity = MathUtils.lerp(1.13, 1.67, inside)
     const lens = sampleRoute[building](progress, camera.position, aim)
     camera.lookAt(aim)
     camera.aspect = host.clientWidth / host.clientHeight
@@ -87,11 +91,11 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
     camera.updateProjectionMatrix()
     // Keep the illustrated sea during the diagonal turn. Introduce the photograph
     // only once the loggia camera faces inside the plate, including in portrait.
-    const coastalMix = building === "D" ? MathUtils.smoothstep(progress, 6.79, 7.08) : 0
+    const coastalMix = MathUtils.smoothstep(progress, timing.backdropStart, timing.backdropEnd)
     coast.mesh.visible = coastalMix > 0
     coast.mesh.material.opacity = coastalMix
     ground.visible = coastalMix < 1
-    coast.fit(camera.aspect, filmHeight)
+    if (coastalMix > 0) coast.fit(camera.aspect, filmHeight, building)
     finishes.breeze.value = progress * 5
     trees.orient(camera.position, progress)
     renderer.shadowMap.needsUpdate = true

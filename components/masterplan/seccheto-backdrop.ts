@@ -1,8 +1,9 @@
 import { Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, SRGBColorSpace, TextureLoader, Vector3 } from "three"
-import { coastPose, sampleRoute } from "./seccheto-route"
+import { coastTiming } from "@/lib/seccheto"
+import { sampleRoute, type Building } from "./seccheto-route"
 
-// Register the coast plate to the last loggia camera. At the dissolve it has the
-// very same centre and "cover" crop as the video element, including in portrait.
+// Align the coast poster with each route's final camera and with the crop of
+// the video element, including in portrait.
 export function coastalBackdrop(redraw: () => void) {
   const texture = new TextureLoader().load("/seccheto/costa-poster.webp", redraw)
   texture.colorSpace = SRGBColorSpace
@@ -12,16 +13,21 @@ export function coastalBackdrop(redraw: () => void) {
   mesh.renderOrder = -1
   const camera = new PerspectiveCamera()
   const target = new Vector3()
-  const lens = sampleRoute.D(coastPose, camera.position, target)
-  camera.lookAt(target)
   const distance = 62
-  const direction = camera.getWorldDirection(new Vector3())
-  mesh.position.copy(camera.position).addScaledVector(direction, distance)
-  mesh.quaternion.copy(camera.quaternion)
+  const direction = new Vector3()
+  let selected: Building | undefined
+  let lens = 0
   mesh.visible = false
   return {
     mesh,
-    fit(aspect: number, filmHeight: number) {
+    fit(aspect: number, filmHeight: number, building: Building) {
+      if (building !== selected) {
+        selected = building
+        lens = sampleRoute[building](coastTiming[building].pose, camera.position, target)
+        camera.lookAt(target)
+        mesh.position.copy(camera.position).addScaledVector(camera.getWorldDirection(direction), distance)
+        mesh.quaternion.copy(camera.quaternion)
+      }
       const height = distance * filmHeight / lens
       const width = Math.max(height * aspect, height * 16 / 9)
       mesh.scale.set(width * 1.45, width * 1.45 * 9 / 16, 1)

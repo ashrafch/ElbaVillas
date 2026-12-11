@@ -1,6 +1,7 @@
 .track { height: calc(100svh + var(--stops) * 90svh); background: #172522; overflow-anchor:none; }
 .stage { position: sticky; top: 0; height: 100svh; min-height: 390px; isolation: isolate; overflow: hidden; color: #fff9ee; background: #172522; }
 .layer,.shade,.frame { position: absolute; inset: 0; }
+.layer picture { position: absolute; inset: 0; }
 .layer img { object-fit: cover; object-position: center; }
 .pinPlane { position:absolute; top:50%; left:50%; width:max(100%,160svh,624px); aspect-ratio:8/5; transform:translate(-50%,-50%); pointer-events:none; }
 .pinPlane { --roof-D-x:45.018%; --roof-D-y:47.211%; --roof-E-x:56.913%; --roof-E-y:29.048%; }
@@ -15,7 +16,7 @@
 .meta { align-items:center; }
 .pin { position:absolute; transform:translate(-50%,-50%); pointer-events:auto; cursor:pointer; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; border:1px solid #fcf1d2b3; color:#fff9ee; background:#172522df; box-shadow:0 0 0 4px #17252236; font-size:14px; }
 .pin:hover,.pin:focus-visible { background:#efe7d8; color:#172522; }
-.shade { background: linear-gradient(180deg,#091814a8,transparent 23%,transparent 42%,#081911b8 83%,#101e18f2); }
+.shade { background: radial-gradient(ellipse at 50% 43%,transparent 46%,#10191238 100%),linear-gradient(180deg,#0918148a,transparent 22%,transparent 54%,#081911a6 84%,#101e18ed); }
 .stage[data-view="costa"] .shade { background: linear-gradient(180deg,#12261c70,transparent 30%,#17252266 65%,#0d1e1a); }
 .frame { display: flex; flex-direction: column; padding: 98px clamp(20px,5.4vw,108px) max(18px,3vh); pointer-events: none; }
 .meta { display: flex; justify-content: space-between; font-size: 10px; text-transform: uppercase; letter-spacing: .22em; text-shadow: 0 1px 5px #172522; }
@@ -31,7 +32,8 @@
 .types button,.cta { padding: 12px 18px; border: 1px solid #fff9ee70; font-size: 13px; background: #172522a6; }
 .types button+button { border-left: 0; }
 .types button[aria-pressed="true"],.cta { background: #f7f1e7; color: #172522; }
-.foot { border-top: 1px solid #f7f1e760; padding-top: 12px; gap: 21px; }
+.foot { position: relative; border-top: 1px solid #f7f1e760; padding-top: 12px; gap: 21px; }
+.foot::before { content:""; position:absolute; top:-1px; left:0; width:var(--journey-progress,0%); height:1px; background:#f2d3a2; }
 .foot>button { padding: 10px; } .foot>button:disabled { opacity:.35; cursor:default; }
 .stops { flex: 1; align-items: stretch; gap: 6px; }
 .chapterSelect { display:none; }
