@@ -111,7 +111,16 @@ async function test(viewport) {
       await toggle.click()
       await pose(kind,331)
       await pose(kind,217)
-      assert((await pixels()).equals(before),"Reversal in "+kind)
+      // The compositor can round a few RGB channels differently on the same decoded tile.
+      const after = await pixels()
+      let peak = 0, sum = 0
+      for (let i=0;i<before.length;i++) {
+        const d = Math.abs(before[i]-after[i])
+        peak = Math.max(peak,d)
+        sum += d
+      }
+      assert.equal(after.length,before.length)
+      assert(peak<=1 && sum/before.length<.001,"Reversal in "+kind+" peak "+peak+" mean "+sum/before.length)
       const coastPosition = kind==="D"?7.82:6.81
       const water = await coastFrame(kind,coastPosition,stops)
       await coastFrame(kind,stops,stops)
