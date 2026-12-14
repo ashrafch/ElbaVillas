@@ -19,6 +19,18 @@ export default function SecchetoStudio() {
           Finiture, arredi e vegetazione sono studi di presentazione.
         </p>
       </div>
+      <section id="soglia-d" aria-labelledby="titolo-soglia" className="mb-14 md:mb-20">
+        <h2 id="titolo-soglia" className="font-heading text-4xl">Dalla soglia al soggiorno D</h2>
+        <p id="descrizione-soglia" className="mt-1 mb-5 text-sm text-[#efe7d8]">
+          La camera attraversa la portafinestra, passa accanto al divano e si volta verso la terrazza.
+        </p>
+        <video aria-labelledby="titolo-soglia" aria-describedby="descrizione-soglia" controls muted playsInline
+          preload="metadata" poster="/seccheto/studio/living-d-blender.webp"
+          className="mx-auto aspect-[28/15] max-h-[76svh] w-full bg-[#172522] object-contain portrait:aspect-[32/69]">
+          <source media="(orientation: portrait)" src="/seccheto/studio/soglia-d-verticale.mp4" type="video/mp4" />
+          <source src="/seccheto/studio/soglia-d-desktop.mp4" type="video/mp4" />
+        </video>
+      </section>
       <div className="grid gap-14 md:gap-20">
         {studyComparisons.map(({ file, title, detail }) => <section key={file} aria-labelledby={file}>
           <h2 id={file} className="font-heading text-4xl">{title}</h2>

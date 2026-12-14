@@ -4,7 +4,7 @@ import { statSync, readFileSync } from "node:fs"
 import { chapters, interiorViews, posterFor } from "../../lib/masterplan.ts"
 import { projectMedia } from "../../lib/project-media.ts"
 import { villas } from "../../lib/villas.ts"
-import { filmStudies, studyComparisons, studyFormats } from "../../lib/seccheto-study.ts"
+import { filmStudies, studyComparisons, studyFormats, studySheet } from "../../lib/seccheto-study.ts"
 
 const publicFile = (path) => new URL(`../../public${path}`, import.meta.url)
 const asset = (path) => assert(statSync(publicFile(path)).size > 0, `Empty asset: ${path}`)
@@ -64,7 +64,7 @@ const seccheto = glbNodes("/seccheto/modello.glb")
 for (const name of ["D", "E", "D-tetto", "E-tetto", "D-anta-terrazzo", "Sito"]) {
   assert(seccheto.has(name), `Missing ${name} in the Seccheto GLB`)
 }
-for (const name of ["camera-vestita", "arredo-living"]) assert(glbNodes(`/seccheto/${name}.glb`).size > 0)
+for (const name of ["camera-vestita", "arredo-living-d"]) assert(glbNodes(`/seccheto/${name}.glb`).size > 0)
 for (const name of ["aerea", "facciata-d", "facciata-e", "living", "pianta", "scala", "camera", "loggia", "living-360", "camera-360", "living-verticale", "camera-verticale"]) {
   asset(`/seccheto/${name}.jpg`)
 }
@@ -72,8 +72,14 @@ for (const name of ["betulla", "chiome", "intonaco", "pietra"]) asset(`/seccheto
 asset("/seccheto/costa.mp4")
 asset("/seccheto/costa-poster.webp")
 asset("/seccheto/costa-scroll.webp")
-for (const { name } of Object.values(filmStudies)) {
-  for (const format of Object.keys(studyFormats)) asset(`/seccheto/studio/${name}-${format}.webp`)
+for (const plate of Object.values(filmStudies)) {
+  const count = 1 + (plate.last - plate.first) / plate.step
+  for (const format of Object.keys(studyFormats)) {
+    if (plate === filmStudies.D) asset(`/seccheto/studio/soglia-d-${format}.mp4`)
+    for (let chunk = 0; chunk < Math.ceil(count / plate.chunkSize); chunk++) {
+      asset(`/seccheto/studio/${studySheet(plate, format, chunk)}`)
+    }
+  }
 }
 for (const { file } of studyComparisons) {
   for (const version of ["webgl", "blender"]) asset(`/seccheto/studio/${file}-${version}.webp`)

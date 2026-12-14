@@ -9,6 +9,7 @@ import { addSky } from "./scene-materials"
 import { coastalBackdrop } from "./seccheto-backdrop"
 import { studioFinishes } from "./seccheto-finishes"
 import { studioHillside } from "./seccheto-hillside"
+import { studioSea } from "./seccheto-water"
 import { studioTrees } from "./seccheto-trees"
 import { filmHeightForAspect, roofPoints, sampleRoute, sashOffset, terraceSashE, type Building } from "./seccheto-route"
 
@@ -31,8 +32,8 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   scene.background = new Color("#cfdbd4")
   scene.fog = new Fog("#d4d7c5", 108, 310)
   addSky(scene)
-  const ground = new Mesh(new PlaneGeometry(1400, 1400), new MeshStandardMaterial({ color: "#437e88" }))
-  ground.material.roughness = .42
+  const seaPhase = { value: 0 }
+  const ground = new Mesh(new PlaneGeometry(1400, 1400), studioSea(seaPhase))
   ground.renderOrder = -.5
   ground.rotation.x = -Math.PI / 2
   ground.position.y = -6.2
@@ -94,6 +95,7 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
     const coastalMix = MathUtils.smoothstep(progress, timing.backdropStart, timing.backdropEnd)
     coast.mesh.visible = coastalMix > 0
     coast.mesh.material.opacity = coastalMix
+    seaPhase.value = progress * 3
     ground.visible = coastalMix < 1
     if (coastalMix > 0) coast.fit(camera.aspect, filmHeight, building)
     finishes.breeze.value = progress * 5
@@ -142,7 +144,7 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
       sashE = asset.getObjectByName("E-anta-terrazzo")
     }
   }
-  Promise.all([load("modello"), load("arredo-living"), load("camera-vestita"), load("arredo-e")]).then(() => {
+  Promise.all([load("modello"), load("arredo-living-d"), load("camera-vestita"), load("arredo-e")]).then(() => {
     if (disposed || renderer.getContext().isContextLost() || !sash || !sashE) return
     ready = true
     renderer.shadowMap.needsUpdate = true

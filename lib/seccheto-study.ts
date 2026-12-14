@@ -1,6 +1,6 @@
 export const filmStudies = {
-  D: { name: "living-d", first: 203, last: 225, step: 2 },
-  E: { name: "facciata-e", first: 63, last: 83, step: 2 },
+  D: { name: "living-d", first: 147, last: 231, step: 1, chunkSize: 16 },
+  E: { name: "facciata-e", first: 63, last: 83, step: 2, chunkSize: 16 },
 } as const
 
 export const studyFormats = {
@@ -11,8 +11,20 @@ export const studyFormats = {
 export const studyColumns = 4
 export const studyFramesPerStop = 72
 
+type Plate = (typeof filmStudies)[keyof typeof filmStudies]
+
+export function studySize(name: string, format: keyof typeof studyFormats) {
+  if (name === filmStudies.D.name && format === "verticale") return { width: 512, height: 690 }
+  return studyFormats[format]
+}
+
+export function studySheet(plate: Plate, format: string, chunk: number) {
+  const part = plate.name === filmStudies.D.name ? `-${chunk + 1}` : ""
+  return `${plate.name}-${format}${part}.webp`
+}
+
 export const studyComparisons = [
   { file: "facciata-e", frame: 73, title: "La facciata E", detail: "Coppi, intonaco, granito e vetri alla luce del tardo pomeriggio." },
-  { file: "living-d", frame: 214, title: "Il soggiorno D", detail: "Rimbalzo della luce dal terrazzo, lastre in pietra e tessuti." },
+  { file: "living-d", frame: 214, title: "Il soggiorno D", detail: "Luce dalla terrazza sul noce oliato, sul travertino e sulle pieghe del lino." },
   { file: "aerea", frame: 1, title: "La vista aerea", detail: "I volumi del progetto fra le variazioni di terreno e macchia mediterranea." },
 ] as const

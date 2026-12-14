@@ -40,8 +40,9 @@ export function SecchetoVisit() {
     : index === 1 ? `Seccheto · Tipo ${building}`
     : index < 4 ? `Tipo ${building} · Piano terra` : index === 4 ? `Tipo ${building} · Dal piano terra al primo` : `Tipo ${building} · Primo piano`
   const live = ready && !reduced
-  const photographic = useSecchetoFilmStudy(building, position)
-  const studyKey = photographic && `${photographic.name}-${photographic.format}`
+  const photographic = useSecchetoFilmStudy(building, position, stage)
+  const filmReady = !!photographic && readyBlender === photographic.sheet
+  const covered = live && filmReady && showBlender && photographic.opacity === 1
   const timing = coastTiming[building]
   const dissolve = Math.min(1, Math.max(0, (position - timing.dissolveStart) / (timing.videoStart - timing.dissolveStart)))
   const sceneOpacity = live ? 1 - dissolve * dissolve * (3 - 2 * dissolve) : 0
@@ -72,9 +73,9 @@ export function SecchetoVisit() {
         </div>
       })}
       {live && position > timing.preload && <SecchetoCoast progress={coastProgress} />}
-      {!reduced && <SecchetoCanvas building={building} position={position} onReady={setReady} opacity={sceneOpacity} />}
-      {live && photographic && <SecchetoFilmStudy key={studyKey}
-        {...photographic} opacity={showBlender ? photographic.opacity : 0} onReady={() => setReadyBlender(studyKey)} />}
+      {!reduced && <SecchetoCanvas building={building} position={position} covered={covered} onReady={setReady} opacity={sceneOpacity} />}
+      {live && photographic && <SecchetoFilmStudy study={photographic}
+        ready={filmReady} enabled={showBlender} onReady={setReadyBlender} />}
       <div className={styles.shade} />
       {position < .36 && <div className={live ? styles.projectedPins : styles.pinPlane}>
         {(["D", "E"] as const).map(value => <button key={value} className={styles.pin}
@@ -95,7 +96,7 @@ export function SecchetoVisit() {
             <p className={styles.eyebrow}>{place}</p>
             <h1 className={styles.title}>{chapter.title}<span>.</span></h1>
             <p>{chapter.detail}</p>
-            {live && photographic && readyBlender === studyKey && photographic.opacity > .25 && <button className={styles.filmToggle}
+            {live && photographic && filmReady && photographic.opacity > .25 && <button className={styles.filmToggle}
               onClick={() => setShowBlender(value => !value)} aria-pressed={showBlender}>
               Resa Blender
             </button>}

@@ -5,16 +5,17 @@ import type { Building } from "./seccheto-route"
 import type { createVisitScene } from "./seccheto-scene"
 import styles from "./seccheto.module.css"
 
-export function SecchetoCanvas({ position, building, onReady, opacity }: {
-  position: number; building: Building; onReady: (ready: boolean) => void; opacity: number
+export function SecchetoCanvas({ position, building, covered, onReady, opacity }: {
+  position: number; building: Building; covered: boolean; onReady: (ready: boolean) => void; opacity: number
 }) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<ReturnType<typeof createVisitScene> | null>(null)
   const latest = useRef({ position, building })
   useLayoutEffect(() => {
     latest.current = { position, building }
-    scene.current?.follow(position, building)
-  }, [position, building])
+    // Keep the live camera for blends, missing sheets and the comparison control.
+    if (!covered) scene.current?.follow(position, building)
+  }, [position, building, covered])
   useEffect(() => {
     let active = true
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return

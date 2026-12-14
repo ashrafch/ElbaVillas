@@ -35,7 +35,7 @@ export function studioFinishes(redraw: () => void) {
   const surfaces: Record<string, [Texture, number, number]> = {
     Granito: [stone, .76, .86], Terreno: [stone, 2.85, .45], Giardino: [stone, 1.7, .65],
     Legno: [wood, .65, .56], Rovere: [wood, .65, .65],
-    Pietra: [stone, 1.2, .54], Pavimento: [wood, .65, .42], Pedate: [stone, .75, .48],
+    Pietra: [stone, 1.2, .54], Pavimento: [stone, 1.2, .22], Pedate: [stone, .75, .48],
     Travertino: [stone, .8, .38], Pareti: [plaster, .45, .34],
     "Lino écru": [linen, .064, .86], "Tessuto oliva": [linen, .064, .86],
   }
@@ -43,6 +43,11 @@ export function studioFinishes(redraw: () => void) {
   surfaces["Betulla · studio"] = surfaces.Rovere
   surfaces["Lino écru · trama"] = surfaces["Lino écru"]
   surfaces["Lino salvia · trama"] = surfaces["Tessuto oliva"]
+  for (const fabric of ["Lino fiammato naturale", "Lino oliva slavato", "Ruggine in lana", "Paralume in lino plissettato", "Stuoia intrecciata"]) {
+    surfaces[fabric] = surfaces["Lino écru"]
+  }
+  surfaces["Noce oliato"] = surfaces.Rovere
+  surfaces["Travertino spazzolato"] = surfaces.Travertino
   return {
     breeze,
     apply(material: MeshStandardMaterial, curtain = false) {
@@ -63,6 +68,7 @@ export function studioFinishes(redraw: () => void) {
         material.roughness = .9
       }
       if (material.name === "Terreno") material.color.set("#7c8260")
+      if (material.name === "Pavimento") material.color.set("#b6aa95")
       if (material.name === "Pietra") material.color.set("#c9bcaa")
       if (material.name === "Coppi" && material.map) {
         material.map.anisotropy = 8
@@ -96,7 +102,8 @@ export function studioFinishes(redraw: () => void) {
             studioPoint = (modelMatrix * vec4(position, 1.)).xyz;
             ${curtain ? "transformed.z += .035 * pow(clamp((11.11-studioPoint.y)/2.39,0.,1.),1.5) * sin(studioBreeze + studioPoint.x*7.);" : ""}`)
         shader.fragmentShader = "varying vec3 studioPoint;\n" + shader.fragmentShader.replace("#include <map_fragment>", `
-          vec3 axis = abs(normalize(cross(dFdx(studioPoint), dFdy(studioPoint))));
+          vec3 surfaceNormal = normalize(cross(dFdx(studioPoint), dFdy(studioPoint)));
+          vec3 axis = abs(surfaceNormal);
           vec2 metric = axis.y > max(axis.x, axis.z) ? studioPoint.xz : (axis.x > axis.z ? studioPoint.zy : studioPoint.xy);
           vec3 grain = texture2D(map, metric / ${metres.toFixed(3)}).rgb;
           diffuseColor.rgb *= mix(vec3(1.), grain, ${weight.toFixed(2)});
@@ -105,12 +112,13 @@ export function studioFinishes(redraw: () => void) {
             diffuseColor.rgb *= mix(vec3(.56,.68,.43),vec3(1.06,1.02,.82),smoothstep(.12,.58,coverTone));
           ` : ""}
           ${material.name === "Pavimento" ? `
-            // Joints in the illustrative floor finish retain a metric scale in perspective.
-            vec2 boards = metric / vec2(.18,1.35);
-            boards.y += .5 * mod(floor(boards.x), 2.);
-            vec2 edge = .5 - abs(fract(boards)-.5);
-            vec2 joint = smoothstep(vec2(0.), fwidth(boards)+vec2(.007,.001), edge);
-            diffuseColor.rgb *= mix(.86, 1., min(joint.x,joint.y));` : ""}
+            // Match the limestone slabs and lime soffit of the Cycles passage.
+            vec2 slabs = metric / vec2(1.20,.58);
+            slabs.x += .5 * mod(floor(slabs.y), 2.);
+            vec2 edge = .5 - abs(fract(slabs)-.5);
+            vec2 joint = smoothstep(vec2(0.), fwidth(slabs)+vec2(.0017,.0034), edge);
+            diffuseColor.rgb *= mix(.86, 1., min(joint.x,joint.y));
+            if (surfaceNormal.y < -.65) diffuseColor.rgb = vec3(.57,.53,.46);` : ""}
           ${material.name === "Pedate" ? "diffuseColor.rgb *= mix(.70, 1.06, axis.y);" : ""}
         `).replace("#include <normal_fragment_maps>", `
           #include <normal_fragment_maps>
