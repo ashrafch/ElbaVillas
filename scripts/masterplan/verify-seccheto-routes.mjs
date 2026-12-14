@@ -29,6 +29,14 @@ async function test(viewport) {
       if(fallback) return Number(fallback.dataset.coastFrame)===f
       return video && video.readyState>=2 && !video.seeking && Math.floor(video.currentTime*24)===f
     },frame)
+    // The fallback DOM index updates before a cold CSS atlas has been decoded.
+    await page.evaluate(async () => {
+      if (!document.querySelector("#home [data-coast-frame]")) return
+      const atlas = new Image()
+      atlas.src = "/seccheto/costa-scroll.webp"
+      await atlas.decode()
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    })
     return pixels()
   }
   page.on("pageerror", e=>issues.push(e.message))
