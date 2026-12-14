@@ -78,6 +78,7 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   scene.add(hill)
   const trees = studioTrees(() => { renderer.shadowMap.needsUpdate = true; draw() })
   scene.add(coast.mesh, trees.group)
+  let projectingOnly = false
   function draw() {
     if (!ready || disposed || !host.clientHeight) return
     const timing = coastTiming[building]
@@ -110,7 +111,8 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
     const slide = terraceSashE(progress, building)
     if (sashE?.position.x !== .85 * slide) renderer.shadowMap.needsUpdate = true
     sashE?.position.set(.85 * slide, 0, -.285 * slide)
-    renderer.render(scene, camera)
+    if (projectingOnly) camera.updateMatrixWorld()
+    else renderer.render(scene, camera)
     for (const id of ["D", "E"] as const) {
       projected.copy(roofPoints[id]).project(camera)
       host.parentElement?.style.setProperty(`--roof-${id}-x`, `${(1 + projected.x) * 50}%`)
@@ -157,8 +159,9 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   }).catch(() => { if (!disposed) lose() })
 
   return {
-    follow(p: number, id: Building) {
-      progress = p
+    follow(p: number, id: Building, pinsOnly = false) {
+      projectingOnly = pinsOnly
+      progress = pinsOnly ? Math.round(p * 72) / 72 : p
       building = id
       draw()
     },

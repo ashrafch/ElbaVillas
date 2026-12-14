@@ -3,14 +3,9 @@
 import Image from "next/image"
 import { useLayoutEffect, useState, type RefObject } from "react"
 
-import { filmStudies, studyColumns, studyFramesPerStop, studySheet, studySize } from "@/lib/seccheto-study"
+import { cycleRoutes, type Plate, studyColumns, studyFramesPerStop, studySheet, studySize } from "@/lib/seccheto-study"
 import { filmHeightForAspect, type Building } from "./seccheto-route"
 import styles from "./seccheto.module.css"
-
-function fade(value: number) {
-  const t = Math.max(0, Math.min(1, value))
-  return t * t * (3 - 2 * t)
-}
 
 export function useSecchetoFilmStudy(building: Building, position: number, stage: RefObject<HTMLDivElement | null>) {
   const [aspect, setAspect] = useState(0)
@@ -24,24 +19,21 @@ export function useSecchetoFilmStudy(building: Building, position: number, stage
     resize.observe(element)
     return () => resize.disconnect()
   }, [stage])
-  const plate = filmStudies[building]
-  const start = (plate.first - 1) / studyFramesPerStop
-  const end = (plate.last - 1) / studyFramesPerStop
-  if (!aspect || aspect > 28 / 15 || position < start - .4 || position > end + .25) return
+  if (!aspect) return
+  const plate: Plate = cycleRoutes[building]
   const format = aspect >= 1 ? "desktop" : "verticale"
-  if (building === "E" && format === "verticale" && aspect > .5) return
-  const heightScale = format === "verticale" ? 31 / filmHeightForAspect(aspect) : 1
   const { width, height } = studySize(plate.name, format)
-  if (width / height * heightScale < aspect) return
-  const opacity = fade((position - start) / .064) * fade((end - position) / .064)
-  const count = (plate.last - plate.first) / plate.step + 1
-  const frame = Math.min(count - 1, Math.max(0, Math.round((position * studyFramesPerStop + 1 - plate.first) / plate.step)))
+  // 20 pixels per mm in both crops. Match WebGL on phones, tablets and wide screens.
+  const heightScale = Math.max(height / (20 * filmHeightForAspect(aspect)), aspect * height / width)
+  const count = plate.last
+  const frame = Math.min(count-1, Math.max(0, Math.round(position * studyFramesPerStop)))
   const active = Math.floor(frame / plate.chunkSize)
   const sheet = studySheet(plate, format, active)
-  return { format, plate, frame, count, opacity, heightScale, active, sheet } as const
+  return { format, plate, frame, count, opacity: 1, heightScale, active, sheet } as const
 }
 
-type Study = NonNullable<ReturnType<typeof useSecchetoFilmStudy>>
+type Study = Omit<NonNullable<ReturnType<typeof useSecchetoFilmStudy>>, "plate" | "count" | "opacity"> &
+  { plate: Plate; count: number; opacity: number }
 type Ready = (sheet: string | undefined) => void
 
 function FilmSheet({ study, chunk, onReady }: { study: Study; chunk: number; onReady: Ready }) {
@@ -59,7 +51,7 @@ function FilmSheet({ study, chunk, onReady }: { study: Study; chunk: number; onR
   }, [decoded, visible, sheet, onReady])
 
   return <Image alt="" src={`/seccheto/studio/${sheet}`} unoptimized
-    width={width * studyColumns} height={height * rows} loading="eager"
+    width={width * studyColumns} height={height * rows} loading="eager" fetchPriority={visible ? "high" : "low"}
     onLoad={() => setDecoded(true)} onError={() => setDecoded(false)}
     className={styles.filmTiles} style={{
       visibility: visible ? "visible" : "hidden",
@@ -79,7 +71,7 @@ export function SecchetoFilmStudy({ study, ready, enabled, onReady }: {
     width: `${100 * width / height * heightScale}cqh`, height: `${100 * heightScale}%`,
     top: `${50 * (1 - heightScale)}%`, opacity: ready && enabled ? study.opacity : 0,
   }} data-study={plate.name} data-study-frame={study.frame} data-study-ready={ready}>
-    {[active - 1, active, active + 1].map(chunk => chunk >= 0 && chunk < chunks &&
+    {[active, active + 1, active - 1].map(chunk => chunk >= 0 && chunk < chunks &&
       <FilmSheet key={studySheet(plate, format, chunk)} study={study} chunk={chunk} onReady={onReady} />)}
   </div>
 }

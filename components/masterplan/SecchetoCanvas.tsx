@@ -14,7 +14,7 @@ export function SecchetoCanvas({ position, building, covered, onReady, opacity }
   useLayoutEffect(() => {
     latest.current = { position, building }
     // Keep the live camera for blends, missing sheets and the comparison control.
-    if (!covered) scene.current?.follow(position, building)
+    if (!covered || position < .36) scene.current?.follow(position, building, covered)
   }, [position, building, covered])
   useEffect(() => {
     let active = true

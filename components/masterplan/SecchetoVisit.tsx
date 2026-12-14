@@ -5,7 +5,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, Maximize, Minimize, Rotate3D } from "
 import { type CSSProperties, useRef, useState, useSyncExternalStore } from "react"
 
 import { useMotionPreference } from "@/components/motion/use-motion-preference"
-import { coastTiming, shot, visitFor } from "@/lib/seccheto"
+import { coastTiming, panoramaFor, shot, visitFor } from "@/lib/seccheto"
 import { SecchetoCanvas } from "./SecchetoCanvas"
 import { SecchetoCoast } from "./SecchetoCoast"
 import { SecchetoFilmStudy, useSecchetoFilmStudy } from "./SecchetoFilmStudy"
@@ -23,7 +23,7 @@ export function SecchetoVisit() {
   const reduced = useMotionPreference()
   const { track, stage, position, building, select, go } = useSecchetoJourney(reduced)
   const [ready, setReady] = useState(false)
-  const [pano, setPano] = useState<string>()
+  const [pano, setPano] = useState<ReturnType<typeof panoramaFor>>()
   const [model, setModel] = useState(false)
   const [showBlender, setShowBlender] = useState(true)
   const [readyBlender, setReadyBlender] = useState<string>()
@@ -36,17 +36,18 @@ export function SecchetoVisit() {
   const last = visit.length - 1
   const index = Math.min(last, Math.round(position))
   const chapter = visit[index]
+  const panorama = panoramaFor(building, index)
   const place = index === 0 ? "Il masterplan" : chapter.file === "costa" ? "Il territorio"
     : index === 1 ? `Seccheto · Tipo ${building}`
     : index < 4 ? `Tipo ${building} · Piano terra` : index === 4 ? `Tipo ${building} · Dal piano terra al primo` : `Tipo ${building} · Primo piano`
   const live = ready && !reduced
   const photographic = useSecchetoFilmStudy(building, position, stage)
   const filmReady = !!photographic && readyBlender === photographic.sheet
-  const covered = live && filmReady && showBlender && photographic.opacity === 1
+  const covered = filmReady && showBlender && !reduced
   const timing = coastTiming[building]
   const dissolve = Math.min(1, Math.max(0, (position - timing.dissolveStart) / (timing.videoStart - timing.dissolveStart)))
-  const sceneOpacity = live ? 1 - dissolve * dissolve * (3 - 2 * dissolve) : 0
-  const coastProgress = Math.min(1, Math.max(0, (position - timing.videoStart) / (timing.end - timing.videoStart)))
+  const sceneOpacity = 1 - dissolve * dissolve * (3 - 2 * dissolve)
+  const coastProgress = Math.min(1, Math.max(0, (position - timing.dissolveStart) / (timing.end - timing.dissolveStart)))
   async function expand() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -65,16 +66,15 @@ export function SecchetoVisit() {
         if (i > 0 && t === 0) return null
         return <div key={item.label} className={styles.layer} style={{ opacity: i === 0 ? 1 : t * t * (3 - 2 * t) }}>
           <picture>
-            {(item.file === "aerea" || item.file.startsWith("facciata-") || item.file === "living" || item.file === "camera" || (building === "E" && i >= 2 && item.file !== "costa")) &&
-              <source media="(orientation: portrait)" srcSet={`/seccheto/${item.file}-verticale.jpg`} />}
+            {item.file !== "costa" && <source media="(orientation: portrait)" srcSet={`/seccheto/visita/${item.file}-verticale.jpg`} />}
             <Image src={shot(item.file)} alt={item.detail} fill sizes="100vw" unoptimized
             loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />
           </picture>
         </div>
       })}
       {live && position > timing.preload && <SecchetoCoast progress={coastProgress} />}
-      {!reduced && <SecchetoCanvas building={building} position={position} covered={covered} onReady={setReady} opacity={sceneOpacity} />}
-      {live && photographic && <SecchetoFilmStudy study={photographic}
+      {!reduced && <SecchetoCanvas building={building} position={position} covered={covered} onReady={setReady} opacity={live && !covered ? sceneOpacity : 0} />}
+      {!reduced && photographic && <SecchetoFilmStudy study={{ ...photographic, opacity: sceneOpacity }}
         ready={filmReady} enabled={showBlender} onReady={setReadyBlender} />}
       <div className={styles.shade} />
       {position < .36 && <div className={live ? styles.projectedPins : styles.pinPlane}>
@@ -96,8 +96,8 @@ export function SecchetoVisit() {
             <p className={styles.eyebrow}>{place}</p>
             <h1 className={styles.title}>{chapter.title}<span>.</span></h1>
             <p>{chapter.detail}</p>
-            {live && photographic && filmReady && photographic.opacity > .25 && <button className={styles.filmToggle}
-              onClick={() => setShowBlender(value => !value)} aria-pressed={showBlender}>
+            {live && photographic && sceneOpacity > .25 && <button className={styles.filmToggle}
+              onClick={() => setShowBlender(value => !value)} aria-pressed={showBlender} aria-busy={showBlender && !filmReady}>
               Resa Blender
             </button>}
           </div>
@@ -106,12 +106,12 @@ export function SecchetoVisit() {
               {(["D", "E"] as const).map(value => <button key={value} data-type={value} onClick={() => select(value)}
                 aria-pressed={building === value}>Tipo {value}</button>)}
             </div>
-            {(chapter.file === "living" || chapter.file === "camera") &&
-              <button className={styles.cta} onClick={() => setPano(chapter.file)}><Rotate3D size={18}/> Guarda a 360°</button>}
+            {panorama && <button className={styles.panorama} onClick={() => setPano(panorama)}
+              aria-label={`Guarda a 360° · ${chapter.title}`}><Rotate3D size={18}/> <span>Guarda a</span>360°</button>}
             {index === last ? <a className={styles.cta} href="#manifesto">
               Scopri il progetto <ArrowDown size={16}/></a>
               : <button className={styles.cta} onClick={() => go(index + 1)}>
-                <span className={chapter.file === "living" || chapter.file === "camera" ? styles.nextInterior : undefined}>
+                <span className={index > 0 ? styles.nextInterior : undefined}>
                 {index === 0 ? "Inizia la visita" : index === 1 ? "Vai al terrazzo" : index === 2 ? "Entra in soggiorno" : "Continua"}</span> <ArrowRight size={16}/>
               </button>}
           </div>
@@ -130,7 +130,7 @@ export function SecchetoVisit() {
         </div>
       </div>
     </div>
-    {pano && <SecchetoPov src={`/seccheto/${pano}-360.jpg`} onClose={() => setPano(undefined)} />}
+    {pano && <SecchetoPov {...pano} onClose={() => setPano(undefined)} />}
     {model && <SecchetoModel initial={building} onClose={() => setModel(false)} />}
   </section>
 }

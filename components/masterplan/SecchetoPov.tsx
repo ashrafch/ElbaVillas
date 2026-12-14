@@ -6,16 +6,21 @@ import { useEffect, useRef, useState } from "react"
 import { filmHeightForAspect } from "./seccheto-route"
 
 /** Equirectangular Cycles render. Draw only when the view changes. */
-export function SecchetoPov({ src, onClose }: { src: string; onClose: () => void }) {
+export function SecchetoPov({ src, poster, title, lens, onClose }: {
+  src: string; poster: string; title: string; lens: number; onClose: () => void
+}) {
   const host = useRef<HTMLDivElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const close = useRef<HTMLButtonElement>(null)
+  const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     const el = host.current
     const modal = dialog.current
     if (!el || !modal) return
     const previous = document.activeElement as HTMLElement | null
+    const preventScroll = (event: Event) => event.preventDefault()
+    modal.addEventListener("wheel", preventScroll, { passive: false })
     modal.showModal()
     close.current?.focus()
     let active = true
@@ -44,9 +49,10 @@ export function SecchetoPov({ src, onClose }: { src: string; onClose: () => void
       const resize = new ResizeObserver(() => {
         renderer.setSize(el.clientWidth, el.clientHeight)
         camera.aspect = el.clientWidth / Math.max(1, el.clientHeight)
-        camera.fov = T.MathUtils.radToDeg(2 * Math.atan(filmHeightForAspect(camera.aspect) / (2 * 22)))
+        camera.fov = T.MathUtils.radToDeg(2 * Math.atan(filmHeightForAspect(camera.aspect) / (2 * lens)))
         camera.updateProjectionMatrix()
         draw()
+        setLoaded(true)
       })
       resize.observe(el)
       function down(e: PointerEvent) { el?.setPointerCapture(e.pointerId); lastX = e.clientX; lastY = e.clientY }
@@ -68,18 +74,25 @@ export function SecchetoPov({ src, onClose }: { src: string; onClose: () => void
       cleanup = () => {
         el.removeEventListener("pointerdown", down); el.removeEventListener("pointermove", move)
         window.removeEventListener("keydown", key); resize.disconnect()
-        texture.dispose(); renderer.dispose(); renderer.domElement.remove()
+        texture.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove()
       }
     }).catch(() => { if (active) setFailed(true) })
-    return () => { active = false; cleanup(); modal.close(); previous?.focus({ preventScroll: true }) }
-  }, [src])
+    return () => {
+      active = false
+      modal.removeEventListener("wheel", preventScroll)
+      cleanup()
+      modal.close()
+      previous?.focus({ preventScroll: true })
+    }
+  }, [src, lens])
   return <dialog ref={dialog}
-    onCancel={onClose} aria-label="Panorama interno" className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-[#172522] text-white">
+    onCancel={onClose} aria-label={`Panorama a 360° · ${title}`} className="fixed inset-0 m-0 touch-none overscroll-none h-dvh max-h-none w-screen max-w-none bg-[#172522] text-white">
     <div ref={host} className="h-full w-full cursor-grab touch-none" />
-    {failed && <picture><source media="(orientation: portrait)" srcSet={src.replace("-360.jpg", "-verticale.jpg")} /><Image src={src.replace("-360.jpg", ".jpg")} fill unoptimized sizes="100vw"
-      className="object-cover" alt={src.includes("living") ? "Render del soggiorno D" : "Render della camera D"} /></picture>}
-    <p className="absolute bottom-8 left-1/2 -translate-x-1/2 rounded bg-black/70 px-4 py-2 text-center text-sm">
-      {failed ? "Vista fissa dell’ambiente" : "Trascina o usa le frecce per guardarti intorno"}
+    {(!loaded || failed) && <picture><source media="(orientation: portrait)" srcSet={poster.replace(".jpg", "-verticale.jpg")} />
+      <Image src={poster} fill unoptimized sizes="100vw" className="object-cover" alt={title} /></picture>}
+    <p className="pointer-events-none absolute bottom-8 left-1/2 w-max max-w-[90%] -translate-x-1/2 rounded bg-black/70 px-4 py-2 text-center text-sm">
+      {failed ? "Vista fissa dell’ambiente" : !loaded ? "Caricamento panorama…" : "Trascina o usa le frecce per guardarti intorno"}
+      {loaded && !failed && <span className="block text-xs text-white/80">Paesaggio e arredi indicativi</span>}
     </p>
     <button ref={close} type="button" onClick={onClose} className="absolute right-5 top-5 rounded-full bg-[#172522] px-5 py-3">Chiudi panorama ×</button>
   </dialog>

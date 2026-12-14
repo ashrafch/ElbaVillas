@@ -3,6 +3,12 @@ export const filmStudies = {
   E: { name: "facciata-e", first: 63, last: 83, step: 2, chunkSize: 16 },
 } as const
 
+// The original studies still drive the independent comparison player.
+export const cycleRoutes = {
+  D: { name: "percorso-d", first: 1, last: 534, step: 1, chunkSize: 12 },
+  E: { name: "percorso-e", first: 1, last: 433, step: 1, chunkSize: 12 },
+} as const
+
 export const studyFormats = {
   desktop: { width: 840, height: 450 },
   verticale: { width: 360, height: 690 },
@@ -11,15 +17,16 @@ export const studyFormats = {
 export const studyColumns = 4
 export const studyFramesPerStop = 72
 
-type Plate = (typeof filmStudies)[keyof typeof filmStudies]
+export type Plate = (typeof filmStudies)[keyof typeof filmStudies] | (typeof cycleRoutes)[keyof typeof cycleRoutes]
 
 export function studySize(name: string, format: keyof typeof studyFormats) {
+  if (name.startsWith("percorso-") && format === "verticale") return { width: 456, height: 620 }
   if (name === filmStudies.D.name && format === "verticale") return { width: 512, height: 690 }
   return studyFormats[format]
 }
 
 export function studySheet(plate: Plate, format: string, chunk: number) {
-  const part = plate.name === filmStudies.D.name ? `-${chunk + 1}` : ""
+  const part = plate.name === filmStudies.E.name ? "" : `-${chunk + 1}`
   return `${plate.name}-${format}${part}.webp`
 }
 

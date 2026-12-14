@@ -1,8 +1,33 @@
 # Seccheto · Studio fotografico D ed E
 
-## Prova in Preview
+## Visita completa in Cycles
 
-D ed E continuano sui percorsi della visita e raggiungono la ripresa della costa. Per D le pose Cycles 147–231 coprono l’avvicinamento dal terrazzo, il passaggio della soglia e la rotazione in soggiorno. La facciata E conserva il tratto breve. Lo scroll governa entrambi i percorsi. Il comando «Resa Blender» consente il confronto alla quota corrente. La pagina `/studio-seccheto#soglia-d` mostra il filmato di 85 pose a 24 fps e sei confronti a posa fissa. I formati da telefono e desktop usano render distinti. Ai rapporti fuori dal campo dei render la visita prosegue in WebGL.
+Lo scroll della homepage attraversa 534 pose Cycles per D e 433 per E. Ogni tappa dista 72 fotogrammi dalla precedente. Le ultime pose accompagnano la dissolvenza sull'inquadratura costiera. In E la camera si ferma davanti al vetro del vano superiore. La vista aerea è condivisa e il cambio fra i due edifici ripassa per quel punto.
+
+«Guarda a 360°» apre una delle 14 viste sferiche da 2560 × 1280 nelle tappe architettoniche. La chiusura mantiene la posizione della visita. «Resa Blender» confronta il render e la scena WebGL. I comandi del modello 3D e di apertura dei tetti restano indipendenti. La pagina `/studio-seccheto#soglia-d` conserva la prova originale di 85 pose e i confronti a posa fissa.
+
+Ogni master da 840 × 620 contiene il campo orizzontale da 840 × 450 e quello verticale da 456 × 620. Il browser carica solo il formato corrente, in fogli di massimo 12 pose, con un foglio di anticipo e uno di ritorno. Il master è calcolato su CPU a sei campioni con denoising e quattro rimbalzi. È una versione web, con dettaglio limitato sui display ad alta densità. Se un foglio manca resta disponibile la scena WebGL. Il movimento ridotto usa le immagini di tappa.
+
+### Rigenerare lo scroll e i panorami
+
+Partire da `Seccheto-atelier.blend` e dai file delle camere descritti più avanti. Impostare `ELBA_STUDIO_PROJECT` sulla radice dei sorgenti e lavorare dal checkout web. Prima di cambiare scena, luci o camere, archiviare la directory `assets/seccheto-cycles` che contiene la cache dei render. A parità di scena il comando riprende dai file mancanti.
+
+```powershell
+$blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+$scene = Join-Path $env:ELBA_STUDIO_PROJECT 'assets/seccheto-integrale/Seccheto-atelier.blend'
+& $blender -b --disable-autoexec $scene --python-exit-code 1 -P scripts/masterplan/render_seccheto_routes.py --
+node scripts/masterplan/inspect-seccheto-routes.mjs
+node scripts/masterplan/pack-seccheto-routes.mjs --install
+& $blender -b --disable-autoexec $scene --python-exit-code 1 -P scripts/masterplan/render_seccheto_routes.py -- --panoramas
+node scripts/masterplan/pack-seccheto-panoramas.mjs
+node scripts/masterplan/validate-assets.mjs
+npm.cmd run build
+# Serve la pagina su 127.0.0.1:3246 oppure ELBA_VISIT_URL
+node scripts/masterplan/verify-seccheto-routes.mjs --full
+node scripts/masterplan/verify-seccheto-routes.mjs --webkit
+```
+
+Per sovrapporre la codifica al rendering usare `--watch --install` in un secondo terminale. Si installano i 164 fogli solo quando sono completi. La procedura aggiorna anche i poster e la scheda locale della hero. Gli script delle singole prove storiche possono riscrivere i poster, quindi eseguire sempre per ultime le due installazioni complete.
 
 Il sorgente è la copia di lavoro del FBX dello studio. Camere, muri, terrazze, scale, coperture e posizioni derivano dal progetto. I tessuti, le finiture oggetto della prova, il vetro trasparente, la vegetazione integrativa e l'artwork del soggiorno sono ipotesi di presentazione. L'ultima ripresa è identificata sul sito come «Ripresa del territorio». Serve una ripresa da ciascun affaccio per presentare il panorama effettivo.
 
@@ -10,7 +35,7 @@ Il sorgente è la copia di lavoro del FBX dello studio. Camere, muri, terrazze, 
 
 Il browser interpola tre volumi di visibilità del cielo, prossimità delle superfici e apertura degli ambienti. Blender calcola 64 × 48 × 80 campioni per volume e 20 raggi per punto. Il passo è 20 cm per gli interni e 1,25 m per il sito. Quattro mappe locali aggiungono le ombre di contatto sui pavimenti. Le ante si muovono e aggiornano le ombre del sole. Il contributo diffuso precalcolato resta quello della posa 215.
 
-La visita resta ibrida. La luce precalcolata accompagna il modello 3D lungo le due traiettorie. Le uniche sequenze Cycles nello scroll rimangono il passaggio D e la facciata E. I nuovi render di soggiorno E, scala E e camera D sono confronti a posa fissa in `/studio-seccheto#living-e`. I fotogrammi Cycles della fase precedente conservano la loro ambientazione. La ripresa finale mostra il territorio e proviene da un altro punto di vista.
+Lo studio precedente usava Cycles solo per il passaggio D e la facciata E. I confronti a posa fissa del soggiorno E, della scala E e della camera D sono conservati in `/studio-seccheto#living-e`. La luce precalcolata resta attiva nella variante WebGL.
 
 Le 43 posizioni nel lotto mantengono le coordinate del progetto. Le chiome vicine usano quattro prototipi modellati in Blender e l'atlante dello studio, con una sagoma più stretta lungo gli accessi. La macchia in lontananza usa piani orientati dalla GPU. La superficie di raccordo sotto il lotto e le piante esterne sono illustrative. Il GLB dello studio e i dati di percorso restano invariati. Tessuti, consolle, lampade e stampe sono proposte di presentazione.
 

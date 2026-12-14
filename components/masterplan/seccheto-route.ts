@@ -98,7 +98,7 @@ const interior: Key[] = [
 
 // Optical gate shared by perspective renders, the visit and panorama entry.
 export function filmHeightForAspect(aspect: number) {
-  return MathUtils.lerp(22.5, 31, MathUtils.smoothstep(1 / aspect, 1, 2))
+  return Math.min(42 / aspect, MathUtils.lerp(22.5, 31, MathUtils.smoothstep(1 / aspect, 1, 2)))
 }
 
 function rail(keys: Key[]) {

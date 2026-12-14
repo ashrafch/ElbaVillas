@@ -1,0 +1,142 @@
+import assert from "node:assert/strict"
+import { mkdir } from "node:fs/promises"
+import path from "node:path"
+import { chromium, webkit } from "playwright"
+import sharp from "sharp"
+import { cycleRoutes, studySheet } from "../../lib/seccheto-study.ts"
+import { visitFor, panoramaFor, coastTiming } from "../../lib/seccheto.ts"
+
+const url = process.env.ELBA_VISIT_URL || "http://127.0.0.1:3246/"
+const out = path.join(process.env.ELBA_STUDIO_PROJECT || process.cwd(),"assets/seccheto-cycles",process.env.QA_LABEL || "qa")
+await mkdir(out,{recursive:true})
+const full = process.argv.includes("--full")
+const safari = process.argv.includes("--webkit")
+const browser = safari ? await webkit.launch() : await chromium.launch({channel:"chrome"})
+const desktop = {width:1280,height:800}
+const mobile = {width:390,height:844}
+
+async function test(viewport) {
+  const format = viewport.width < 800 ? "verticale" : "desktop"
+  const page = await browser.newPage({viewport,hasTouch:format==="verticale"})
+  const issues = []
+  const coastFrame = async (kind,position,stops) => {
+    await scroll(position,stops)
+    const timing = coastTiming[kind]
+    const frame = Math.round(57*(position-timing.dissolveStart)/(stops-timing.dissolveStart))
+    await page.waitForFunction(f=>{
+      const fallback=document.querySelector("#home [data-coast-frame]")
+      const video=document.querySelector("#home video")
+      if(fallback) return Number(fallback.dataset.coastFrame)===f
+      return video && video.readyState>=2 && !video.seeking && Math.floor(video.currentTime*24)===f
+    },frame)
+    return pixels()
+  }
+  page.on("pageerror", e=>issues.push(e.message))
+  page.on("console", m=>{if (/Shader Error|VALIDATE_STATUS|GL_INVALID|too many active WebGL/i.test(m.text())) issues.push(m.text())})
+  page.on("response", r=>{if (r.url().includes("/seccheto/") && r.status() >= 400) issues.push(r.url().split("?")[0])})
+  const stage = page.locator('#home [data-building][data-renderer="webgl"]')
+  const film = stage.locator('[data-study-ready="true"]')
+  const scroll = async (position,total) => {
+    await stage.evaluate((el,r)=>{
+      const track=el.parentElement
+      window.scrollTo({top:scrollY+track.getBoundingClientRect().top+(track.clientHeight-el.clientHeight)*r,behavior:"instant"})
+    },position/total)
+    await page.waitForFunction(p=>Math.abs(parseFloat(document.querySelector("#home [data-building]").style.getPropertyValue("--journey-progress"))-p)<.026,position/total*100)
+  }
+  async function pose(kind,frame) {
+    const plate = cycleRoutes[kind]
+    await scroll((frame-1)/72,visitFor(kind).length-1)
+    const sheet = studySheet(plate,format,Math.floor((frame-1)/plate.chunkSize))
+    await page.waitForFunction(({name,frame,sheet})=>{
+      const el = document.querySelector('#home [data-study-ready=true]')
+      const img = el && [...el.querySelectorAll("img")].find(i=>getComputedStyle(i).visibility==="visible")
+      return el && el.dataset.study===name && Number(el.dataset.studyFrame)===frame-1 && img?.complete && img.naturalWidth && img.currentSrc.endsWith(sheet)
+    },{name:plate.name,frame,sheet},{timeout:45000})
+    assert(await film.locator("img").count()<=3)
+    const box = await film.boundingBox()
+    assert(box.width>=viewport.width-1 && box.height>=viewport.height-1)
+  }
+  const pixels = async () => sharp(await stage.screenshot()).extract({left:Math.floor(viewport.width*.32),top:Math.floor(viewport.height*.23),width:Math.floor(viewport.width*.33),height:Math.floor(viewport.height*.31)}).raw().toBuffer()
+  try {
+    await page.goto(url,{waitUntil:"domcontentloaded",timeout:90000})
+    await stage.waitFor({timeout:90000})
+    await pose("D",1)
+    await stage.screenshot({path:path.join(out,format+"-aerea.jpg"),quality:90})
+    for (const kind of ["D","E"]) {
+      const plate = cycleRoutes[kind], stops = visitFor(kind).length-1
+      if (kind==="E") {
+        await stage.locator("[data-type=E]").click()
+        await page.waitForFunction(()=>document.querySelector("#home [data-building=E][data-view=facciata-e]"))
+        await page.waitForFunction(()=>Math.abs(parseFloat(document.querySelector("#home [data-building]").style.getPropertyValue("--journey-progress"))-100/7)<.025)
+        // Let the last eased animation ticks settle before synthetic scrollTo calls.
+        await page.waitForTimeout(250)
+      }
+      const frames = new Set([1,12,13,72,73,145,185,217,289,309,361,433,plate.last])
+      if (full) for (let f=1;f<=plate.last;f+=plate.chunkSize) frames.add(f)
+      for (let i=0;i<stops;i++) frames.add(i*72+1)
+      for (const frame of [...frames].sort((a,b)=>a-b)) {
+        await pose(kind,frame)
+        if ((frame-1)%72) continue
+        const i = (frame-1)/72
+        const pano = panoramaFor(kind,i)
+        if (!full && i!==3) continue
+        const trigger = stage.getByRole("button",{name:/Guarda a 360/})
+        await trigger.click()
+        const dialog = page.getByRole("dialog",{name:/Panorama a 360/})
+        await dialog.locator("canvas").waitFor({timeout:45000})
+        await dialog.getByText(/Trascina o usa/).waitFor()
+        const a = await dialog.screenshot({path:path.join(out,`${format}-pano-${kind}-${i}.jpg`),quality:90})
+        await page.keyboard.press("ArrowRight")
+        const b = await dialog.screenshot({type:"jpeg",quality:90})
+        assert(!a.equals(b),pano.src)
+        if (i===3) {
+          await page.mouse.move(180,240)
+          await page.mouse.down()
+          await page.mouse.move(300,285,{steps:5})
+          await page.mouse.up()
+          if (!safari) await page.mouse.wheel(0,320)
+          assert(!b.equals(await dialog.screenshot({type:"jpeg",quality:90})),"Drag "+pano.src)
+        }
+        await page.keyboard.press("Escape")
+        await dialog.waitFor({state:"hidden"})
+        assert.equal(Number(await film.getAttribute("data-study-frame")),frame-1)
+      }
+      await pose(kind,217)
+      await stage.screenshot({path:path.join(out,format+"-"+kind+".jpg"),quality:92})
+      const before = await pixels()
+      const toggle = stage.getByRole("button",{name:"Resa Blender"})
+      await toggle.click()
+      assert.equal(await film.evaluate(el=>getComputedStyle(el).opacity),"0")
+      assert(!(await pixels()).equals(before))
+      await toggle.click()
+      await pose(kind,331)
+      await pose(kind,217)
+      assert((await pixels()).equals(before),"Reversal in "+kind)
+      const coastPosition = kind==="D"?7.82:6.81
+      const water = await coastFrame(kind,coastPosition,stops)
+      await coastFrame(kind,stops,stops)
+      const reversed = await coastFrame(kind,coastPosition,stops)
+      const error = water.reduce((sum,c,i)=>sum+Math.abs(c-reversed[i]),0)/water.length
+      assert(error<.05,"Reversal at sea "+kind+" "+error)
+      await coastFrame(kind,stops,stops)
+      assert.equal(await stage.getByRole("link",{name:/Scopri il progetto/}).getAttribute("href"),"#manifesto")
+      console.log("OK",format,kind,frames.size,"poses, 360°, WebGL, inversione, costa")
+    }
+    await stage.getByRole("button",{name:/Modello 3D/}).click()
+    const model = page.getByRole("dialog",{name:/Modello 3D/})
+    await model.getByRole("button",{name:"Apri il tetto"}).click()
+    await model.getByRole("button",{name:"Rimetti il tetto"}).waitFor()
+    await page.keyboard.press("Escape")
+    await stage.getByRole("link",{name:/Scopri il progetto/}).click()
+    await page.waitForFunction(()=>Math.abs(document.querySelector("#manifesto").getBoundingClientRect().top)<160)
+    assert.deepEqual(issues,[])
+  } catch (error) {
+    console.log("Position at failure",await stage.evaluate(e=>[e.dataset.building,e.dataset.view,e.style.getPropertyValue("--journey-progress")]).catch(()=>null))
+    throw error
+  } finally {await page.close()}
+}
+
+try {
+  if (!safari) await test(desktop)
+  await test(mobile)
+} finally { await browser.close() }

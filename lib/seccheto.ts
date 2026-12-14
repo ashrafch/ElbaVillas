@@ -2,7 +2,7 @@ import type { Building } from "@/components/masterplan/seccheto-route"
 
 export const coastTiming = {
   D: { pose: 7.4, preload: 6.35, backdropStart: 6.79, backdropEnd: 7.08, dissolveStart: 7.27, videoStart: 7.64, end: 8 },
-  E: { pose: 6, preload: 5.7, backdropStart: 6.03, backdropEnd: 6.30, dissolveStart: 6.24, videoStart: 6.62, end: 7 },
+  E: { pose: 6, preload: 5.7, backdropStart: 6.03, backdropEnd: 6.30, dissolveStart: 6.0, videoStart: 6.62, end: 7 },
 } as const
 
 const exterior = [
@@ -13,10 +13,10 @@ const coast = { title: "Verso il mare", label: "Costa", file: "costa", detail: "
 
 const dVisit = [
   ...exterior,
-  { title: "Sul terrazzo", label: "Accesso", file: "facciata-d", detail: "Piano terra · Accesso al soggiorno ipotizzato dal terrazzo." },
+  { title: "Sul terrazzo", label: "Accesso", file: "soglia-d", detail: "Piano terra · Accesso al soggiorno ipotizzato dal terrazzo." },
   { title: "Il soggiorno", label: "Living", file: "living", detail: "Piano terra · Proposta di arredo" },
   { title: "La scala", label: "Scala", file: "scala", detail: "Dal soggiorno al primo piano." },
-  { title: "Il pianerottolo", label: "Primo piano", file: "pianta", detail: "In cima alla scala, la porta della camera." },
+  { title: "Il pianerottolo", label: "Primo piano", file: "piano-d", detail: "In cima alla scala, la porta della camera." },
   { title: "La camera", label: "Camera", file: "camera", detail: "Primo piano · Proposta di arredo" },
   { title: "La loggia", label: "Loggia", file: "loggia", detail: "Primo piano · Affaccio indicativo" },
   coast,
@@ -39,5 +39,14 @@ export function visitFor(building: Building) {
 
 export function shot(file: string) {
   if (file === "costa") return "/seccheto/costa-poster.webp"
-  return `/seccheto/${file}.jpg`
+  return `/seccheto/visita/${file}.jpg`
+}
+
+const lenses = { D: [39,39,24,22,18,19,22,24], E: [39,39,22,21,18,20,23] }
+
+export function panoramaFor(building: Building, index: number) {
+  const view = visitFor(building)[index]
+  if (!view || view.file === "costa") return
+  const src = `/seccheto/visita/${index === 0 ? "D" : building}-${index}-360.jpg`
+  return { src, poster: shot(view.file), lens: lenses[building][index], title: view.title }
 }

@@ -52,9 +52,8 @@ export function useSecchetoJourney(reduced: boolean) {
     const end = start + track.current.getBoundingClientRect().top + length * to / (visitFor(route).length - 1)
     const distance = Math.abs(end - start) / stage.current.clientHeight
     // Allow the guided entrance to follow the 24 fps camera rail. Wheel and touch stay native.
-    const throughLiving = route === "D" && ((to === 3 && position >= 1.95 && position < 3)
-      || (to === 2 && position > 2 && position <= 3.05))
-    const duration = throughLiving ? Math.min(3100, 3300 * distance) : Math.min(1150, 1100 * distance)
+    // Adjacent chapters span 72 poses (three seconds). Keep long jumps bounded.
+    const duration = Math.min(5200, 3300 * distance)
     const began = performance.now()
     function step(now: number) {
       const t = duration < 1 ? 1 : Math.min(1, (now - began) / duration)
