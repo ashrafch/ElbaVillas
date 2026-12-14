@@ -30,6 +30,9 @@
     @media(max-width:760px){section{flex-direction:column;align-items:flex-start} footer {letter-spacing:0} }
   footer select{display:none}@media(max-width:760px){.tappe{display:none}footer select{display:inline;padding:8px;color:#fff9ee;background:#172522}}
   @media(orientation:portrait){figure{width:100%;height:100%;aspect-ratio:auto}figure img{height:100%;object-fit:cover}}
+    .study-controls { margin:0; padding:24px 5.4vw 32px; border-top:1px solid #fff9ee38; display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+    .study-toggle { border:1px solid #fff9ee65; border-radius:999px; padding:6px 12px; font-size:11px; background:#172522b8; color:#fff9ee }
+    .study-toggle[aria-pressed="true"] { background:#efe7d8; color:#172522 }
   </style>
 </head>
 <body><main>
@@ -38,4 +41,9 @@
     <section><div><small>IL MASTERPLAN</small><h1>Seccheto.</h1><p>Scegli un edificio per avvicinarti alla facciata.</p></div><div><b>Tipo D</b><b>Tipo E</b> <b>Inizia la visita →</b></div></section>
     <footer><span class="tappe">Il complesso · Facciata · Accesso · Living · Scala · Primo piano · Camera · Loggia · Costa</span><select aria-label="Vai a una tappa"><option selected>Il complesso</option><option>Facciata</option><option>Accesso</option><option>Living</option><option>Scala</option><option>Primo piano</option><option>Camera</option><option>Loggia</option><option>Costa</option></select> &emsp; Modello 3D ↗</footer>
   </article>
-</main></body></html>
+</main>
+<section class="study-controls" aria-label="Comando di confronto nella facciata E e nel soggiorno D">
+  <button class="study-toggle" type="button" aria-pressed="true">Resa Blender</button>
+  <button class="study-toggle" type="button" aria-pressed="false">Resa Blender</button>
+</section>
+</body></html>

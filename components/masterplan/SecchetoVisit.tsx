@@ -8,6 +8,7 @@ import { useMotionPreference } from "@/components/motion/use-motion-preference"
 import { coastTiming, shot, visitFor } from "@/lib/seccheto"
 import { SecchetoCanvas } from "./SecchetoCanvas"
 import { SecchetoCoast } from "./SecchetoCoast"
+import { SecchetoFilmStudy, useSecchetoFilmStudy } from "./SecchetoFilmStudy"
 import { SecchetoModel } from "./SecchetoModel"
 import { SecchetoPov } from "./SecchetoPov"
 import { useSecchetoJourney } from "./use-seccheto-journey"
@@ -24,6 +25,8 @@ export function SecchetoVisit() {
   const [ready, setReady] = useState(false)
   const [pano, setPano] = useState<string>()
   const [model, setModel] = useState(false)
+  const [showBlender, setShowBlender] = useState(true)
+  const [readyBlender, setReadyBlender] = useState<string>()
   const screen = useSyncExternalStore(watchFullscreen,
     () => document.fullscreenElement ? "full" : document.fullscreenEnabled ? "available" : "off", () => "off")
   const fullscreen = screen === "full"
@@ -37,6 +40,8 @@ export function SecchetoVisit() {
     : index === 1 ? `Seccheto · Tipo ${building}`
     : index < 4 ? `Tipo ${building} · Piano terra` : index === 4 ? `Tipo ${building} · Dal piano terra al primo` : `Tipo ${building} · Primo piano`
   const live = ready && !reduced
+  const photographic = useSecchetoFilmStudy(building, position)
+  const studyKey = photographic && `${photographic.name}-${photographic.format}`
   const timing = coastTiming[building]
   const dissolve = Math.min(1, Math.max(0, (position - timing.dissolveStart) / (timing.videoStart - timing.dissolveStart)))
   const sceneOpacity = live ? 1 - dissolve * dissolve * (3 - 2 * dissolve) : 0
@@ -68,6 +73,8 @@ export function SecchetoVisit() {
       })}
       {live && position > timing.preload && <SecchetoCoast progress={coastProgress} />}
       {!reduced && <SecchetoCanvas building={building} position={position} onReady={setReady} opacity={sceneOpacity} />}
+      {live && photographic && <SecchetoFilmStudy key={studyKey}
+        {...photographic} opacity={showBlender ? photographic.opacity : 0} onReady={() => setReadyBlender(studyKey)} />}
       <div className={styles.shade} />
       {position < .36 && <div className={live ? styles.projectedPins : styles.pinPlane}>
         {(["D", "E"] as const).map(value => <button key={value} className={styles.pin}
@@ -88,6 +95,10 @@ export function SecchetoVisit() {
             <p className={styles.eyebrow}>{place}</p>
             <h1 className={styles.title}>{chapter.title}<span>.</span></h1>
             <p>{chapter.detail}</p>
+            {live && photographic && readyBlender === studyKey && photographic.opacity > .25 && <button className={styles.filmToggle}
+              onClick={() => setShowBlender(value => !value)} aria-pressed={showBlender}>
+              Resa Blender
+            </button>}
           </div>
           <div className={styles.actions}>
             <div ref={types} className={styles.types} role="group" aria-label="Scegli edificio">

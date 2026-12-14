@@ -4,6 +4,7 @@ import { statSync, readFileSync } from "node:fs"
 import { chapters, interiorViews, posterFor } from "../../lib/masterplan.ts"
 import { projectMedia } from "../../lib/project-media.ts"
 import { villas } from "../../lib/villas.ts"
+import { filmStudies, studyComparisons, studyFormats } from "../../lib/seccheto-study.ts"
 
 const publicFile = (path) => new URL(`../../public${path}`, import.meta.url)
 const asset = (path) => assert(statSync(publicFile(path)).size > 0, `Empty asset: ${path}`)
@@ -71,4 +72,10 @@ for (const name of ["betulla", "chiome", "intonaco", "pietra"]) asset(`/seccheto
 asset("/seccheto/costa.mp4")
 asset("/seccheto/costa-poster.webp")
 asset("/seccheto/costa-scroll.webp")
-console.log(`Validated ${villas.length} villas, ${villas.length * 2} homes and the Seccheto GLBs, posters, panoramas and coastal clip.`)
+for (const { name } of Object.values(filmStudies)) {
+  for (const format of Object.keys(studyFormats)) asset(`/seccheto/studio/${name}-${format}.webp`)
+}
+for (const { file } of studyComparisons) {
+  for (const version of ["webgl", "blender"]) asset(`/seccheto/studio/${file}-${version}.webp`)
+}
+console.log(`Validated ${villas.length} villas, ${villas.length * 2} homes and the Seccheto GLBs, posters, panoramas, coastal clip and film study.`)
