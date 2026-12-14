@@ -5,7 +5,7 @@ import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import sharp from "sharp"
 
-import { filmStudies, studyColumns, studyComparisons, studyFormats, studySheet, studySize } from "../../lib/seccheto-study.ts"
+import { filmStudies, studyColumns, originalComparisons, studyFormats, studySheet, studySize } from "../../lib/seccheto-study.ts"
 
 const source = process.argv[2]
 assert(source, "Pass the assets/seccheto-fotografico directory")
@@ -16,7 +16,7 @@ await mkdir(outputFolder, { recursive: true })
 const number = frame => String(frame).padStart(4, "0")
 
 async function pack(destination) {
-  for (const { file, frame } of studyComparisons) {
+  for (const { file, frame } of originalComparisons) {
     const reference = resolve(source, file === filmStudies.D.name ? "../seccheto-soglia-d" : ".", file + "-webgl.png")
     if (selected && file !== selected) continue
     const render = file === filmStudies.D.name

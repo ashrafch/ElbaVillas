@@ -23,8 +23,16 @@ export function studySheet(plate: Plate, format: string, chunk: number) {
   return `${plate.name}-${format}${part}.webp`
 }
 
-export const studyComparisons = [
+export const atelierComparisons = [
+  { file: "living-e", frame: 217, title: "Il soggiorno E", detail: "La luce della terrazza incontra il lino, il rovere e la ceramica. Alla parete, una fotografia della costa." },
+  { file: "camera-d", frame: 433, title: "La camera D", detail: "Dalla loggia, lo sguardo torna verso il letto e il passaggio laterale." },
+  { file: "scala-e", frame: 309, title: "La scala E", detail: "La luce sul cambio di direzione della scala, con il soggiorno ancora in vista." },
+] as const
+
+export const originalComparisons = [
   { file: "facciata-e", frame: 73, title: "La facciata E", detail: "Coppi, intonaco, granito e vetri alla luce del tardo pomeriggio." },
   { file: "living-d", frame: 214, title: "Il soggiorno D", detail: "Luce dalla terrazza sul noce oliato, sul travertino e sulle pieghe del lino." },
   { file: "aerea", frame: 1, title: "La vista aerea", detail: "I volumi del progetto fra le variazioni di terreno e macchia mediterranea." },
 ] as const
+
+export const studyComparisons = [...atelierComparisons, ...originalComparisons]

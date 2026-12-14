@@ -64,11 +64,13 @@ const seccheto = glbNodes("/seccheto/modello.glb")
 for (const name of ["D", "E", "D-tetto", "E-tetto", "D-anta-terrazzo", "Sito"]) {
   assert(seccheto.has(name), `Missing ${name} in the Seccheto GLB`)
 }
-for (const name of ["camera-vestita", "arredo-living-d"]) assert(glbNodes(`/seccheto/${name}.glb`).size > 0)
+for (const name of ["camera-vestita", "arredo-living-d", "arredo-e", "atelier"]) assert(glbNodes(`/seccheto/${name}.glb`).size > 0)
 for (const name of ["aerea", "facciata-d", "facciata-e", "living", "pianta", "scala", "camera", "loggia", "living-360", "camera-360", "living-verticale", "camera-verticale"]) {
   asset(`/seccheto/${name}.jpg`)
 }
-for (const name of ["betulla", "chiome", "intonaco", "pietra"]) asset(`/seccheto/materiali/${name}.webp`)
+const trees = glbNodes("/seccheto/macchia.glb")
+for (let i=0; i<4; i++) assert(trees.has("Flora"+i))
+for (const name of ["betulla", "chiome", "intonaco", "pietra", "calce", "lino", "lastra", "pendio", "rovere", "scogli", "luce", "appoggio"]) asset(`/seccheto/materiali/${name}.webp`)
 asset("/seccheto/costa.mp4")
 asset("/seccheto/costa-poster.webp")
 asset("/seccheto/costa-scroll.webp")

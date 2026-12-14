@@ -1,30 +1,18 @@
 import {
-  DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, RepeatWrapping,
+  MeshStandardMaterial, RepeatWrapping,
   SRGBColorSpace, TextureLoader, type Texture,
 } from "three"
 
-function linenTile() {
-  const size = 64
-  const pixels = new Uint8Array(size * size * 4)
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const warp = Math.floor(x / 4) + Math.floor(y / 4)
-    const thread = ((warp % 2 ? x : y) % 4) / 4
-    const light = 223 + 22 * Math.sin(thread * Math.PI)
-    pixels.set([light, light, light, 255], (y * size + x) * 4)
-  }
-  const texture = new DataTexture(pixels, size, size)
-  texture.magFilter = LinearFilter
-  texture.minFilter = LinearMipmapLinearFilter
-  texture.generateMipmaps = true
-  texture.needsUpdate = true
-  return texture
-}
+import { studioLight } from "./seccheto-light"
 
 export function studioFinishes(redraw: () => void) {
   const loader = new TextureLoader()
   const load = (name: string) => loader.load(`/seccheto/materiali/${name}.webp`, redraw)
-  const wood = load("betulla"), stone = load("pietra"), plaster = load("intonaco"), linen = linenTile()
-  for (const texture of [wood, stone, plaster, linen]) {
+  const light = studioLight(redraw)
+  const wood = load("rovere"), stone = load("pietra"), plaster = load("calce"), linen = load("lino")
+  const slope = load("pendio"), rock = load("scogli"), slab = load("lastra")
+  const textures = [wood, stone, plaster, linen, slope, rock, slab]
+  for (const texture of textures) {
     texture.colorSpace = SRGBColorSpace
     texture.wrapS = texture.wrapT = RepeatWrapping
     texture.anisotropy = 4
@@ -33,12 +21,16 @@ export function studioFinishes(redraw: () => void) {
   // Physical tile width in metres. Apply in world space to retain scale across
   // the batched studio mesh and separately transformed furniture.
   const surfaces: Record<string, [Texture, number, number]> = {
-    Granito: [stone, .76, .86], Terreno: [stone, 2.85, .45], Giardino: [stone, 1.7, .65],
-    Legno: [wood, .65, .56], Rovere: [wood, .65, .65],
-    Pietra: [stone, 1.2, .54], Pavimento: [stone, 1.2, .22], Pedate: [stone, .75, .48],
-    Travertino: [stone, .8, .38], Pareti: [plaster, .45, .34],
-    "Lino écru": [linen, .064, .86], "Tessuto oliva": [linen, .064, .86],
+    Granito: [stone, .76, .86], Terreno: [slope, 26, .85], Giardino: [slope, 9, .65],
+    Legno: [wood, 1.83, .56], Rovere: [wood, 1.83, .65],
+    Pietra: [stone, 1.2, .54], Pavimento: [slab, 2, .26], Pedate: [slab, 2, .29],
+    Travertino: [slab, 2, .41], Pareti: [plaster, 1, .33],
+    "Lino écru": [linen, .271, .55], "Tessuto oliva": [linen, .271, .55],
   }
+  for (const name of ["Rovere", "Travertino", "Lino écru", "Tessuto oliva"]) {
+    surfaces["Atelier " + name] = surfaces[name]
+  }
+  surfaces["Atelier Cotto"] = surfaces["Lino écru"]
   const breeze = { value: 0 }
   surfaces["Betulla · studio"] = surfaces.Rovere
   surfaces["Lino écru · trama"] = surfaces["Lino écru"]
@@ -67,7 +59,7 @@ export function studioFinishes(redraw: () => void) {
         material.depthWrite = true
         material.roughness = .9
       }
-      if (material.name === "Terreno") material.color.set("#7c8260")
+      if (material.name === "Terreno") material.color.set("#afa884")
       if (material.name === "Pavimento") material.color.set("#b6aa95")
       if (material.name === "Pietra") material.color.set("#c9bcaa")
       if (material.name === "Coppi" && material.map) {
@@ -96,20 +88,25 @@ export function studioFinishes(redraw: () => void) {
       const [map, metres, weight] = surface
       material.map = map
       material.onBeforeCompile = shader => {
-        shader.uniforms.studioBreeze = breeze
+        Object.assign(shader.uniforms, light.uniforms, { studioBreeze: breeze, coastRock: { value: rock } })
         shader.vertexShader = "varying vec3 studioPoint; uniform float studioBreeze;\n" + shader.vertexShader.replace(
           "#include <begin_vertex>", `#include <begin_vertex>
             studioPoint = (modelMatrix * vec4(position, 1.)).xyz;
             ${curtain ? "transformed.z += .035 * pow(clamp((11.11-studioPoint.y)/2.39,0.,1.),1.5) * sin(studioBreeze + studioPoint.x*7.);" : ""}`)
-        shader.fragmentShader = "varying vec3 studioPoint;\n" + shader.fragmentShader.replace("#include <map_fragment>", `
+        shader.fragmentShader = "varying vec3 studioPoint; uniform sampler2D coastRock;\n" + light.probes + "\n" + shader.fragmentShader.replace("#include <lights_fragment_end>",light.light).replace("#include <map_fragment>", `
           vec3 surfaceNormal = normalize(cross(dFdx(studioPoint), dFdy(studioPoint)));
           vec3 axis = abs(surfaceNormal);
           vec2 metric = axis.y > max(axis.x, axis.z) ? studioPoint.xz : (axis.x > axis.z ? studioPoint.zy : studioPoint.xy);
           vec3 grain = texture2D(map, metric / ${metres.toFixed(3)}).rgb;
+          grain *= ${map === wood ? "1.45" : map === linen ? "1.60" : map === slope ? "2.4" : map === slab ? "1.65" : map === plaster ? "1.38" : "1."};
           diffuseColor.rgb *= mix(vec3(1.), grain, ${weight.toFixed(2)});
           ${material.name === "Terreno" ? `
-            float coverTone = mix(texture2D(map, metric / 31.).r, texture2D(map, metric / 9.).r, .34);
-            diffuseColor.rgb *= mix(vec3(.56,.68,.43),vec3(1.06,1.02,.82),smoothstep(.12,.58,coverTone));
+            vec2 groundUV = studioPoint.xz;
+            vec3 shore = texture2D(coastRock,groundUV/17.).rgb;
+            float patchTone = texture2D(map,groundUV/74.).g;
+            float outcrop = max(1.-smoothstep(-5.3,-1.7,studioPoint.y),1.-smoothstep(.68,.92,axis.y));
+            diffuseColor.rgb = mix(diffuseColor.rgb * mix(vec3(.65,.76,.57),vec3(1.24,1.08,.88),smoothstep(.04,.31,patchTone)), mix(shore,vec3(dot(shore,vec3(.33))),.62)*vec3(1.02,.98,.93),outcrop);
+            grain = mix(grain,shore,outcrop);
           ` : ""}
           ${material.name === "Pavimento" ? `
             // Match the limestone slabs and lime soffit of the Cycles passage.
@@ -119,19 +116,19 @@ export function studioFinishes(redraw: () => void) {
             vec2 joint = smoothstep(vec2(0.), fwidth(slabs)+vec2(.0017,.0034), edge);
             diffuseColor.rgb *= mix(.86, 1., min(joint.x,joint.y));
             if (surfaceNormal.y < -.65) diffuseColor.rgb = vec3(.57,.53,.46);` : ""}
-          ${material.name === "Pedate" ? "diffuseColor.rgb *= mix(.70, 1.06, axis.y);" : ""}
+          ${material.name === "Pedate" ? "diffuseColor.rgb *= mix(.82, 1.12, axis.y);" : ""}
         `).replace("#include <normal_fragment_maps>", `
           #include <normal_fragment_maps>
           vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition);
           vec3 sx = cross(dy, normal), sy = cross(normal, dx);
           float det = dot(dx,sx);
-          float relief = dot(grain,vec3(.2126,.7152,.0722)) * .0018;
+          float relief = dot(grain,vec3(.2126,.7152,.0722)) * ${map === plaster ? ".00075" : map === slope ? ".043" : map === linen ? ".00055" : ".0021"};
           normal = normalize(normal - sign(det)*(dFdx(relief)*sx+dFdy(relief)*sy)/max(abs(det),1e-8));
         `)
       }
       material.customProgramCacheKey = () => `studio-${material.name}-${curtain}`
       material.needsUpdate = true
     },
-    dispose() { for (const texture of [wood, stone, plaster, linen]) texture.dispose() },
+    dispose() { light.dispose(); for (const texture of textures) texture.dispose() },
   }
 }

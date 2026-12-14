@@ -46,14 +46,16 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   const upperLight = new PointLight("#fff0d9", 8.5, 7)
   upperLight.position.set(-13,10.7,31.7)
   scene.add(upperLight)
-  const stairLight = new PointLight("#ffedcf", 13, 6)
+  const stairLight = new PointLight("#ffedcf", 16, 6)
   stairLight.position.set(-16.75,10.5,26.2)
   scene.add(stairLight)
   const terraceLight = new PointLight("#f4efe5", 11, 8)
   terraceLight.position.set(19, 7.1, 31.4)
-  const landingLight = new PointLight("#fff2db", 9, 6)
+  const landingLight = new PointLight("#fff2db", 13, 6)
   landingLight.position.set(20.1, 10.1, 27.1)
-  scene.add(terraceLight, landingLight)
+  const ceramicLight = new PointLight("#ffda98", 1.4, 3.8)
+  ceramicLight.position.set(23.37, 5.98, 30.12)
+  scene.add(terraceLight, landingLight, ceramicLight)
   const sun = new DirectionalLight("#ffdfaa", 3.05)
   sun.target.position.set(0, 5, 28)
   sun.position.set(-56, 49, 72)
@@ -74,7 +76,7 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   const hill = studioHillside()
   finishes.apply(hill.material)
   scene.add(hill)
-  const trees = studioTrees(draw)
+  const trees = studioTrees(() => { renderer.shadowMap.needsUpdate = true; draw() })
   scene.add(coast.mesh, trees.group)
   function draw() {
     if (!ready || disposed || !host.clientHeight) return
@@ -99,13 +101,14 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
     ground.visible = coastalMix < 1
     if (coastalMix > 0) coast.fit(camera.aspect, filmHeight, building)
     finishes.breeze.value = progress * 5
-    trees.orient(camera.position, progress)
-    renderer.shadowMap.needsUpdate = true
+    trees.orient(progress)
     if (sash) {
       const t = sashOffset(progress, building)
+      if (sash.position.x !== .77 * t) renderer.shadowMap.needsUpdate = true
       sash.position.set(.77 * t, 0, .018 * t)
     }
     const slide = terraceSashE(progress, building)
+    if (sashE?.position.x !== .85 * slide) renderer.shadowMap.needsUpdate = true
     sashE?.position.set(.85 * slide, 0, -.285 * slide)
     renderer.render(scene, camera)
     for (const id of ["D", "E"] as const) {
@@ -128,6 +131,7 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   async function load(name: string) {
     const { scene: asset } = await loader.loadAsync(`/seccheto/${name}.glb`)
     if (disposed) { release(asset); return }
+    if (name === "macchia") { trees.install(asset); return }
     asset.traverse(obj => {
       if (!(obj instanceof Mesh)) return
       obj.receiveShadow = true
@@ -144,7 +148,7 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
       sashE = asset.getObjectByName("E-anta-terrazzo")
     }
   }
-  Promise.all([load("modello"), load("arredo-living-d"), load("camera-vestita"), load("arredo-e")]).then(() => {
+  Promise.all([load("modello"), load("arredo-living-d"), load("camera-vestita"), load("atelier").catch(() => load("arredo-e")), load("macchia").catch(() => undefined)]).then(() => {
     if (disposed || renderer.getContext().isContextLost() || !sash || !sashE) return
     ready = true
     renderer.shadowMap.needsUpdate = true
