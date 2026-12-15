@@ -1,0 +1,31 @@
+# Registro dello sviluppo
+
+Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro. Le voci più recenti sono in alto. Lo stato tecnico dettagliato della visita resta in [STUDIO_FOTOGRAFICO.md](STUDIO_FOTOGRAFICO.md). Il metodo di resa è in [REALISMO_BLENDER.md](REALISMO_BLENDER.md), il progetto dell'esperienza finale in [HIGGSFIELD_PIANO.md](HIGGSFIELD_PIANO.md).
+
+## 15 dicembre 2026
+
+### Resa realistica Blender sulla soglia D
+
+- **Prima.** Lo scroll di `main` usa fotogrammi Cycles a 6 campioni, 4 rimbalzi totali e 2 diffusi. Gli interni ricevono luce soprattutto da nove luci d'area che imitano il rimbalzo e da tre luci residue dell'export Cinema 4D. Le superfici CC0 usano solo la mappa colore a 1K. Quasi tutti i materiali dell'export hanno rugosità 0,55 e i metalli non sono metallici.
+- **Cambia.** `scripts/masterplan/realismo_seccheto.py` rende le stesse pose con luce calcolata da Cycles (12 rimbalzi, 6 diffusi, path guiding, 128 campioni adattivi). Spegne le luci residue, riduce le luci di riempimento al 20% come pannelli di rimbalzo, applica rugosità e normali 2K di Poly Haven e rende metallici i metalli. Le regolazioni di acqua, vetri, ginestre e pendio sono spostate senza modifiche in `seccheto_route_look.py`, usato sia dallo scroll di produzione sia dalla prova.
+- **Perché.** La luce finta appiattisce gli ambienti e rende la scena "da render". Gli strumenti generativi a pagamento non sono ancora disponibili e le prove AI precedenti alteravano la geometria.
+- **Esito.** Prova su tre pose della soglia D: 145, 181 e 217. Pavimento e pietra acquistano grana, la luce cala in profondità e compaiono le ombre di contatto. Il limite che resta è la geometria degli interni. Tempo per fotogramma da 195 a 263 s contro 12–18 s su CPU, circa 60 ore per tutti i 967 master. Dettagli e confronti in [REALISMO_BLENDER.md](REALISMO_BLENDER.md).
+- **Dove.** Branch `codex/higgsfield-studio`. Le immagini di prova sono in `assets/seccheto-realismo/`, fuori da Git, nel checkout con i sorgenti.
+
+### Higgsfield collegato, generazioni bloccate dal piano
+
+- **Prima.** Nessuna integrazione Higgsfield.
+- **Cambia.** CLI `@higgsfield/cli` 1.2.2 e skill `higgsfield-*` installate per Claude Code. Login completato, workspace "Private" selezionato.
+- **Esito.** Piano free con 10 crediti. Le generazioni da CLI rispondono `job_minimum_basic_plan_required`. Nessun credito consumato. Il prompt e il fotogramma sorgente della prima prova sono in `assets/higgsfield/01-aerea/`.
+- **Costi stimati sui file reali.** GPT Image 2.6 da 0,75 a 2 crediti a immagine, Nano Banana 2.1 1,5. Kling 3.0 da fotogramma iniziale e finale 6,25 crediti per 5 s. Property Studio video 15 crediti per una bozza da 5 s, 45 per modificare 6 s di video.
+
+### Preview dalla base di produzione
+
+- **Prima.** Il lavoro locale era sul branch `codex/elba-landing-editoriale`, separato da `main` dal commit `e99768e` e privo della landing con le schede residenza e dello scroll Cycles.
+- **Cambia.** Nuovo branch `codex/higgsfield-studio` da `main` (`97e87da`), pubblicato come Preview Vercel `dpl_jjcREeyuUFVmigdQtdF6ZYYoQj4B`. Verificati Chrome desktop 1280 × 800 e mobile 390 × 844: 82 pacchetti Cycles caricati, scroll fino all'accesso D, zero errori in console.
+- **Perché.** `main` contiene la landing più completa ed è la base su cui lavorano le prove fotografiche.
+
+### Prova WebGL sul branch precedente
+
+- **Cambia.** Il commit `0b0586f` su `codex/elba-landing-editoriale` aggiunge alla scena WebGL un cielo come luce d'ambiente e l'occlusione ambientale a camera ferma, e rigenera sei poster esterni.
+- **Stato.** Non è portato su `main`. Su `main` il WebGL compare solo con `/?confronto=1` e ha già la luce precalcolata da Blender (`seccheto-light.ts`), più completa di questa prova.

@@ -244,6 +244,7 @@ Se arrivano versioni HD, ottimizzare prima con FFmpeg (vedi `ASSET_GUIDE.md`) po
 6. Commit descrittivi: cosa cambia e perché.
 7. Push su `main` → deploy automatico Vercel.
 8. **Aggiornare sempre il Design System Claude** (vedi sezione sotto) dopo ogni modifica visiva a componenti o sezioni.
+9. **Registrare ogni modifica** in [docs/cinematic/REGISTRO.md](docs/cinematic/REGISTRO.md): cosa c'era prima, cosa cambia, perché, esito e dove si trova (branch, commit, cartella sotto `assets/`). Il progetto dell'esperienza finale è in [HIGGSFIELD_PIANO.md](docs/cinematic/HIGGSFIELD_PIANO.md), la resa Blender in [REALISMO_BLENDER.md](docs/cinematic/REALISMO_BLENDER.md).
 
 ---
 

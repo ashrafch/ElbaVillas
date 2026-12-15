@@ -108,6 +108,8 @@ Il mare 3D usa le normali animate in Cycles e un campo di increspature legato al
 
 ## Higgsfield per la resa fotografica · 15 dicembre 2026
 
+Progetto completo dell'esperienza, con piante arredate e budget: [HIGGSFIELD_PIANO.md](HIGGSFIELD_PIANO.md). Resa gratuita in Blender: [REALISMO_BLENDER.md](REALISMO_BLENDER.md). Cronologia delle modifiche: [REGISTRO.md](REGISTRO.md).
+
 La CLI ufficiale `@higgsfield/cli` e le skill `higgsfield-*` sono installate per Claude Code. Installazione con `npm i -g @higgsfield/cli` e `npx skills add higgsfield-ai/skills -g --agent claude-code`, accesso con `higgsfield auth login` e scelta del workspace con `higgsfield workspace set`. Prima di generare usa `higgsfield generate cost`. Ogni generazione consuma crediti dell'abbonamento. [Higgsfield CLI](https://higgsfield.ai/cli) · [Higgsfield MCP](https://higgsfield.ai/mcp)
 
 Le sorgenti sono i fotogrammi Cycles dello scroll e le catture WebGL alla stessa posa. Una presa entra nella visita solo se tetti, serramenti, terrazze e sagome coincidono con il modello dello studio all'inizio, a metà e alla fine. Altrimenti si riportano in Blender solo luce e finiture. Annota per ogni clip modello, prompt, costo e sorgente accanto al file in `assets/`. Prima di pubblicare clip generate verifica i termini di uso commerciale.
