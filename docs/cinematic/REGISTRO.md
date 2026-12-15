@@ -4,6 +4,13 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 
 ## 15 dicembre 2026
 
+### Caricamento progressivo della hero e render completo in alta definizione
+
+- **Prima.** Il browser scaricava tutti gli 82 fogli di un formato, 23,7 MB per il desktop, prima di aprire la visita. Su una linea da 20 Mbps servivano 12,5 s. Con master a densità doppia il peso sarebbe raddoppiato.
+- **Cambia.** `seccheto-reel.ts` apre la visita quando sono arrivati i primi tre fogli di ciascun percorso e il foglio sotto la posizione corrente. Gli altri fogli arrivano dopo: prima quelli più vicini alla posizione, con quelli in avanti contati a metà distanza. Se il visitatore salta a una posa non ancora scaricata, il suo foglio passa in testa alla coda e il film tiene l'ultima posa finché non arriva. Il caricamento del formato non usato resta escluso.
+- **Esito.** A 20 Mbps la visita si apre in 3,4 s invece di 12,5 s. A 5 Mbps, un salto alla metà del percorso subito dopo l'apertura mostra la posa giusta in 1,8 s. `verify-seccheto-routes.mjs` passa su desktop e verticale per D ed E. Lo scroll resta fluido: 43 pose su 60 con salti di 3. Le misure sono in `assets/qa/opening.mjs` e `assets/qa/jump.mjs`, fuori da Git.
+- **Render.** Avviato il 15 dicembre alle 16:10 sul PC di sviluppo, a priorità ridotta: D e poi E, 1680 × 1240, 16 campioni, cinque stanze, esposizione che segue il percorso. È riprendibile: se si interrompe, rilanciare `assets/seccheto-realismo/render-hd.ps1`, che salta le pose già finite. Lo stato è in `render-hd.log`. Un piccolo processo tiene sveglio il PC finché il render è in corso. Non impedisce la sospensione se si chiude il coperchio o si sceglie Sospendi.
+
 ### Realismo esteso a tutto il percorso D ed E
 
 - **Prima.** Il passo realistico copriva tre pose del soggiorno D. L'esposizione era fissa a +1,1 e bruciava le pose esterne. I master erano a 840 × 620 e il browser li ingrandiva a tutto schermo.

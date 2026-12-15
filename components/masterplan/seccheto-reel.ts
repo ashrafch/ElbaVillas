@@ -2,21 +2,62 @@ import { cycleRoutes, splitPacket, studySheet, type studyFormats } from "@/lib/s
 
 export type Format = keyof typeof studyFormats
 
+type Deferred = { promise: Promise<void>; resolve: () => void; reject: (error: unknown) => void }
+export type Cursor = { plate: string; frame: number }
+
 // Keep compressed WebPs for both paths. Only the current frame and its neighbours
 // are expanded into bitmaps. Never mount a different renderer while decoding.
+// The visit opens once the first sheets of each path and the sheet under the
+// current position are in; the rest arrive behind it, nearest first.
 export function createReel(format: Format) {
   const sheets = Object.values(cycleRoutes).flatMap(plate =>
     Array.from({ length: Math.ceil(plate.last / plate.chunkSize) }, (_, i) => ({
       name: studySheet(plate, format, i), plate, start: i*plate.chunkSize,
     })))
+  type Sheet = typeof sheets[number]
   const files = new Map<string, Blob>()
   const decoded = new Map<string, ImageBitmap>()
   const pending = new Map<string, Promise<ImageBitmap | undefined>>()
+  const arrivals = new Map<Sheet, Deferred>()
+  const started = new Set<Sheet>()
+  const urgent: Sheet[] = []
   const controller = new AbortController()
   const { signal } = controller
   let wanted = new Set<string>()
+  let cursor: Cursor = { plate: sheets[0].plate.name, frame: 0 }
 
-  async function fetchSheet({name,plate,start}: typeof sheets[number]) {
+  function arrival(sheet: Sheet) {
+    let entry = arrivals.get(sheet)
+    if (!entry) {
+      let resolve!: () => void, reject!: (error: unknown) => void
+      const promise = new Promise<void>((yes, no) => { resolve = yes; reject = no })
+      promise.catch(() => undefined) // reported through load(); waiters see it too
+      entry = { promise, resolve, reject }
+      arrivals.set(sheet, entry)
+    }
+    return entry
+  }
+
+  function sheetOf({ plate, frame }: Cursor) {
+    return sheets.find(s => s.plate.name === plate && frame >= s.start && frame < s.start + s.plate.chunkSize)
+  }
+
+  // The visitor reads forward, so sheets ahead count half as far as sheets behind.
+  function nextSheet() {
+    while (urgent.length && started.has(urgent[0])) urgent.shift()
+    if (urgent.length) return urgent.shift()
+    let best: Sheet | undefined, cost = Infinity
+    for (const sheet of sheets) {
+      if (started.has(sheet)) continue
+      const ahead = sheet.start + sheet.plate.chunkSize / 2 - cursor.frame
+      const value = (sheet.plate.name === cursor.plate ? 0 : 1e4) + (ahead >= 0 ? ahead : -2 * ahead)
+      if (value < cost) { best = sheet; cost = value }
+    }
+    return best
+  }
+
+  async function fetchSheet(sheet: Sheet) {
+    const {name,plate,start} = sheet
     for (let attempt = 0; attempt < 2; attempt++) {
       const timeout = new AbortController()
       const abort = () => timeout.abort()
@@ -35,27 +76,39 @@ export function createReel(format: Format) {
         for (let i=0; i<count; i++) {
           files.set(plate.name + "/" + (start+i), packet.slice(offsets[i],offsets[i+1],"image/webp"))
         }
+        arrival(sheet).resolve()
         return
       } catch (error) {
-        if (signal.aborted || attempt) throw error
+        if (signal.aborted || attempt) {
+          arrival(sheet).reject(error)
+          throw error
+        }
       } finally {
         clearTimeout(timer)
         signal.removeEventListener("abort",abort)
       }
     }
-    throw Error(name)
   }
 
-  async function load(progress: (percent: number) => void) {
-    let next = 0, complete = 0
+  // Resolves when the visit can open; `failed` hears of any later sheet that cannot load.
+  function load(origin: Cursor, progress: (percent: number) => void, failed: (error: unknown) => void) {
+    cursor = origin
+    const opening = new Set(Object.values(cycleRoutes).flatMap(plate =>
+      sheets.filter(s => s.plate === plate).slice(0, 3)))
+    const here = sheetOf(origin)
+    if (here) opening.add(here)
+    urgent.push(...opening)
+    let complete = 0
     async function worker() {
-      while (!signal.aborted && next < sheets.length) {
-        await fetchSheet(sheets[next++])
+      for (let sheet = nextSheet(); sheet && !signal.aborted; sheet = nextSheet()) {
+        started.add(sheet)
+        await fetchSheet(sheet)
         if (signal.aborted) return
-        progress(Math.floor(99 * ++complete / sheets.length))
+        if (opening.has(sheet)) progress(Math.floor(99 * ++complete / opening.size))
       }
     }
-    await Promise.all(Array.from({ length: 5 }, worker))
+    Promise.all(Array.from({ length: 5 }, worker)).catch(failed)
+    return Promise.all([...opening].map(sheet => arrival(sheet).promise))
   }
 
   function decode(name: string) {
@@ -76,6 +129,8 @@ export function createReel(format: Format) {
   }
 
   function focus(names: string[]) {
+    const [plate, frame] = names[0].split("/")
+    cursor = { plate, frame: Number(frame) }
     wanted = new Set(names)
     for (const [name, bitmap] of decoded) {
       if (!wanted.has(name)) {
@@ -83,13 +138,19 @@ export function createReel(format: Format) {
         decoded.delete(name)
       }
     }
+    if (!files.has(names[0])) {
+      // Not downloaded yet: fetch its sheet next and keep showing the last pose.
+      const sheet = sheetOf(cursor)!
+      if (!started.has(sheet)) urgent.unshift(sheet)
+      return arrival(sheet).promise.then(() => undefined)
+    }
     // A long fling can cross dozens of frames in a second. Avoid a backlog.
     if (pending.size >= 3 && !pending.has(names[0])) {
       return Promise.race(pending.values()).then(() => undefined)
     }
     const current = decode(names[0])
     for (const name of names.slice(1)) {
-      if (pending.size < 3) void decode(name).catch(() => undefined)
+      if (pending.size < 3 && files.has(name)) void decode(name).catch(() => undefined)
     }
     return current
   }

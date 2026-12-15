@@ -116,7 +116,8 @@ export function SecchetoReel({ study, opacity, progress }: {
       projectPins(canvas, pose)
       if (first) { first = false; progress(100) }
     }
-    reel.load(progress).then(() => {
+    const { plate, frame } = latest.current
+    reel.load({ plate: plate.name, frame }, progress, fail).then(() => {
       if (disposed) return
       draw.current = paint
       paint()
