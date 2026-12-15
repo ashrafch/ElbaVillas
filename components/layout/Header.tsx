@@ -31,15 +31,15 @@ export function Header() {
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         className={cn(
-          "fixed inset-x-0 top-0 z-50 border-b transition-all duration-500",
+          "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500",
           active
-            ? "border-white/10 bg-[#172522]/86 shadow-sm backdrop-blur-xl"
+            ? "border-white/10 bg-[#172522]/94 shadow-sm"
             : "border-transparent bg-transparent"
         )}
       >
         <div
           className={cn(
-            "container-premium flex items-center justify-between text-white transition-all duration-500",
+            "container-premium flex items-center justify-between text-white transition-[height] duration-500",
             active ? "h-18" : "h-20"
           )}
         >

@@ -11,9 +11,9 @@
   .label{font-size:10px;text-transform:uppercase;letter-spacing:.22em;color:rgba(255,255,255,.4);padding:20px 32px 12px;background:#1a2c26}
   /* Progress bar */
   /* Transparent header (on hero) */
-  .header{display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid transparent;transition:all .5s}
+  .header{display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid transparent;transition:background-color .5s,border-color .5s,height .5s}
   .header-transparent{background:transparent;height:80px}
-  .header-scrolled{background:rgba(23,37,34,.86);border-bottom-color:rgba(255,255,255,.1);height:72px;backdrop-filter:blur(20px)}
+  .header-scrolled{background:rgba(23,37,34,.94);border-bottom-color:rgba(255,255,255,.1);height:72px}
   .logo{font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;color:white;letter-spacing:.04em;text-decoration:none}
   .nav{display:flex;align-items:center;gap:28px}
   .nav-link{font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:rgba(255,255,255,.8);text-decoration:none;transition:color .2s}
@@ -58,7 +58,7 @@
 </div>
 
 <div class="annotations">
-  <div><div class="ann-label">Comportamento</div><div class="ann-val">Trasparente su hero<br>Scrolled dopo 24px<br>bg-[#172522]/86 + blur(20px)<br>Hover su header: attiva scrolled</div></div>
+  <div><div class="ann-label">Comportamento</div><div class="ann-val">Trasparente su hero<br>Scrolled dopo 24px<br>bg-[#172522]/94<br>Transizione di colore e altezza</div></div>
   <div><div class="ann-label">Logo</div><div class="ann-val">font-heading text-2xl<br>tracking-wide text-white<br>→ sostituire con Image<br>quando arriva logo SVG</div></div>
   <div><div class="ann-label">Nav links</div><div class="ann-val">text-xs uppercase<br>tracking-[.2em]<br>text-white/80<br>hover:text-white</div></div>
 </div>
