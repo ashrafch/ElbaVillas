@@ -30,7 +30,8 @@ ROOMS = {
     "piano-D": {"inside": (-14.04, -28.46), "floor": 8.65},
     "soggiorno-E": {"inside": (17.78, -29.15), "floor": 4.95},
     "piano-E": {"inside": (20.15, -29.11), "floor": 8.15},
-    "affaccio-E": {"inside": (21.96, -32.06), "floor": 8.15},
+    # The route ends here looking at the sea: sheers would crowd the last view.
+    "affaccio-E": {"inside": (21.96, -32.06), "floor": 8.15, "tende": False},
 }
 SKIRTING = (.075, .014)  # height, depth in metres
 STEP = .02
@@ -193,6 +194,16 @@ def curtain(mesh, start, along, outward, width, bottom, top, seed):
             mesh.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]))
 
 
+ROUTE = []  # camera positions of every pose of both routes, set by the caller
+
+
+def clear_of_route(corners, margin=.45):
+    """True when no route camera passes within `margin` of the box."""
+    low = [min(c[i] for c in corners) - margin for i in range(3)]
+    high = [max(c[i] for c in corners) + margin for i in range(3)]
+    return not any(all(low[i] <= p[i] <= high[i] for i in range(3)) for p in ROUTE)
+
+
 LAID = []  # skirting already placed: (floor, point) every STEP, shared by adjoining rooms
 
 
@@ -304,8 +315,15 @@ def detail(scene, name):
         hang = depth - .16
         centre = inside + tangent * ((t0 + t1) / 2) + axis * hang
         existing = hung_nearby(scene, centre, room["floor"])
-        if existing:
+        # Each gathered sheer on its own: the camera may cross the opening between them.
+        stacks = [[inside + tangent * t + axis * hang + Vector((0, 0, z)) for t in pair for z in (room["floor"], top)]
+                  for pair in ((t0 - .3, t0 - 1.02), (t1 + .3, t1 + 1.02))]
+        if not room.get("tende", True):
+            print("DETTAGLI tende escluse per scelta", name, flush=True)
+        elif existing:
             print("DETTAGLI tende già presenti", existing, flush=True)
+        elif not all(clear_of_route(stack) for stack in stacks):
+            print("DETTAGLI tende omesse: la camera passa davanti alla vetrata", name, flush=True)
         else:
             bottom = room["floor"] + .012
             cloth = bmesh.new()

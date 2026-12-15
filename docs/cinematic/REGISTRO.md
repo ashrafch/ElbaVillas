@@ -4,6 +4,14 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 
 ## 15 dicembre 2026
 
+### Realismo esteso a tutto il percorso D ed E
+
+- **Prima.** Il passo realistico copriva tre pose del soggiorno D. L'esposizione era fissa a +1,1 e bruciava le pose esterne. I master erano a 840 × 620 e il browser li ingrandiva a tutto schermo.
+- **Cambia.** Dettagli in cinque stanze, misurati con raggi dal punto interno di ogni stanza. Battiscopa senza doppioni tra stanze adiacenti. Tende solo dove non intralciano la camera. Esposizione che segue il percorso: −0,48 fuori, +1,1 dentro, raccordata in 0,75 s. Render riprendibile per intervalli di pose (`--frames 1-534`). Opzione `--scale 2` per master a 1680 × 1240.
+- **Perché.** Avere la stessa resa su tutta la hero e una nitidezza vera, non un ingrandimento.
+- **Esito.** Pose di prova D 1, 145, 181, 289, 400, 534 ed E 217, 400, 433: nessun errore. Esterni invariati, interni più caldi, battiscopa e tende dove servono. A 1680 × 1240 e 16 campioni una posa interna richiede 85–122 s, senza più sfarfallio della produzione. Lo scroll pubblicato non cambia finché non c'è il render completo: circa 20–25 ore di CPU per 967 master.
+- **Dove.** `scripts/masterplan/dettagli_interni.py`, `realismo_seccheto.py`, [REALISMO_BLENDER.md](REALISMO_BLENDER.md#tutto-il-percorso-d-ed-e--terzo-passo).
+
 ### Scroll più fluido e predisposizione all'alta definizione
 
 - **Prima.** La hero mostrava il fotogramma corrispondente alla posizione esatta della pagina. Una tacca della rotella sposta la pagina di 100 px: sei tacche attraversavano 60 pose mostrandone 7, a salti di 10 pose. I fotogrammi sono larghi 840 px e il browser li allarga a tutto schermo, oltre il doppio su un monitor da 1920 px.

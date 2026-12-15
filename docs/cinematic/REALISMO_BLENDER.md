@@ -50,6 +50,41 @@ Da sinistra: scroll di produzione, primo passo (luce e materiali), secondo passo
 
 Con `--dettagli soggiorno-D` lo stesso comando del primo passo aggiunge questi elementi. Tempo per fotogramma da 189 a 246 s, come il primo passo.
 
+## Tutto il percorso D ed E · terzo passo
+
+**Prima.** Il passo realistico copriva tre pose del soggiorno D, con un'esposizione fissa di +1,1 che bruciava le pose esterne.
+
+**Cosa cambia.**
+
+| Parte | Cosa fa | Dove |
+|---|---|---|
+| Cinque stanze | Soggiorno D, piano superiore D, soggiorno E, piano superiore E e stanza finale E. Il punto interno di ogni stanza viene dalle camere dei percorsi. Soffitto e testa della vetrata sono misurati con raggi. | `ROOMS` in `dettagli_interni.py` |
+| Battiscopa condiviso | Quando due stanze vedono la stessa parete, il battiscopa è posato una sola volta. | `unlaid()` |
+| Tende solo dove servono | Le tende vengono saltate in tre casi: la scena ne ha già una (piano superiore D), una camera del percorso passa a meno di 45 cm da un pannello, o la stanza le esclude (stanza finale E, per non coprire l'ultima vista sul mare). Senza vetrata vera, come nel soggiorno E a doppia altezza, non si aggiunge nulla. | `clear_of_route()`, `"tende": False` |
+| Esposizione che segue il percorso | Fuori resta quella della scena (−0,48); dentro sale a +1,1, come un operatore che apre il diaframma. Una posa conta come interna se un solaio interno o un tetto sta entro 7 m sopra la camera; balconi e pergole non contano. Il valore è mediato su ±18 pose, cioè 0,75 s. | `exposures()` in `realismo_seccheto.py` |
+| Render riprendibile | `--frames 1-534` accetta intervalli. Le immagini già complete vengono saltate. Ogni posa viene scritta in un file temporaneo e rinominata solo alla fine. | `realismo_seccheto.py` |
+| Alta definizione | `--scale 2` produce master da 1680 × 1240. | `realismo_seccheto.py` |
+
+![Prima e dopo su E 217, E 433 e D 400](realismo/percorsi-d-e.jpg)
+
+**Nitidezza.** A destra un master a 1680 × 1240; a sinistra un master a 840 × 620 ingrandito al doppio, come fa oggi il browser. Bordi delle scale, tessuto del divano e venature della lampada sono la differenza che si vede in pagina.
+
+![Ingrandimento contro alta definizione](realismo/nitidezza-1x-2x.jpg)
+
+**Tempi misurati sulla CPU di sviluppo** (Ryzen 5 PRO, 15 GB):
+
+| Impostazione | Posa D 181 |
+|---|---|
+| Produzione, 840 × 620 | 12–18 s |
+| Realismo 16 campioni, 840 × 620 | 15–26 s |
+| Realismo 16 campioni, 1680 × 1240 | 85–122 s |
+| Realismo 32 campioni, 1680 × 1240 | 245 s |
+| Realismo 64 campioni, 1680 × 1240 | 378 s |
+
+A 16 campioni e risoluzione doppia, il denoiser tiene. Su otto pose consecutive (D 181–188), la variazione media tra un fotogramma e il successivo, misurata a 840 × 620, è 5,07 contro 4,85 della produzione. Su una parete piatta è 2,01 contro 2,06. Il film non sfarfalla più di prima.
+
+**Peso.** Un fotogramma desktop a risoluzione doppia pesa circa 29 KB in WebP q80, contro 14 KB a q86 a risoluzione semplice. I pacchetti dei percorsi passerebbero da circa 42 MB a circa 85 MB in tutto (desktop più verticale), e il browser ne scarica uno solo dei due formati.
+
 ## Riprodurre
 
 ```powershell
@@ -59,6 +94,9 @@ $scene = Join-Path $env:ELBA_STUDIO_PROJECT 'assets/seccheto-integrale/Seccheto-
 & $blender -b --disable-autoexec $scene --python-exit-code 1 -P scripts/masterplan/realismo_seccheto.py -- --baseline --frames 145 181 217
 & $blender -b --disable-autoexec $scene --python-exit-code 1 -P scripts/masterplan/realismo_seccheto.py -- --frames 145 181 217
 & $blender -b --disable-autoexec $scene --python-exit-code 1 -P scripts/masterplan/realismo_seccheto.py -- --dettagli soggiorno-D --out dettagli-D --frames 145 181 217
+# Tutto il percorso, cinque stanze, alta definizione, riprendibile
+& $blender -b --disable-autoexec $scene --python-exit-code 1 -P scripts/masterplan/realismo_seccheto.py -- --dettagli tutte --scale 2 --samples 16 --out hd-D --frames 1-534
+& $blender -b --disable-autoexec $scene --python-exit-code 1 -P scripts/masterplan/realismo_seccheto.py -- --route E --dettagli tutte --scale 2 --samples 16 --out hd-E --frames 1-433
 ```
 
 `--baseline` scrive in `prima-D/` con le impostazioni di produzione, la prova in `dopo-D/`. `--route E` lavora sul percorso E. `--fill` ed `--exposure` regolano pannelli di rimbalzo ed esposizione. `--samples` abbassa i campioni per le bozze (24 bastano per controllare la geometria in circa 35 s), `--out` sceglie la cartella. Per scaricare di nuovo le mappe usare l'API `https://api.polyhaven.com/files/<id>` con le voci `Diffuse`, `Rough` e `nor_gl` a 2K.
@@ -72,8 +110,8 @@ $scene = Join-Path $env:ELBA_STUDIO_PROJECT 'assets/seccheto-integrale/Seccheto-
 
 ## Prossimi passi, in ordine di effetto
 
-1. **Altre stanze.** Aggiungere a `ROOMS` le altre stanze dei due percorsi: vano superiore D, soggiorno E, vano superiore E. Poi tappeto con bordo e oggetti sui piani.
-2. **Luce di finestra.** Con il portale attivo, provare a ridurre ancora le luci di riempimento e alzare l'esposizione.
-3. **Vegetazione fuori dalle finestre.** Le chiome visibili dagli interni determinano la credibilità dell'affaccio.
-4. **Render completo.** Su un'altra macchina o una farm: [SheepIt](https://www.sheepit-renderfarm.com/) è gratuita in cambio di tempo di calcolo prestato, verificare la versione di Blender supportata. Google Colab offre una GPU gratuita con limiti di sessione. Il lavoro si divide passando a ogni macchina un gruppo di pose con `--frames`.
-5. **Installazione.** I master completi passano da `pack-seccheto-routes.mjs --install` come lo scroll attuale, con le verifiche di `STUDIO_FOTOGRAFICO.md`.
+1. **Render completo D ed E.** 967 master. A 1680 × 1240 e 16 campioni sono circa 20–25 ore di CPU su questa macchina; a 840 × 620 circa 5 ore, ma senza guadagno di nitidezza. Il lavoro si può dividere tra più macchine passando gruppi di pose con `--frames`. [SheepIt](https://www.sheepit-renderfarm.com/) è gratuita in cambio di tempo di calcolo prestato; prima di usarla, verificare quale versione di Blender supporta.
+2. **Installazione.** Con master doppi, impostare `routeDensity = 2` in `lib/seccheto-study.ts` e lanciare `ELBA_ROUTE_MASTERS=<cartella>/{k} node scripts/masterplan/pack-seccheto-routes.mjs --install`. Il packer usa la cartella `web-x2`, separata da quella attuale.
+3. **Caricamento progressivo.** Con pacchetti più pesanti, scaricare prima i fogli intorno alla posizione corrente invece di attendere tutti i fogli.
+4. **Luce di finestra.** Con il portale attivo, provare a ridurre ancora le luci di riempimento.
+5. **Vegetazione fuori dalle finestre.** Le chiome viste dagli interni decidono quanto è credibile l'affaccio.

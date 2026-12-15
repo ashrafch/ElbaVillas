@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
 from photograph_seccheto import ROOT, style
 from seccheto_route_look import route_look
-from dettagli_interni import ROOMS, detail
+from dettagli_interni import ROOMS, ROUTE, detail
 
 STUDY = ROOT / "assets/seccheto-realismo"
 PBR = STUDY / "pbr"
@@ -118,13 +118,37 @@ def photographic(scene, fill):
     return touched
 
 
+def exposures(scene, camera, count, outside, inside, reach=18):
+    """Exposure for every pose, like an operator riding the iris across the threshold.
+
+    A pose is indoors when an interior slab or a roof is within 7 m above the
+    camera, which covers double-height living rooms; balconies and pergolas do
+    not count. The indicator is averaged over +-`reach` poses (0.75 s at 24 fps)
+    so the change is gradual.
+    """
+    graph = bpy.context.evaluated_depsgraph_get()
+    roofed = []
+    for frame in range(1, count + 1):
+        scene.frame_set(frame)
+        origin = camera.matrix_world.translation
+        hit, where, _, _, ob, _ = scene.ray_cast(graph, origin, Vector((0, 0, 1)), distance=7.)
+        names = (ob.name + " " + (ob.parent.name if ob.parent else "")).lower() if hit else ""
+        roofed.append(1. if "solai" in names and "balconi" not in names else 0.)
+    values = {}
+    for frame in range(1, count + 1):
+        window = roofed[max(0, frame - 1 - reach):frame + reach]
+        share = sum(window) / len(window)
+        values[frame] = outside + (inside - outside) * share * share * (3 - 2 * share)
+    return values
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--route", choices=("D", "E"), default="D")
     parser.add_argument("--frames", nargs="+", default=["145", "181", "217"],
                         help="poses or ranges such as 1-534; existing images are kept")
     parser.add_argument("--baseline", action="store_true")
-    parser.add_argument("--exposure", type=float, default=1.1)
+    parser.add_argument("--exposure", type=float, default=1.1, help="indoor exposure; outdoors keeps the scene's")
     parser.add_argument("--fill", type=float, default=.2, help="share of the imitation fills kept as bounce boards")
     parser.add_argument("--dettagli", nargs="*", choices=sorted(ROOMS) + ["tutte"], default=[],
                         help="rooms that receive skirting, sheers and a window portal")
@@ -152,15 +176,19 @@ def main():
         touched = photographic(scene, args.fill)
         scene.cycles.samples = args.samples
         print("REALISMO materiali", len(touched), sorted(set(touched)), flush=True)
+        for kind in "DE":
+            frames = json.loads((POSES / f"camere-{kind}.json").read_text())["frames"]
+            ROUTE.extend(f["cameraMeters"] for f in frames)
         for room in (sorted(ROOMS) if "tutte" in args.dettagli else args.dettagli):
             detail(scene, room)
         folder = STUDY / (args.out or f"dopo-{args.route}")
-    if not args.baseline:
-        scene.view_settings.exposure = args.exposure
+    outside = scene.view_settings.exposure
     folder.mkdir(parents=True, exist_ok=True)
     scene.camera = bpy.data.objects[f"Percorso {args.route} · 24 fps"]
     scene.camera.data.sensor_height = 31
     poses = json.loads((POSES / f"camere-{args.route}.json").read_text())["frames"]
+    exposure = (exposures(scene, scene.camera, len(poses), outside, args.exposure)
+                if not args.baseline else {})
     frames = []
     for item in args.frames:
         first, _, last = item.partition("-")
@@ -170,13 +198,16 @@ def main():
         if target.exists() and target.read_bytes()[-8:] == b"IEND\xaeB\x60\x82":
             continue
         scene.frame_set(frame)
+        if exposure:
+            scene.view_settings.exposure = exposure[frame]
         assert (scene.camera.location - Vector(poses[frame - 1]["cameraMeters"])).length < .00004
         start = time.monotonic()
         partial = target.with_suffix(".tmp.png")
         scene.render.filepath = str(partial)
         bpy.ops.render.render(write_still=True)
         partial.replace(target)
-        print("REALISMO", args.route, frame, round(time.monotonic() - start, 1), flush=True)
+        print("REALISMO", args.route, frame, round(time.monotonic() - start, 1),
+              "esposizione", round(scene.view_settings.exposure, 2), flush=True)
 
 
 main()
