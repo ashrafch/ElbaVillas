@@ -8,11 +8,17 @@ import { useMotionPreference } from "@/components/motion/use-motion-preference"
 import { coastTiming, panoramaFor, shot, visitFor } from "@/lib/seccheto"
 import { SecchetoCanvas } from "./SecchetoCanvas"
 import { SecchetoCoast } from "./SecchetoCoast"
-import { SecchetoFilmStudy, useSecchetoFilmStudy } from "./SecchetoFilmStudy"
+import { SecchetoReel, useSecchetoReel } from "./SecchetoReel"
+import { SecchetoLoader } from "./SecchetoLoader"
 import { SecchetoModel } from "./SecchetoModel"
 import { SecchetoPov } from "./SecchetoPov"
 import { useSecchetoJourney } from "./use-seccheto-journey"
 import styles from "./seccheto.module.css"
+
+function watchLocation(update: () => void) {
+  window.addEventListener("popstate", update)
+  return () => window.removeEventListener("popstate", update)
+}
 
 function watchFullscreen(update: () => void) {
   document.addEventListener("fullscreenchange", update)
@@ -26,7 +32,11 @@ export function SecchetoVisit() {
   const [pano, setPano] = useState<ReturnType<typeof panoramaFor>>()
   const [model, setModel] = useState(false)
   const [showBlender, setShowBlender] = useState(true)
-  const [readyBlender, setReadyBlender] = useState<string>()
+  const [percent, setPercent] = useState(0)
+  const [attempt, setAttempt] = useState(0)
+  const [staticTour, setStaticTour] = useState(false)
+  const compare = useSyncExternalStore(watchLocation,
+    () => new URLSearchParams(location.search).get("confronto") === "1", () => false)
   const screen = useSyncExternalStore(watchFullscreen,
     () => document.fullscreenElement ? "full" : document.fullscreenEnabled ? "available" : "off", () => "off")
   const fullscreen = screen === "full"
@@ -40,10 +50,12 @@ export function SecchetoVisit() {
   const place = index === 0 ? "Il masterplan" : chapter.file === "costa" ? "Il territorio"
     : index === 1 ? `Seccheto · Tipo ${building}`
     : index < 4 ? `Tipo ${building} · Piano terra` : index === 4 ? `Tipo ${building} · Dal piano terra al primo` : `Tipo ${building} · Primo piano`
-  const live = ready && !reduced
-  const photographic = useSecchetoFilmStudy(building, position, stage)
-  const filmReady = !!photographic && readyBlender === photographic.sheet
-  const covered = filmReady && showBlender && !reduced
+  const cinematic = !staticTour && !reduced
+  const filmReady = percent === 100 && cinematic
+  const webgl = compare && ready && !showBlender && cinematic
+  const live = filmReady || webgl
+  const loading = cinematic && !filmReady
+  const photographic = useSecchetoReel(building, position, stage)
   const timing = coastTiming[building]
   const dissolve = Math.min(1, Math.max(0, (position - timing.dissolveStart) / (timing.videoStart - timing.dissolveStart)))
   const sceneOpacity = 1 - dissolve * dissolve * (3 - 2 * dissolve)
@@ -58,7 +70,7 @@ export function SecchetoVisit() {
   return <section ref={track} id="home" className={styles.track}
     style={{ "--stops": last } as CSSProperties} aria-label="Visita di Seccheto">
     <div ref={stage} className={styles.stage} data-view={chapter.file} data-motion={reduced ? "reduced" : "scroll"}
-      data-renderer={live ? "webgl" : "poster"} data-building={building}
+      data-renderer={webgl ? "webgl" : filmReady ? "cycles" : "poster"} data-building={building}
       style={{ "--journey-progress": `${100 * position / last}%` } as CSSProperties}>
       {!live && visit.map((item, i) => {
         if (Math.abs(position - i) > 1.65) return null
@@ -73,11 +85,12 @@ export function SecchetoVisit() {
         </div>
       })}
       {live && position > timing.preload && <SecchetoCoast progress={coastProgress} />}
-      {!reduced && <SecchetoCanvas building={building} position={position} covered={covered} onReady={setReady} opacity={live && !covered ? sceneOpacity : 0} />}
-      {!reduced && photographic && <SecchetoFilmStudy study={{ ...photographic, opacity: sceneOpacity }}
-        ready={filmReady} enabled={showBlender} onReady={setReadyBlender} />}
+      {compare && cinematic && <SecchetoCanvas building={building} position={position} covered={!webgl}
+        onReady={setReady} opacity={webgl ? sceneOpacity : 0} />}
+      {cinematic && photographic && <SecchetoReel key={attempt} study={photographic}
+        opacity={filmReady && !webgl ? sceneOpacity : 0} progress={setPercent} />}
       <div className={styles.shade} />
-      {position < .36 && <div className={live ? styles.projectedPins : styles.pinPlane}>
+      {!loading && position < .36 && <div className={live ? styles.projectedPins : styles.pinPlane}>
         {(["D", "E"] as const).map(value => <button key={value} className={styles.pin}
           style={{left: `var(--roof-${value}-x)`, top: `var(--roof-${value}-y)`}}
           aria-label={`Visita l’edificio di tipo ${value}`} onClick={() => {
@@ -85,7 +98,7 @@ export function SecchetoVisit() {
             select(value)
           }}>{value}</button>)}
       </div>}
-      <div className={styles.frame}>
+      <div className={styles.frame} inert={loading}>
         <div className={styles.meta}><span>Isola d’Elba · Toscana</span>
           {screen !== "off" && !denied && <button className={styles.fullscreen} onClick={expand} aria-pressed={fullscreen}>
             {fullscreen ? <Minimize size={15}/> : <Maximize size={15}/>} Schermo intero
@@ -96,7 +109,7 @@ export function SecchetoVisit() {
             <p className={styles.eyebrow}>{place}</p>
             <h1 className={styles.title}>{chapter.title}<span>.</span></h1>
             <p>{chapter.detail}</p>
-            {live && photographic && sceneOpacity > .25 && <button className={styles.filmToggle}
+            {compare && ready && filmReady && photographic && sceneOpacity > .25 && <button className={styles.filmToggle}
               onClick={() => setShowBlender(value => !value)} aria-pressed={showBlender} aria-busy={showBlender && !filmReady}>
               Resa Blender
             </button>}
@@ -129,6 +142,8 @@ export function SecchetoVisit() {
           <button className={styles.map} onClick={() => setModel(true)}>Modello 3D ↗</button>
         </div>
       </div>
+      {cinematic && <SecchetoLoader key={"loader-"+attempt} percent={percent} skip={() => setStaticTour(true)}
+        retry={() => { setPercent(0); setAttempt(value => value + 1) }} />}
     </div>
     {pano && <SecchetoPov {...pano} onClose={() => setPano(undefined)} />}
     {model && <SecchetoModel initial={building} onClose={() => setModel(false)} />}

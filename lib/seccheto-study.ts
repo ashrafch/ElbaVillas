@@ -27,7 +27,7 @@ export function studySize(name: string, format: keyof typeof studyFormats) {
 
 export function studySheet(plate: Plate, format: string, chunk: number) {
   const part = plate.name === filmStudies.E.name ? "" : `-${chunk + 1}`
-  return `${plate.name}-${format}${part}.webp`
+  return `${plate.name}-${format}${part}.${plate.name.startsWith("percorso-") ? "bin" : "webp"}`
 }
 
 export const atelierComparisons = [
@@ -43,3 +43,18 @@ export const originalComparisons = [
 ] as const
 
 export const studyComparisons = [...atelierComparisons, ...originalComparisons]
+// Route packets contain concatenated RIFF WebPs. Each pose has its own length,
+// so one scroll update decodes one image, never an entire contact sheet.
+export function splitPacket(bytes: Uint8Array, count: number) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const offsets: number[] = [0]
+  for (let i=0; i<count; i++) {
+    const start = offsets[i]
+    if (view.getUint32(start) !== 0x52494646 || view.getUint32(start+8) !== 0x57454250) throw Error("Invalid WebP")
+    const size = view.getUint32(start+4,true) + 8
+    if (size < 30 || start+size > bytes.length) throw Error("Incomplete frame")
+    offsets.push(start + size)
+  }
+  if (offsets[count] !== bytes.length) throw Error("Unexpected packet length")
+  return offsets
+}

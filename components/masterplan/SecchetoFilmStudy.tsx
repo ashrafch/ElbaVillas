@@ -1,39 +1,16 @@
 "use client"
 
 import Image from "next/image"
-import { useLayoutEffect, useState, type RefObject } from "react"
+import { useLayoutEffect, useState } from "react"
 
-import { cycleRoutes, type Plate, studyColumns, studyFramesPerStop, studySheet, studySize } from "@/lib/seccheto-study"
-import { filmHeightForAspect, type Building } from "./seccheto-route"
+import { type Plate, studyColumns, studySheet, studySize } from "@/lib/seccheto-study"
 import styles from "./seccheto.module.css"
 
-export function useSecchetoFilmStudy(building: Building, position: number, stage: RefObject<HTMLDivElement | null>) {
-  const [aspect, setAspect] = useState(0)
-  useLayoutEffect(() => {
-    const element = stage.current
-    if (!element) return
-    const resize = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect
-      if (height) setAspect(width / height)
-    })
-    resize.observe(element)
-    return () => resize.disconnect()
-  }, [stage])
-  if (!aspect) return
-  const plate: Plate = cycleRoutes[building]
-  const format = aspect >= 1 ? "desktop" : "verticale"
-  const { width, height } = studySize(plate.name, format)
-  // 20 pixels per mm in both crops. Match WebGL on phones, tablets and wide screens.
-  const heightScale = Math.max(height / (20 * filmHeightForAspect(aspect)), aspect * height / width)
-  const count = plate.last
-  const frame = Math.min(count-1, Math.max(0, Math.round(position * studyFramesPerStop)))
-  const active = Math.floor(frame / plate.chunkSize)
-  const sheet = studySheet(plate, format, active)
-  return { format, plate, frame, count, opacity: 1, heightScale, active, sheet } as const
+// Fallback for the independent threshold study on /studio-seccheto.
+type Study = {
+  format: "desktop" | "verticale"; plate: Plate; frame: number; active: number
+  sheet: string; count: number; opacity: number; heightScale: number
 }
-
-type Study = Omit<NonNullable<ReturnType<typeof useSecchetoFilmStudy>>, "plate" | "count" | "opacity"> &
-  { plate: Plate; count: number; opacity: number }
 type Ready = (sheet: string | undefined) => void
 
 function FilmSheet({ study, chunk, onReady }: { study: Study; chunk: number; onReady: Ready }) {

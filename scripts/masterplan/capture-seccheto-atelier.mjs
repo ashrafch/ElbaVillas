@@ -5,7 +5,8 @@ import { chromium } from "playwright"
 import sharp from "sharp"
 
 const dir = path.join(process.env.ELBA_STUDIO_PROJECT || process.cwd(),"assets/seccheto-integrale")
-const url = process.env.ELBA_VISIT_URL || "http://127.0.0.1:3246/"
+const url = new URL(process.env.ELBA_VISIT_URL || "http://127.0.0.1:3246/")
+url.searchParams.set("confronto","1")
 const dest = "public/seccheto/studio"
 const install = process.argv.includes("--install")
 const views = [
@@ -22,12 +23,13 @@ try {
     page.on("pageerror",e=>errors.push(e.message))
     page.on("console",m=>{ if (/Shader Error|VALIDATE_STATUS|GL_INVALID/.test(m.text())) errors.push(m.text()) })
     page.on("response",r=>{ if (r.url().includes("/seccheto/") && r.status() >= 400) errors.push(r.url().split("?")[0]) })
-    await page.goto(url,{waitUntil:"domcontentloaded"})
+    await page.goto(url.href,{waitUntil:"domcontentloaded"})
+    await page.getByRole("button",{name:"Resa Blender"}).click({timeout:90000})
     const stage = page.locator('#home [data-renderer="webgl"]')
     await stage.waitFor({timeout:90000})
     await page.waitForFunction(()=>["atelier.glb","macchia.glb","luce.webp","appoggio.webp"].every(file=>
       performance.getEntriesByType("resource").some(r=>r.name.endsWith("/"+file))),undefined,{timeout:40000})
-    await page.addStyleTag({content:"#home [data-building] > :not(:has(> canvas)), header, nextjs-portal { visibility:hidden!important }"})
+    await page.addStyleTag({content:"#home [data-building] > :not(:has(> canvas)):not([data-study]), header, nextjs-portal { visibility:hidden!important }"})
     let current = "D"
     for (const [type,frame,name] of views) {
       if (type !== current) {

@@ -5,7 +5,7 @@ import { chapters, interiorViews, posterFor } from "../../lib/masterplan.ts"
 import { projectMedia } from "../../lib/project-media.ts"
 import { villas } from "../../lib/villas.ts"
 import { panoramaFor, shot, visitFor } from "../../lib/seccheto.ts"
-import { cycleRoutes, studySize, studyColumns, filmStudies, studyComparisons, studyFormats, studySheet } from "../../lib/seccheto-study.ts"
+import { cycleRoutes, studySize, splitPacket, filmStudies, studyComparisons, studyFormats, studySheet } from "../../lib/seccheto-study.ts"
 
 const publicFile = (path) => new URL(`../../public${path}`, import.meta.url)
 const asset = (path) => assert(statSync(publicFile(path)).size > 0, `Empty asset: ${path}`)
@@ -96,16 +96,18 @@ for (const [kind,plate] of Object.entries(cycleRoutes)) {
     const {width,height} = studySize(plate.name,format)
     for (let start=0; start<plate.last; start+=plate.chunkSize) {
       const file = studySheet(plate,format,start/plate.chunkSize)
-      const buffer = readFileSync(publicFile("/seccheto/studio/"+file))
-      assert.equal(buffer.toString("ascii",8,12),"WEBP",file)
-      assert.equal(buffer.readUInt32LE(4)+8,buffer.length,file)
-      const rows = Math.ceil(Math.min(plate.chunkSize,plate.last-start)/studyColumns)
-      const header = buffer.toString("ascii",12,16)
-      assert(["VP8 ","VP8X"].includes(header),file)
-      const w = header==="VP8 " ? buffer.readUInt16LE(26) : buffer.readUIntLE(24,3)+1
-      const h = header==="VP8 " ? buffer.readUInt16LE(28) : buffer.readUIntLE(27,3)+1
-      assert.equal(w,width*studyColumns,file)
-      assert.equal(h,height*rows,file)
+      const bytes = readFileSync(publicFile("/seccheto/studio/"+file))
+      const count = Math.min(plate.chunkSize,plate.last-start)
+      const offsets = splitPacket(bytes,count)
+      for (let i=0;i<count;i++) {
+        const buffer = bytes.subarray(offsets[i],offsets[i+1])
+        const header = buffer.toString("ascii",12,16)
+        assert(["VP8 ","VP8X"].includes(header),file)
+        const w = header==="VP8 " ? buffer.readUInt16LE(26) : buffer.readUIntLE(24,3)+1
+        const h = header==="VP8 " ? buffer.readUInt16LE(28) : buffer.readUIntLE(27,3)+1
+        assert.equal(w,width,file)
+        assert.equal(h,height,file)
+      }
     }
   }
 }

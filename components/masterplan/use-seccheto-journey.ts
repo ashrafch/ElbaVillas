@@ -17,22 +17,33 @@ export function useSecchetoJourney(reduced: boolean) {
   useEffect(() => {
     if (reduced) return
     let frame = 0
+    let fraction: number | undefined
     function update() {
       frame = 0
       if (!track.current || !stage.current) return
       const length = Math.max(1, track.current.clientHeight - stage.current.clientHeight)
-      setPosition(Math.min(1, Math.max(0, -track.current.getBoundingClientRect().top / length)) * last)
+      fraction = Math.min(1, Math.max(0, -track.current.getBoundingClientRect().top / length))
+      setPosition(fraction * last)
     }
     const queue = () => { if (!frame) frame = requestAnimationFrame(update) }
+    function resize() {
+      if (fraction !== undefined && fraction < 1 && track.current && stage.current) {
+        stop()
+        const top = window.scrollY + track.current.getBoundingClientRect().top
+        const range = track.current.clientHeight - stage.current.clientHeight
+        window.scrollTo({ top: top + fraction * range, behavior: "instant" })
+      }
+      queue()
+    }
     queue()
     addEventListener("scroll", queue, { passive: true })
-    addEventListener("resize", queue)
+    addEventListener("resize", resize)
     return () => {
       cancelAnimationFrame(frame)
       removeEventListener("scroll", queue)
-      removeEventListener("resize", queue)
+      removeEventListener("resize", resize)
     }
-  }, [reduced, last])
+  }, [reduced, last, stop])
 
   useEffect(() => {
     const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const

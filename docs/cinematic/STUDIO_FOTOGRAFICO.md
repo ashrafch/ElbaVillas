@@ -4,9 +4,9 @@
 
 Lo scroll della homepage attraversa 534 pose Cycles per D e 433 per E. Ogni tappa dista 72 fotogrammi dalla precedente. Le ultime pose accompagnano la dissolvenza sull'inquadratura costiera. In E la camera si ferma davanti al vetro del vano superiore. La vista aerea è condivisa e il cambio fra i due edifici ripassa per quel punto.
 
-«Guarda a 360°» apre una delle 14 viste sferiche da 2560 × 1280 nelle tappe architettoniche. La chiusura mantiene la posizione della visita. «Resa Blender» confronta il render e la scena WebGL. I comandi del modello 3D e di apertura dei tetti restano indipendenti. La pagina `/studio-seccheto#soglia-d` conserva la prova originale di 85 pose e i confronti a posa fissa.
+«Guarda a 360°» apre una delle 14 viste sferiche da 2560 × 1280 nelle tappe architettoniche. La chiusura mantiene la posizione della visita. La visita pubblica usa solo Cycles. Il confronto manuale con la scena WebGL resta disponibile con `/?confronto=1` per i controlli in studio. I comandi del modello 3D e di apertura dei tetti restano indipendenti. La pagina `/studio-seccheto#soglia-d` conserva la prova originale di 85 pose e i confronti a posa fissa.
 
-Ogni master da 840 × 620 contiene il campo orizzontale da 840 × 450 e quello verticale da 456 × 620. Il browser carica solo il formato corrente, in fogli di massimo 12 pose, con un foglio di anticipo e uno di ritorno. Il master è calcolato su CPU a sei campioni con denoising e quattro rimbalzi. È una versione web, con dettaglio limitato sui display ad alta densità. Se un foglio manca resta disponibile la scena WebGL. Il movimento ridotto usa le immagini di tappa.
+Ogni master da 840 × 620 contiene il campo orizzontale da 840 × 450 e quello verticale da 456 × 620. Il browser carica 82 file del solo formato corrente per D ed E (23,7 MB orizzontali o 18,2 MB verticali). Ogni file `.bin` contiene fino a 12 WebP indipendenti concatenati, con lunghezze RIFF verificate. Al 100% tutti i pacchetti sono disponibili in memoria compressa e il primo fotogramma è disegnato. Panorami, costa e modello libero sono indipendenti. Il canvas mantiene l’ultima posa durante la decodifica della successiva. Il caricatore blocca lo scroll iniziale e permette di passare subito alle immagini o al progetto. Il master è calcolato su CPU a sei campioni con denoising e quattro rimbalzi. È una versione web, con dettaglio limitato sui display ad alta densità. In caso di errore si può riprovare o passare ai poster Cycles. Il movimento ridotto usa le immagini di tappa.
 
 ### Rigenerare lo scroll e i panorami
 
@@ -25,9 +25,11 @@ npm.cmd run build
 # Serve la pagina su 127.0.0.1:3246 oppure ELBA_VISIT_URL
 node scripts/masterplan/verify-seccheto-routes.mjs --full
 node scripts/masterplan/verify-seccheto-routes.mjs --webkit
+node scripts/masterplan/verify-seccheto-loading.mjs
+node scripts/masterplan/verify-seccheto-loading.mjs --webkit
 ```
 
-Per sovrapporre la codifica al rendering usare `--watch --install` in un secondo terminale. Si installano i 164 fogli solo quando sono completi. La procedura aggiorna anche i poster e la scheda locale della hero. Gli script delle singole prove storiche possono riscrivere i poster, quindi eseguire sempre per ultime le due installazioni complete.
+Per sovrapporre la codifica al rendering usare `--watch --install` in un secondo terminale. Si installano i 164 pacchetti solo quando sono completi. La procedura aggiorna anche i poster e la scheda locale della hero. Gli script delle singole prove storiche possono riscrivere i poster, quindi eseguire sempre per ultime le due installazioni complete.
 
 Il sorgente è la copia di lavoro del FBX dello studio. Camere, muri, terrazze, scale, coperture e posizioni derivano dal progetto. I tessuti, le finiture oggetto della prova, il vetro trasparente, la vegetazione integrativa e l'artwork del soggiorno sono ipotesi di presentazione. L'ultima ripresa è identificata sul sito come «Ripresa del territorio». Serve una ripresa da ciascun affaccio per presentare il panorama effettivo.
 

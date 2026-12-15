@@ -3,7 +3,7 @@ import { copyFile, mkdir, readFile, readdir, rename, stat, writeFile } from "nod
 import path from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 import sharp from "sharp"
-import { cycleRoutes, studyColumns, studySheet, studySize } from "../../lib/seccheto-study.ts"
+import { cycleRoutes, splitPacket, studySheet, studySize } from "../../lib/seccheto-study.ts"
 
 const root = path.join(process.env.ELBA_STUDIO_PROJECT || process.cwd(),"assets/seccheto-cycles")
 const stage = path.join(root,"web")
@@ -21,27 +21,26 @@ async function sheet(plate,chunk,format,frames) {
   const name = studySheet(plate,format,chunk)
   const target = path.join(stage,name)
   const { width,height } = studySize(plate.name,format)
-  const w = width*studyColumns
-  const h = height*Math.ceil(frames.length/studyColumns)
   const prior = await stat(target).catch(()=>null)
   if (!prior || prior.mtimeMs < Math.max(...frames.map(f=>f.mtimeMs))) {
-    const tiles = []
-    for (const [i,file] of frames.entries()) {
+    const poses = await Promise.all(frames.map(async file=>{
       const sample = sharp(file.path,{failOn:"warning"})
       const meta = await sample.metadata()
       assert.equal(meta.width,840,file.path)
       assert.equal(meta.height,620,file.path)
-      const input = await sample.extract({left:(840-width)/2,top:(620-height)/2,width,height}).removeAlpha().raw().toBuffer()
-      tiles.push({input,raw:{width,height,channels:3},left:i%studyColumns*width,top:Math.floor(i/studyColumns)*height})
-    }
-    const tmp = target+".tmp"
-    await sharp({create:{width:w,height:h,channels:3,background:"#172522"}})
-      .composite(tiles).webp({quality:86,effort:4,smartSubsample:true}).toFile(tmp)
-    await rename(tmp,target)
+      return sample.extract({left:(840-width)/2,top:(620-height)/2,width,height})
+        .removeAlpha().webp({quality:86,effort:4,smartSubsample:true}).toBuffer()
+    }))
+    await writeFile(target+".tmp",Buffer.concat(poses))
+    await rename(target+".tmp",target)
   }
-  const { info } = await sharp(target,{failOn:"warning"}).raw().toBuffer({resolveWithObject:true})
-  assert.equal(info.width,w,name)
-  assert.equal(info.height,h,name)
+  const bytes = await readFile(target)
+  const offsets = splitPacket(bytes,frames.length)
+  for (let i=0;i<frames.length;i++) {
+    const {info} = await sharp(bytes.subarray(offsets[i],offsets[i+1]),{failOn:"warning"}).raw().toBuffer({resolveWithObject:true})
+    assert.equal(info.width,width,name)
+    assert.equal(info.height,height,name)
+  }
   products.push(name)
 }
 
@@ -95,7 +94,7 @@ if (install) {
   const html = (await readFile(file,"utf8")).replace(/data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g,()=>"data:image/jpeg;base64,"+images[index++])
   assert.equal(index,2)
   await writeFile(file,html)
-  const files = (await readdir(output)).filter(f=>f.startsWith("percorso-"))
+  const files = (await readdir(output)).filter(f=>f.startsWith("percorso-") && f.endsWith(".bin"))
   assert.equal(files.length,products.length)
   console.log("INSTALLED",files.length)
 }

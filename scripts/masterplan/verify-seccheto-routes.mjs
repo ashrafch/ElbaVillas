@@ -42,7 +42,7 @@ async function test(viewport) {
   page.on("pageerror", e=>issues.push(e.message))
   page.on("console", m=>{if (/Shader Error|VALIDATE_STATUS|GL_INVALID|too many active WebGL/i.test(m.text())) issues.push(m.text())})
   page.on("response", r=>{if (r.url().includes("/seccheto/") && r.status() >= 400) issues.push(r.url().split("?")[0])})
-  const stage = page.locator('#home [data-building][data-renderer="webgl"]')
+  const stage = page.locator('#home [data-building][data-renderer="cycles"]')
   const film = stage.locator('[data-study-ready="true"]')
   const scroll = async (position,total) => {
     await stage.evaluate((el,r)=>{
@@ -57,10 +57,9 @@ async function test(viewport) {
     const sheet = studySheet(plate,format,Math.floor((frame-1)/plate.chunkSize))
     await page.waitForFunction(({name,frame,sheet})=>{
       const el = document.querySelector('#home [data-study-ready=true]')
-      const img = el && [...el.querySelectorAll("img")].find(i=>getComputedStyle(i).visibility==="visible")
-      return el && el.dataset.study===name && Number(el.dataset.studyFrame)===frame-1 && img?.complete && img.naturalWidth && img.currentSrc.endsWith(sheet)
+      return el && el.dataset.study===name && Number(el.dataset.studyFrame)===frame-1 && el.dataset.studySheet===sheet && el.width>0
     },{name:plate.name,frame,sheet},{timeout:45000})
-    assert(await film.locator("img").count()<=3)
+    assert.equal(await stage.locator("canvas").count(),1)
     const box = await film.boundingBox()
     assert(box.width>=viewport.width-1 && box.height>=viewport.height-1)
   }
@@ -68,6 +67,7 @@ async function test(viewport) {
   try {
     await page.goto(url,{waitUntil:"domcontentloaded",timeout:90000})
     await stage.waitFor({timeout:90000})
+    await page.locator("[data-visit-loading]").waitFor({state:"hidden"})
     await pose("D",1)
     await stage.screenshot({path:path.join(out,format+"-aerea.jpg"),quality:90})
     for (const kind of ["D","E"]) {
@@ -112,11 +112,7 @@ async function test(viewport) {
       await pose(kind,217)
       await stage.screenshot({path:path.join(out,format+"-"+kind+".jpg"),quality:92})
       const before = await pixels()
-      const toggle = stage.getByRole("button",{name:"Resa Blender"})
-      await toggle.click()
-      assert.equal(await film.evaluate(el=>getComputedStyle(el).opacity),"0")
-      assert(!(await pixels()).equals(before))
-      await toggle.click()
+      assert.equal(await stage.getByRole("button",{name:"Resa Blender"}).count(),0)
       await pose(kind,331)
       await pose(kind,217)
       // The compositor can round a few RGB channels differently on the same decoded tile.
@@ -137,7 +133,7 @@ async function test(viewport) {
       assert(error<.05,"Reversal at sea "+kind+" "+error)
       await coastFrame(kind,stops,stops)
       assert.equal(await stage.getByRole("link",{name:/Scopri il progetto/}).getAttribute("href"),"#manifesto")
-      console.log("OK",format,kind,frames.size,"poses, 360°, WebGL, inversione, costa")
+      console.log("OK",format,kind,frames.size,"poses, 360°, Cycles, inversione, costa")
     }
     await stage.getByRole("button",{name:/Modello 3D/}).click()
     const model = page.getByRole("dialog",{name:/Modello 3D/})
