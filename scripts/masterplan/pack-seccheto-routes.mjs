@@ -3,10 +3,10 @@ import { copyFile, mkdir, readFile, readdir, rename, stat, writeFile } from "nod
 import path from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 import sharp from "sharp"
-import { cycleRoutes, splitPacket, studySheet, studySize } from "../../lib/seccheto-study.ts"
+import { cycleRoutes, routeDensity, routePixels, splitPacket, studySheet } from "../../lib/seccheto-study.ts"
 
 const root = path.join(process.env.ELBA_STUDIO_PROJECT || process.cwd(),"assets/seccheto-cycles")
-const stage = path.join(root,"web")
+const stage = path.join(root,routeDensity===1 ? "web" : "web-x"+routeDensity)
 const output = "public/seccheto/studio"
 const watch = process.argv.includes("--watch")
 const install = process.argv.includes("--install")
@@ -15,20 +15,23 @@ sharp.concurrency(2)
 await mkdir(stage,{recursive:true})
 const products = []
 const number = f => String(f).padStart(4,"0")+".png"
-const source = (k,f) => path.join(root,"master-"+k+"-6",number(f))
+// ELBA_ROUTE_MASTERS points at other masters, such as the photographic pass: a folder with {k} for D or E.
+const masters = process.env.ELBA_ROUTE_MASTERS || path.join(root,"master-{k}-6")
+const source = (k,f) => path.join(masters.replace("{k}",k),number(f))
+const master = { width: 840*routeDensity, height: 620*routeDensity }
 
 async function sheet(plate,chunk,format,frames) {
   const name = studySheet(plate,format,chunk)
   const target = path.join(stage,name)
-  const { width,height } = studySize(plate.name,format)
+  const { width,height } = routePixels(plate.name,format)
   const prior = await stat(target).catch(()=>null)
   if (!prior || prior.mtimeMs < Math.max(...frames.map(f=>f.mtimeMs))) {
     const poses = await Promise.all(frames.map(async file=>{
       const sample = sharp(file.path,{failOn:"warning"})
       const meta = await sample.metadata()
-      assert.equal(meta.width,840,file.path)
-      assert.equal(meta.height,620,file.path)
-      return sample.extract({left:(840-width)/2,top:(620-height)/2,width,height})
+      assert.equal(meta.width,master.width,file.path)
+      assert.equal(meta.height,master.height,file.path)
+      return sample.extract({left:(master.width-width)/2,top:(master.height-height)/2,width,height})
         .removeAlpha().webp({quality:86,effort:4,smartSubsample:true}).toBuffer()
     }))
     await writeFile(target+".tmp",Buffer.concat(poses))
@@ -77,13 +80,14 @@ if (install) {
   for (const [kind,shots] of Object.entries(posters)) {
     for (const [i,file] of shots.entries()) {
       if (!file) continue
-      const master = source(kind,i*72+1)
+      const still = source(kind,i*72+1)
       for (const format of formats) {
         const portrait = format==="verticale"
         const suffix = portrait?"-verticale":""
         const dest = "public/seccheto/visita/"+file+suffix+".jpg"
-        const gate = portrait?{width:456,height:620,top:0,left:192}:{width:840,height:450,top:85,left:0}
-        await sharp(master).extract(gate).jpeg({quality:92}).toFile(dest)
+        const d = routeDensity
+        const gate = portrait?{width:456*d,height:620*d,top:0,left:192*d}:{width:840*d,height:450*d,top:85*d,left:0}
+        await sharp(still).extract(gate).jpeg({quality:92}).toFile(dest)
       }
     }
   }

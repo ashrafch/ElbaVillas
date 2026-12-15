@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react"
 import { PerspectiveCamera, Vector3 } from "three"
 
-import { cycleRoutes, studyFramesPerStop, studySheet, studySize } from "@/lib/seccheto-study"
+import { cycleRoutes, routePixels, studyFramesPerStop, studySheet, studySize } from "@/lib/seccheto-study"
 import { filmHeightForAspect, roofPoints, sampleRoute, type Building } from "./seccheto-route"
 import { createReel, type Format } from "./seccheto-reel"
 import styles from "./seccheto.module.css"
@@ -24,11 +24,12 @@ export function useSecchetoReel(building: Building, position: number, stage: Ref
   if (!aspect) return
   const plate = cycleRoutes[building]
   const { width, height } = studySize(plate.name, format)
+  const pixels = routePixels(plate.name, format)
   const heightScale = Math.max(height / (20 * filmHeightForAspect(aspect)), aspect * height / width)
   const frame = Math.min(plate.last-1, Math.max(0, Math.round(position * studyFramesPerStop)))
   const active = Math.floor(frame / plate.chunkSize)
   const sheet = studySheet(plate, format, active)
-  return { building, format, plate, frame, heightScale, active, sheet, width, height }
+  return { building, format, plate, frame, heightScale, active, sheet, width, height, pixels }
 }
 
 type Study = NonNullable<ReturnType<typeof useSecchetoReel>>
@@ -59,7 +60,7 @@ export function SecchetoReel({ study, opacity, progress }: {
   const ref = useRef<HTMLCanvasElement>(null)
   const draw = useRef<() => void>(undefined)
   const latest = useRef(study)
-  const { format, width, height, heightScale } = study
+  const { format, width, height, heightScale, pixels } = study
   useLayoutEffect(() => {
     latest.current = study
     draw.current?.()
@@ -107,7 +108,7 @@ export function SecchetoReel({ study, opacity, progress }: {
       }
       const bitmap = reel.get(id)
       if (!bitmap) return // retain the last painted Cycles pose
-      context!.drawImage(bitmap, 0, 0, width, height)
+      context!.drawImage(bitmap, 0, 0, pixels.width, pixels.height)
       canvas.dataset.study = plate.name
       canvas.dataset.studySheet = sheet
       canvas.dataset.studyFrame = String(frame)
@@ -125,9 +126,9 @@ export function SecchetoReel({ study, opacity, progress }: {
       draw.current = undefined
       reel.dispose()
     }
-  }, [format, height, width, progress])
+  }, [format, pixels.height, pixels.width, progress])
 
-  return <canvas ref={ref} aria-hidden="true" width={width} height={height} className={styles.filmStudy}
+  return <canvas ref={ref} aria-hidden="true" width={pixels.width} height={pixels.height} className={styles.filmStudy}
     style={{ width: `${100 * width / height * heightScale}cqh`, height: `${100 * heightScale}%`,
       top: `${50 * (1 - heightScale)}%`, opacity }} />
 }

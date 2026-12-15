@@ -4,6 +4,13 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 
 ## 15 dicembre 2026
 
+### Scroll più fluido e predisposizione all'alta definizione
+
+- **Prima.** La hero mostrava il fotogramma corrispondente alla posizione esatta della pagina. Una tacca della rotella sposta la pagina di 100 px: sei tacche attraversavano 60 pose mostrandone 7, a salti di 10 pose. I fotogrammi sono larghi 840 px e il browser li allarga a tutto schermo, oltre il doppio su un monitor da 1920 px.
+- **Cambia.** `use-seccheto-journey.ts` fa inseguire alla pellicola la posizione della pagina con una costante di 110 ms: la pellicola passa per le pose intermedie. Con il movimento ridotto la posizione resta immediata. `routeDensity` in `lib/seccheto-study.ts` separa il taglio logico (840 × 450 e 456 × 620) dai pixel dei pacchetti. Player, `pack-seccheto-routes.mjs` e `validate-assets.mjs` accettano master a densità doppia. `ELBA_ROUTE_MASTERS` indica al packer una cartella diversa di master. Per ora la densità resta 1, quindi i pacchetti non cambiano.
+- **Esito.** Stesse sei tacche: 50 pose mostrate su 60, salto massimo di 2–3 pose. `verify-seccheto-routes.mjs` passa su Chrome desktop e verticale per D ed E.
+- **Dove.** Branch `codex/higgsfield-studio`. Misura con `assets/qa/fluidity.mjs` nel worktree, fuori da Git.
+
 ### Fascia nera corretta nello scroll
 
 - **Prima.** Nello scroll pubblicato una fascia nera attraversava il soffitto sopra la vetrata del soggiorno, nelle ville D e nelle E. Era presente in 115 pose di D, 125 di E e nei panorami 2, 3 e 4 di entrambe.

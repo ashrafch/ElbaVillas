@@ -5,7 +5,7 @@ import { chapters, interiorViews, posterFor } from "../../lib/masterplan.ts"
 import { projectMedia } from "../../lib/project-media.ts"
 import { villas } from "../../lib/villas.ts"
 import { panoramaFor, shot, visitFor } from "../../lib/seccheto.ts"
-import { cycleRoutes, studySize, splitPacket, filmStudies, studyComparisons, studyFormats, studySheet } from "../../lib/seccheto-study.ts"
+import { cycleRoutes, routePixels, studySize, splitPacket, filmStudies, studyComparisons, studyFormats, studySheet } from "../../lib/seccheto-study.ts"
 
 const publicFile = (path) => new URL(`../../public${path}`, import.meta.url)
 const asset = (path) => assert(statSync(publicFile(path)).size > 0, `Empty asset: ${path}`)
@@ -93,7 +93,7 @@ for (const [kind,plate] of Object.entries(cycleRoutes)) {
     asset(panoramaFor(kind,i).src)
   }
   for (const format of Object.keys(studyFormats)) {
-    const {width,height} = studySize(plate.name,format)
+    const {width,height} = routePixels(plate.name,format)
     for (let start=0; start<plate.last; start+=plate.chunkSize) {
       const file = studySheet(plate,format,start/plate.chunkSize)
       const bytes = readFileSync(publicFile("/seccheto/studio/"+file))

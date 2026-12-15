@@ -121,14 +121,16 @@ def photographic(scene, fill):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--route", choices=("D", "E"), default="D")
-    parser.add_argument("--frames", nargs="+", type=int, default=[145, 181, 217])
+    parser.add_argument("--frames", nargs="+", default=["145", "181", "217"],
+                        help="poses or ranges such as 1-534; existing images are kept")
     parser.add_argument("--baseline", action="store_true")
     parser.add_argument("--exposure", type=float, default=1.1)
     parser.add_argument("--fill", type=float, default=.2, help="share of the imitation fills kept as bounce boards")
-    parser.add_argument("--dettagli", nargs="*", choices=sorted(ROOMS), default=[],
+    parser.add_argument("--dettagli", nargs="*", choices=sorted(ROOMS) + ["tutte"], default=[],
                         help="rooms that receive skirting, sheers and a window portal")
     parser.add_argument("--samples", type=int, default=128)
     parser.add_argument("--out", help="folder name under assets/seccheto-realismo")
+    parser.add_argument("--scale", type=float, default=1., help="multiplies the 840 x 620 master size")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     scene = bpy.context.scene
     style(scene)
@@ -139,18 +141,18 @@ def main():
     scene.cycles.use_animated_seed = False
     scene.render.use_persistent_data = True
     scene.render.resolution_percentage = 100
-    scene.render.resolution_x, scene.render.resolution_y = 840, 620
+    scene.render.resolution_x, scene.render.resolution_y = round(840 * args.scale), round(620 * args.scale)
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
     if args.baseline:
         scene.cycles.samples = 6
         scene.cycles.max_bounces, scene.cycles.diffuse_bounces, scene.cycles.glossy_bounces = 4, 2, 2
-        folder = STUDY / f"prima-{args.route}"
+        folder = STUDY / (args.out or f"prima-{args.route}" + ("" if args.scale == 1 else f"-x{args.scale:g}"))
     else:
         touched = photographic(scene, args.fill)
         scene.cycles.samples = args.samples
         print("REALISMO materiali", len(touched), sorted(set(touched)), flush=True)
-        for room in args.dettagli:
+        for room in (sorted(ROOMS) if "tutte" in args.dettagli else args.dettagli):
             detail(scene, room)
         folder = STUDY / (args.out or f"dopo-{args.route}")
     if not args.baseline:
@@ -159,12 +161,21 @@ def main():
     scene.camera = bpy.data.objects[f"Percorso {args.route} · 24 fps"]
     scene.camera.data.sensor_height = 31
     poses = json.loads((POSES / f"camere-{args.route}.json").read_text())["frames"]
-    for frame in args.frames:
+    frames = []
+    for item in args.frames:
+        first, _, last = item.partition("-")
+        frames.extend(range(int(first), int(last or first) + 1))
+    for frame in frames:
+        target = folder / f"{frame:04d}.png"
+        if target.exists() and target.read_bytes()[-8:] == b"IEND\xaeB\x60\x82":
+            continue
         scene.frame_set(frame)
         assert (scene.camera.location - Vector(poses[frame - 1]["cameraMeters"])).length < .00004
         start = time.monotonic()
-        scene.render.filepath = str(folder / f"{frame:04d}.png")
+        partial = target.with_suffix(".tmp.png")
+        scene.render.filepath = str(partial)
         bpy.ops.render.render(write_still=True)
+        partial.replace(target)
         print("REALISMO", args.route, frame, round(time.monotonic() - start, 1), flush=True)
 
 

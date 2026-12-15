@@ -25,6 +25,16 @@ export function studySize(name: string, format: keyof typeof studyFormats) {
   return studyFormats[format]
 }
 
+// Route masters are rendered at `routeDensity` times the logical gate. The gate
+// decides crop and layout; the density only adds pixels for sharper screens.
+export const routeDensity = 1
+
+export function routePixels(name: string, format: keyof typeof studyFormats) {
+  const { width, height } = studySize(name, format)
+  const density = name.startsWith("percorso-") ? routeDensity : 1
+  return { width: width * density, height: height * density }
+}
+
 export function studySheet(plate: Plate, format: string, chunk: number) {
   const part = plate.name === filmStudies.E.name ? "" : `-${chunk + 1}`
   return `${plate.name}-${format}${part}.${plate.name.startsWith("percorso-") ? "bin" : "webp"}`

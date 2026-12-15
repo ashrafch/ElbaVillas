@@ -17,13 +17,35 @@ export function useSecchetoJourney(reduced: boolean) {
   useEffect(() => {
     if (reduced) return
     let frame = 0
+    let glide = 0
+    let then = 0
+    let shown: number | undefined
+    let target = 0
     let fraction: number | undefined
+    // A wheel tick or a fling moves the page by many poses at once. Ease the
+    // film towards the scroll position so it passes through the poses between.
+    function animate(now: number) {
+      glide = 0
+      const elapsed = Math.min(64, now - then)
+      then = now
+      shown! += (target - shown!) * (1 - Math.exp(-elapsed / 110))
+      if (Math.abs(target - shown!) < 1 / 576) shown = target // an eighth of a pose
+      setPosition(shown!)
+      if (shown !== target) glide = requestAnimationFrame(animate)
+    }
     function update() {
       frame = 0
       if (!track.current || !stage.current) return
       const length = Math.max(1, track.current.clientHeight - stage.current.clientHeight)
       fraction = Math.min(1, Math.max(0, -track.current.getBoundingClientRect().top / length))
-      setPosition(fraction * last)
+      target = fraction * last
+      if (shown === undefined) {
+        shown = target
+        setPosition(target)
+      } else if (!glide) {
+        then = performance.now()
+        glide = requestAnimationFrame(animate)
+      }
     }
     const queue = () => { if (!frame) frame = requestAnimationFrame(update) }
     function resize() {
@@ -40,6 +62,7 @@ export function useSecchetoJourney(reduced: boolean) {
     addEventListener("resize", resize)
     return () => {
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(glide)
       removeEventListener("scroll", queue)
       removeEventListener("resize", resize)
     }
