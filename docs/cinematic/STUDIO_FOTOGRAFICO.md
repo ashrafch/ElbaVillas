@@ -31,6 +31,8 @@ node scripts/masterplan/verify-seccheto-loading.mjs --webkit
 
 Per sovrapporre la codifica al rendering usare `--watch --install` in un secondo terminale. Si installano i 164 pacchetti solo quando sono completi. La procedura aggiorna anche i poster e la scheda locale della hero. Gli script delle singole prove storiche possono riscrivere i poster, quindi eseguire sempre per ultime le due installazioni complete.
 
+La scena dello scroll passa da `seccheto_route_look.route_look`, condiviso con le prove fotografiche. Dal 15 dicembre 2026 include `separate_slabs`, che elimina la fascia nera dei solai coincidenti. Quando una correzione tocca solo una zona, `seccheto_slab_frames.py` mostra come trovare le pose che la inquadrano: si archiviano quei master, si rilancia il render, che ricrea solo i file mancanti, e si reinstallano i pacchetti. Cronologia in [REGISTRO.md](REGISTRO.md).
+
 Il sorgente è la copia di lavoro del FBX dello studio. Camere, muri, terrazze, scale, coperture e posizioni derivano dal progetto. I tessuti, le finiture oggetto della prova, il vetro trasparente, la vegetazione integrativa e l'artwork del soggiorno sono ipotesi di presentazione. L'ultima ripresa è identificata sul sito come «Ripresa del territorio». Serve una ripresa da ciascun affaccio per presentare il panorama effettivo.
 
 ## Luce lungo i percorsi D ed E · 14 dicembre 2026

@@ -4,12 +4,22 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 
 ## 15 dicembre 2026
 
+### Fascia nera corretta nello scroll
+
+- **Prima.** Nello scroll pubblicato una fascia nera attraversava il soffitto sopra la vetrata del soggiorno, nelle ville D e nelle E. Era presente in 115 pose di D, 125 di E e nei panorami 2, 3 e 4 di entrambe.
+- **Cambia.** `seccheto_route_look.separate_slabs` vale ora per ogni render: alza di 3 mm l'intradosso degli otto solai `solai_balconi` che l'export lascia coincidenti con i soffitti interni (8,15 m nelle D, 7,65 m nelle E). Il piano di calpestio dei balconi non si muove. `seccheto_slab_frames.py` trova le pose che inquadrano la zona corretta proiettando punti ogni 10 cm nelle camere e scrive `assets/seccheto-cycles/solai-pose.json`. Solo quelle pose sono state rirenderizzate, con le impostazioni di produzione invariate.
+- **Pose rirenderizzate.** D 93–154 e 198–250; E 108–135, 155–244 e 307–313; panorami D-2, D-3, D-4, E-2, E-3, E-4.
+- **Dove è il prima.** I master e i panorami sostituiti sono archiviati in `assets/seccheto-cycles/prima-solai/` con l'elenco delle pose. Per tornare indietro basta riportarli nelle cartelle `master-*-6` e `panorami` e reinstallare i pacchetti.
+- **Esito.** Nelle D la fascia sparisce: 57 pose cambiano in modo visibile, fino al 5% dei pixel nella posa 209. Nelle E la fascia era appena visibile, quindi le pose cambiano al massimo dell'1% (posa 135). Le altre pose rirenderizzate differiscono solo per il rumore. I pacchetti installati sono 52 su 164, più i poster `soglia-d`, `living`, `living-e` e i sei panorami. `validate-assets.mjs` e `verify-seccheto-routes.mjs` passano su Chrome desktop e verticale per D ed E.
+
+  ![Soggiorno D (sopra) ed E (sotto) prima e dopo](realismo/solai-prima-dopo.jpg)
+
 ### Dettagli del soggiorno D e fascia nera sopra la vetrata
 
 - **Prima.** Il soggiorno D non aveva battiscopa, tende né binario. Sopra la vetrata del terrazzo una fascia nera attraversava il soffitto per tutta la larghezza, anche nello scroll pubblicato.
 - **Cambia.** `scripts/masterplan/dettagli_interni.py`, attivato con `--dettagli soggiorno-D`, misura la stanza con raggi lanciati dall'interno e aggiunge al render battiscopa, tende in lino velato, binario e un portale di luce sulla vetrata. Il `.blend` resta invariato.
-- **Causa della fascia nera.** Due solai `solai_balconi` dell'export coincidono con il soffitto del soggiorno a 8,15 m. Lo script li alza di 3 mm nel render.
-- **Esito.** Confronto in tre passi in [REALISMO_BLENDER.md](REALISMO_BLENDER.md#dettagli-del-soggiorno-d--secondo-passo). Lo scroll pubblicato non cambia: la correzione della fascia nera va portata in `render_seccheto_routes.py` e lo scroll va rigenerato.
+- **Causa della fascia nera.** Due solai `solai_balconi` dell'export coincidono con il soffitto del soggiorno a 8,15 m. Nella prova lo script li alzava di 3 mm; la correzione è poi passata nello scroll, vedi la voce successiva.
+- **Esito.** Confronto in tre passi in [REALISMO_BLENDER.md](REALISMO_BLENDER.md#dettagli-del-soggiorno-d--secondo-passo). Lo scroll pubblicato non cambiava in questo passo.
 - **Dove.** Branch `codex/higgsfield-studio`. Le immagini sono in `assets/seccheto-realismo/dettagli-D/`.
 
 ### Resa realistica Blender sulla soglia D

@@ -26,7 +26,7 @@ I PNG a piena risoluzione sono in `assets/seccheto-realismo/prima-D/` e `dopo-D/
 4. **Superfici PBR 2K.** Rugosità e normali da Poly Haven sulle stesse famiglie di materiali già trattate: calce e intonaco esterno, rovere e betulla, lini, travertino e grès. Le mappe sono in `assets/seccheto-realismo/pbr/`.
 5. **Metalli.** Alluminio, acciaio e rame diventano metallici con rugosità 0,3, gli anneriti 0,42.
 
-Le regolazioni di acqua, vetri, ginestre e pendio sono state spostate senza modifiche da `render_seccheto_routes.py` a `seccheto_route_look.py`. Lo scroll di produzione produce gli stessi fotogrammi di prima.
+Le regolazioni di acqua, vetri, ginestre e pendio sono state spostate senza modifiche da `render_seccheto_routes.py` a `seccheto_route_look.py`. Lo scroll di produzione produce gli stessi fotogrammi di prima, salvo la correzione dei solai descritta più avanti.
 
 ## Esito
 
@@ -46,7 +46,7 @@ Da sinistra: scroll di produzione, primo passo (luce e materiali), secondo passo
 | Tende in lino velato | Due teli da 72 cm a pieghe irregolari, raccolti ai lati della vetrata più larga, dal binario a 1 cm dal pavimento. Il lino lascia passare il 22% della luce e ne diffonde un altro 45% |
 | Binario a soffitto | Profilo brunito da 3 cm, 50 cm oltre la vetrata per lato |
 | Portale di luce | Rettangolo Cycles sulla vetrata. Non aggiunge luce: indica al calcolo da dove entra il cielo e riduce il rumore |
-| Solai del balcone | L'export lascia i solai `solai_balconi` nello stesso piano del soffitto del soggiorno (8,15 m). Due facce coincidenti intrappolano la luce e producono la **fascia nera sopra la vetrata**, visibile anche nello scroll di produzione. Lo script li alza di 3 mm |
+| Solai del balcone | L'export lascia otto solai `solai_balconi` (quattro per tipologia) nello stesso piano dei soffitti interni: 8,15 m nelle D, 7,65 m nelle E. Le facce coincidenti intrappolano la luce e producono la **fascia nera sopra la vetrata**. `seccheto_route_look.separate_slabs` alza di 3 mm solo il loro intradosso, in ogni render: scroll di produzione, panorami e prove |
 
 Con `--dettagli soggiorno-D` lo stesso comando del primo passo aggiunge questi elementi. Tempo per fotogramma da 189 a 246 s, come il primo passo.
 
@@ -73,8 +73,7 @@ $scene = Join-Path $env:ELBA_STUDIO_PROJECT 'assets/seccheto-integrale/Seccheto-
 ## Prossimi passi, in ordine di effetto
 
 1. **Altre stanze.** Aggiungere a `ROOMS` le altre stanze dei due percorsi: vano superiore D, soggiorno E, vano superiore E. Poi tappeto con bordo e oggetti sui piani.
-2. **Fascia nera nello scroll di produzione.** La separazione dei solai si può applicare anche a `render_seccheto_routes.py` senza altri cambi di resa: va rigenerato lo scroll.
-3. **Luce di finestra.** Con il portale attivo, provare a ridurre ancora le luci di riempimento e alzare l'esposizione.
-4. **Vegetazione fuori dalle finestre.** Le chiome visibili dagli interni determinano la credibilità dell'affaccio.
-5. **Render completo.** Su un'altra macchina o una farm: [SheepIt](https://www.sheepit-renderfarm.com/) è gratuita in cambio di tempo di calcolo prestato, verificare la versione di Blender supportata. Google Colab offre una GPU gratuita con limiti di sessione. Il lavoro si divide passando a ogni macchina un gruppo di pose con `--frames`.
-6. **Installazione.** I master completi passano da `pack-seccheto-routes.mjs --install` come lo scroll attuale, con le verifiche di `STUDIO_FOTOGRAFICO.md`.
+2. **Luce di finestra.** Con il portale attivo, provare a ridurre ancora le luci di riempimento e alzare l'esposizione.
+3. **Vegetazione fuori dalle finestre.** Le chiome visibili dagli interni determinano la credibilità dell'affaccio.
+4. **Render completo.** Su un'altra macchina o una farm: [SheepIt](https://www.sheepit-renderfarm.com/) è gratuita in cambio di tempo di calcolo prestato, verificare la versione di Blender supportata. Google Colab offre una GPU gratuita con limiti di sessione. Il lavoro si divide passando a ogni macchina un gruppo di pose con `--frames`.
+5. **Installazione.** I master completi passano da `pack-seccheto-routes.mjs --install` come lo scroll attuale, con le verifiche di `STUDIO_FOTOGRAFICO.md`.

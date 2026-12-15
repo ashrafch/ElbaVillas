@@ -8,8 +8,10 @@ from that point find the walls, ignoring furniture. The script then adds:
 - linen sheers gathered at both sides of the largest glazing, hung from a
   ceiling track;
 - a Cycles light portal over the same glazing, which helps the path tracer
-  find the sky through it;
-- a 3 mm lift of balcony slabs left coplanar with the ceiling by the export.
+  find the sky through it.
+
+The black band above the living-room glazing is fixed for every render in
+seccheto_route_look.separate_slabs.
 
 Nothing is saved into the .blend: the details exist only in the render.
 """
@@ -18,7 +20,7 @@ import random
 
 import bpy
 import bmesh
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 ROOMS = {
     "soggiorno-D": {"inside": (-13.0, -31.5), "floor": 5.45, "ceiling": 8.15},
@@ -200,36 +202,10 @@ def pocket(scene, graph, room, inside, axis, depth):
     return 0., None
 
 
-def separate_slabs(scene, room, inside, walls):
-    """Lift balcony slabs that the export left coplanar with the room's ceiling.
-
-    Two faces in the same plane trap the light between them and render as a
-    black band on the ceiling. Three millimetres are invisible from outside.
-    """
-    reach = max(walls.values()) + .5
-    lifted = []
-    for ob in scene.objects:
-        holder = (ob.parent.name if ob.parent else "") + ob.name
-        if ob.type != "MESH" or "solai_balconi" not in holder:
-            continue
-        corners = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
-        low = min(c.z for c in corners)
-        near = any((Vector((c.x, c.y, 0)) - Vector((inside.x, inside.y, 0))).length < reach for c in corners)
-        if near and abs(low - room["ceiling"]) < .01:
-            # World space: the FBX parents carry a millimetre scale.
-            ob.matrix_world = Matrix.Translation((0, 0, .003)) @ ob.matrix_world
-            lifted.append(ob.name)
-    return lifted
-
-
 def detail(scene, name):
     room = ROOMS[name]
     graph = bpy.context.evaluated_depsgraph_get()
     inside, u, v, walls = frame(scene, graph, room)
-    lifted = separate_slabs(scene, room, inside, walls)
-    print("DETTAGLI solai sollevati", lifted, flush=True)
-    bpy.context.view_layer.update()
-    graph = bpy.context.evaluated_depsgraph_get()
     axes = {"+u": (u, v, ("-v", "+v")), "-u": (-u, v, ("-v", "+v")),
             "+v": (v, u, ("-u", "+u")), "-v": (-v, u, ("-u", "+u"))}
     boards = bmesh.new()
