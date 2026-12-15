@@ -4,6 +4,14 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 
 ## 15 dicembre 2026
 
+### Dettagli del soggiorno D e fascia nera sopra la vetrata
+
+- **Prima.** Il soggiorno D non aveva battiscopa, tende né binario. Sopra la vetrata del terrazzo una fascia nera attraversava il soffitto per tutta la larghezza, anche nello scroll pubblicato.
+- **Cambia.** `scripts/masterplan/dettagli_interni.py`, attivato con `--dettagli soggiorno-D`, misura la stanza con raggi lanciati dall'interno e aggiunge al render battiscopa, tende in lino velato, binario e un portale di luce sulla vetrata. Il `.blend` resta invariato.
+- **Causa della fascia nera.** Due solai `solai_balconi` dell'export coincidono con il soffitto del soggiorno a 8,15 m. Lo script li alza di 3 mm nel render.
+- **Esito.** Confronto in tre passi in [REALISMO_BLENDER.md](REALISMO_BLENDER.md#dettagli-del-soggiorno-d--secondo-passo). Lo scroll pubblicato non cambia: la correzione della fascia nera va portata in `render_seccheto_routes.py` e lo scroll va rigenerato.
+- **Dove.** Branch `codex/higgsfield-studio`. Le immagini sono in `assets/seccheto-realismo/dettagli-D/`.
+
 ### Resa realistica Blender sulla soglia D
 
 - **Prima.** Lo scroll di `main` usa fotogrammi Cycles a 6 campioni, 4 rimbalzi totali e 2 diffusi. Gli interni ricevono luce soprattutto da nove luci d'area che imitano il rimbalzo e da tre luci residue dell'export Cinema 4D. Le superfici CC0 usano solo la mappa colore a 1K. Quasi tutti i materiali dell'export hanno rugosità 0,55 e i metalli non sono metallici.

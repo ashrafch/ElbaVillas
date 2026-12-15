@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
 from photograph_seccheto import ROOT, style
 from seccheto_route_look import route_look
+from dettagli_interni import ROOMS, detail
 
 STUDY = ROOT / "assets/seccheto-realismo"
 PBR = STUDY / "pbr"
@@ -124,6 +125,10 @@ def main():
     parser.add_argument("--baseline", action="store_true")
     parser.add_argument("--exposure", type=float, default=1.1)
     parser.add_argument("--fill", type=float, default=.2, help="share of the imitation fills kept as bounce boards")
+    parser.add_argument("--dettagli", nargs="*", choices=sorted(ROOMS), default=[],
+                        help="rooms that receive skirting, sheers and a window portal")
+    parser.add_argument("--samples", type=int, default=128)
+    parser.add_argument("--out", help="folder name under assets/seccheto-realismo")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     scene = bpy.context.scene
     style(scene)
@@ -143,8 +148,11 @@ def main():
         folder = STUDY / f"prima-{args.route}"
     else:
         touched = photographic(scene, args.fill)
+        scene.cycles.samples = args.samples
         print("REALISMO materiali", len(touched), sorted(set(touched)), flush=True)
-        folder = STUDY / f"dopo-{args.route}"
+        for room in args.dettagli:
+            detail(scene, room)
+        folder = STUDY / (args.out or f"dopo-{args.route}")
     if not args.baseline:
         scene.view_settings.exposure = args.exposure
     folder.mkdir(parents=True, exist_ok=True)
