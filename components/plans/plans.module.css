@@ -1,5 +1,7 @@
 /* One full-screen shot: the 16:9 frame (facade, flight, top view) under a floating bar. */
-.explorer { position: relative; isolation: isolate; overflow: hidden; height: 100svh; min-height: 640px; background: #0b1412; color: #f7f1e7; }
+.explorer { position: relative; isolation: isolate; overflow: hidden; height: 100svh; min-height: 640px; background: #0b1412; color: #f7f1e7; transition: opacity .5s ease; }
+/* Over the hero's last screen until the hero lands on the same facade (use-handoff.ts). */
+.explorer[data-handoff="waiting"] { opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
 .stage { position: absolute; inset: 0; container-type: size; }
 /* Fills the screen, but never so much that the plan square (80 % of the height) leaves it. */
 .frame { position: absolute; left: 50%; top: 50%; aspect-ratio: 16/9; height: min(max(100cqh, 56.25cqw), 125cqw, 125cqh); translate: -50% -50%; transition: height 1.6s cubic-bezier(.45,0,.2,1); }

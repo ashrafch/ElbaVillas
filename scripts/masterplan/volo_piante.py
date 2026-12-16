@@ -9,7 +9,10 @@ visit's facade stills, so every view fits the same box on the page:
   1.25 m over the floor like the plan, the plan square in the middle 80 % of
   the height (the site lays the room outlines on that square);
 - volo-<home>-<floor>/NNNN.png: the camera leaves the facade pose, what stands
-  above the floor lifts off, and it comes down onto the top view.
+  above the floor lifts off, and it comes down onto the top view;
+- ritorno-<home>/NNNN.png: the end of the hero visit. From the last interior
+  pose the camera flies out over the garden, turns back to the house and lands
+  on the facade pose, while the afternoon turns into the dusk of the plans.
 The facade band of each floor (the box of its rooms seen from the facade pose)
 goes into piante.json for the hover highlight.
 """
@@ -128,6 +131,47 @@ def fly(scene, start, end, lifted, floor, cut, folder, frames, render):
         print("VOLO", folder.name, n + 1, "/", frames, times[-1], flush=True)
     for ob in movers:
         ob.matrix_world = base[ob]
+    bpy.data.objects.remove(cam)
+    return times
+
+
+def ritorno(scene, pose, end, house, folder, frames, render, light):
+    """Out of the last pose of the visit and round to the facade camera `end`.
+    The camera keeps looking ahead until it is out, then swings round to the house."""
+    eye, aim = Vector(pose["cameraMeters"]), Vector(pose["targetMeters"])
+    cam = perspective(scene, "Ritorno", pose["focalLengthMm"])
+    scene.camera = cam
+    ahead = (aim - eye).normalized()
+    back = end.rotation_quaternion @ Vector((0, 0, -1))
+    flat = lambda v: Vector((v.x, v.y, 0)).normalized()
+    p0, p3 = eye, end.location.copy()
+    p1 = eye + flat(ahead) * 9 + Vector((0, 0, 2.5))
+    p2 = p3 - flat(back) * 7 + Vector((0, 0, 1.5))
+    curve = lambda u: (1 - u) ** 3 * p0 + 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u * u * p2 + u ** 3 * p3
+    yaw0, yaw1 = math.atan2(ahead.y, ahead.x), math.atan2(back.y, back.x)
+    pitch0, pitch1 = math.asin(ahead.z), math.asin(back.z)
+    turn = (yaw1 - yaw0 + math.pi) % (2 * math.pi) - math.pi
+    # Swing the way that brings the house into view first, seen from halfway.
+    other = turn - math.copysign(2 * math.pi, turn)
+    middle = curve(.55)
+    facing = lambda d: math.cos(yaw0 + d / 2 - math.atan2(house.y - middle.y, house.x - middle.x))
+    turn = max((turn, other), key=facing)
+    l0, l1 = (math.log(SENSOR / 2 / lens) for lens in (pose["focalLengthMm"], end.data.lens))
+    folder.mkdir(parents=True, exist_ok=True)
+    times = []
+    for n in range(frames):
+        t = n / (frames - 1)
+        # Gentler than ease(): the camera keeps moving until it lands.
+        u = t * t * (3 - 2 * t)
+        cam.location = curve(u)
+        s = smooth(.12, .82, t)
+        yaw, pitch = yaw0 + turn * s, pitch0 + (pitch1 - pitch0) * s
+        look = Vector((math.cos(pitch) * math.cos(yaw), math.cos(pitch) * math.sin(yaw), math.sin(pitch)))
+        cam.rotation_quaternion = look.to_track_quat("-Z", "Y")
+        cam.data.lens = SENSOR / 2 / math.exp(l0 + (l1 - l0) * smooth(.1, 1., u))
+        light(smooth(.35, .95, t))  # dusk falls as the house comes into view
+        times.append(render(scene, folder / f"{n + 1:04d}.png"))
+        print("RITORNO", folder.name, n + 1, "/", frames, times[-1], flush=True)
     bpy.data.objects.remove(cam)
     return times
 

@@ -10,6 +10,8 @@ const exterior = [
   { title: "La facciata", label: "Facciata", file: "facciata-d", detail: "Coppi, pergole e logge su due livelli." },
 ] as const
 const coast = { title: "Verso il mare", label: "Costa", file: "costa", detail: "Ripresa del territorio" } as const
+// The camera flies back from the sea to the facade at dusk, where the plans begin.
+const plans = { title: "Le piante", label: "Piante", detail: "Al tramonto, scegli un piano sulla villa." } as const
 
 const dVisit = [
   ...exterior,
@@ -20,6 +22,7 @@ const dVisit = [
   { title: "La camera", label: "Camera", file: "camera", detail: "Primo piano · Proposta di arredo" },
   { title: "La loggia", label: "Loggia", file: "loggia", detail: "Primo piano · Affaccio indicativo" },
   coast,
+  { ...plans, file: "ritorno-d" },
 ] as const
 
 const eVisit = [
@@ -31,6 +34,7 @@ const eVisit = [
   { title: "Il pianerottolo", label: "Primo piano", file: "piano-e", detail: "Lo sbarco della scala al primo piano." },
   { title: "L’affaccio", label: "Affaccio", file: "affaccio-e", detail: "Vista dal vano al primo piano verso il terrazzo." },
   coast,
+  { ...plans, file: "ritorno-e" },
 ] as const
 
 export function visitFor(building: Building) {
@@ -39,14 +43,25 @@ export function visitFor(building: Building) {
 
 export function shot(file: string) {
   if (file === "costa") return "/seccheto/costa-poster.webp"
+  if (file.startsWith("ritorno-")) return `/seccheto/piante/${file.slice(-1).toUpperCase()}-facciata.webp`
   return `/seccheto/visita/${file}.jpg`
+}
+
+/** Studio stills have a portrait render; the coast clip and the dusk facade are cropped. */
+export function hasPortrait(file: string) {
+  return file !== "costa" && !file.startsWith("ritorno-")
+}
+
+/** The flight back to the dusk facade, scrubbed by the last stop. */
+export function returnFlight(building: Building) {
+  return `/seccheto/piante/${building}-ritorno.mp4`
 }
 
 const lenses = { D: [39,39,24,22,18,19,22,24], E: [39,39,22,21,18,20,23] }
 
 export function panoramaFor(building: Building, index: number) {
   const view = visitFor(building)[index]
-  if (!view || view.file === "costa") return
+  if (!view || !hasPortrait(view.file)) return
   const src = `/seccheto/visita/${index === 0 ? "D" : building}-${index}-360.jpg`
   return { src, poster: shot(view.file), lens: lenses[building][index], title: view.title }
 }

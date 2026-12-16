@@ -19,13 +19,13 @@ async function test(viewport) {
   const format = viewport.width < 800 ? "verticale" : "desktop"
   const page = await browser.newPage({viewport,hasTouch:format==="verticale"})
   const issues = []
-  const coastFrame = async (kind,position,stops) => {
-    await scroll(position,stops)
+  const coastFrame = async (kind,position) => {
+    await scroll(position,visitFor(kind).length-1)
     const timing = coastTiming[kind]
-    const frame = Math.round(57*(position-timing.dissolveStart)/(stops-timing.dissolveStart))
+    const frame = Math.round(57*Math.min(1,(position-timing.dissolveStart)/(timing.end-timing.dissolveStart)))
     await page.waitForFunction(f=>{
       const fallback=document.querySelector("#home [data-coast-frame]")
-      const video=document.querySelector("#home video")
+      const video=document.querySelector('#home video[src*="costa"]')
       if(fallback) return Number(fallback.dataset.coastFrame)===f
       return video && video.readyState>=2 && !video.seeking && Math.floor(video.currentTime*24)===f
     },frame)
@@ -71,17 +71,17 @@ async function test(viewport) {
     await pose("D",1)
     await stage.screenshot({path:path.join(out,format+"-aerea.jpg"),quality:90})
     for (const kind of ["D","E"]) {
-      const plate = cycleRoutes[kind], stops = visitFor(kind).length-1
+      const plate = cycleRoutes[kind], stops = visitFor(kind).length-1, coast = stops-1
       if (kind==="E") {
         await stage.locator("[data-type=E]").click()
         await page.waitForFunction(()=>document.querySelector("#home [data-building=E][data-view=facciata-e]"))
-        await page.waitForFunction(()=>Math.abs(parseFloat(document.querySelector("#home [data-building]").style.getPropertyValue("--journey-progress"))-100/7)<.025)
+        await page.waitForFunction(p=>Math.abs(parseFloat(document.querySelector("#home [data-building]").style.getPropertyValue("--journey-progress"))-p)<.025,100/(visitFor("E").length-1))
         // Let the last eased animation ticks settle before synthetic scrollTo calls.
         await page.waitForTimeout(250)
       }
       const frames = new Set([1,12,13,72,73,145,185,217,289,309,361,433,plate.last])
       if (full) for (let f=1;f<=plate.last;f+=plate.chunkSize) frames.add(f)
-      for (let i=0;i<stops;i++) frames.add(i*72+1)
+      for (let i=0;i<coast;i++) frames.add(i*72+1)
       for (const frame of [...frames].sort((a,b)=>a-b)) {
         await pose(kind,frame)
         if ((frame-1)%72) continue
@@ -126,14 +126,25 @@ async function test(viewport) {
       assert.equal(after.length,before.length)
       assert(peak<=1 && sum/before.length<.001,"Reversal in "+kind+" peak "+peak+" mean "+sum/before.length)
       const coastPosition = kind==="D"?7.82:6.81
-      const water = await coastFrame(kind,coastPosition,stops)
-      await coastFrame(kind,stops,stops)
-      const reversed = await coastFrame(kind,coastPosition,stops)
+      const water = await coastFrame(kind,coastPosition)
+      await coastFrame(kind,coast)
+      const reversed = await coastFrame(kind,coastPosition)
       const error = water.reduce((sum,c,i)=>sum+Math.abs(c-reversed[i]),0)/water.length
       assert(error<.05,"Reversal at sea "+kind+" "+error)
-      await coastFrame(kind,stops,stops)
+      // The last stop flies back to the dusk facade, where the plans fade in over it.
+      const handoff = page.locator("#piante [data-handoff]")
+      for (const [position,frame,state] of [[coast+.5,null,"waiting"],[stops,71,"in"],[coast,null,"waiting"]]) {
+        await scroll(position,stops)
+        if (frame!==null) await page.waitForFunction(f=>{
+          const video=document.querySelector("#home video[data-return-frame]")
+          return video && Number(video.dataset.returnFrame)===f && video.readyState>=2 && !video.seeking && Math.floor(video.currentTime*24)===f
+        },frame)
+        await page.waitForFunction(s=>document.querySelector("#piante [data-handoff]").dataset.handoff===s,state)
+      }
+      assert.equal(await handoff.getAttribute("data-handoff"),"waiting")
+      await coastFrame(kind,coast)
       assert.equal(await stage.getByRole("link",{name:/Entra nelle piante/}).getAttribute("href"),"#piante")
-      console.log("OK",format,kind,frames.size,"poses, 360°, Cycles, inversione, costa")
+      console.log("OK",format,kind,frames.size,"poses, 360°, Cycles, inversione, costa, ritorno")
     }
     // The last stop leads to the plans, with the home of the visit already chosen.
     const building = await stage.evaluate(e=>e.dataset.building)

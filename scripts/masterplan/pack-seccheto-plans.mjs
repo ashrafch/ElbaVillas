@@ -1,9 +1,10 @@
 // Packs the plans rendered by piante_seccheto.py for the site.
 // ELBA_STUDIO_PROJECT=<checkout with assets/> node scripts/masterplan/pack-seccheto-plans.mjs
 // Writes public/seccheto/piante/<home>-facciata[-1000].webp, <home>-<floor>-<light>[-1000].webp (top views),
-// <home>-<floor>-volo[-indietro].mp4 (flights) and lib/seccheto-plans.json.
+// <home>-<floor>-volo[-indietro].mp4 (flights), <home>-ritorno.mp4 (the hero's flight back to the
+// facade) and lib/seccheto-plans.json.
 import assert from "node:assert/strict"
-import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { execFile } from "node:child_process"
 import { promisify } from "node:util"
@@ -32,16 +33,20 @@ function merge(outline) {
 const plans = {}
 const run = promisify(execFile)
 // The flight plays forward from the facade and backward to it; every frame a key frame keeps both crisp.
-async function film(frames, target, back) {
+async function film(frames, target, back, gop = 12) {
   await run("ffmpeg", ["-v", "error", "-y", "-framerate", "24", "-i", path.join(frames, "%04d.png"),
     "-vf", (back ? "reverse," : "") + "scale=1280:720:flags=lanczos", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "24",
-    "-preset", "slow", "-g", "12", "-movflags", "+faststart", "-an", target])
+    "-preset", "slow", "-g", String(gop), ...(gop < 12 ? ["-bf", "0"] : []), "-movflags", "+faststart", "-an", target])
 }
 
 for (const home of new Set(Object.values(index).map(p => p.home))) {
   const dusk = path.join(source, `${home}-facciata-sera.png`)
   await sharp(dusk).webp({ quality: 80, effort: 5 }).toFile(path.join(output, `${home}-facciata.webp`))
   await sharp(dusk).resize(1000).webp({ quality: 78, effort: 5 }).toFile(path.join(output, `${home}-facciata-1000.webp`))
+  // The hero's last stop scrubs this flight with the scroll, both ways: short groups seek fast.
+  const back = path.join(source, `ritorno-${home}`)
+  assert((await readdir(back)).filter(f => f.endsWith(".png")).length === 72, back)
+  await film(back, path.join(output, `${home}-ritorno.mp4`), false, 4)
 }
 for (const [key, plan] of Object.entries(index)) {
   for (const light of ["giorno", "sera"]) {

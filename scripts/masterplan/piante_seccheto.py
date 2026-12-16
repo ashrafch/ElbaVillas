@@ -184,6 +184,45 @@ def dusk(scene):
     return back
 
 
+def twilight(scene, lamps):
+    """The afternoon of the visit (0) turning into the dusk of dusk() (1), lamps and
+    lit windows fading in. Returns the setter and what puts the afternoon back."""
+    suns = [(ob, ob.data.energy, Vector(ob.data.color), ob.rotation_euler.to_quaternion()) for ob in scene.objects
+            if ob.type == "LIGHT" and ob.data.type == "SUN"]
+    nodes = scene.world.node_tree.nodes if scene.world else []
+    backgrounds = [(n, n.inputs["Strength"].default_value) for n in nodes if n.bl_idname == "ShaderNodeBackground"]
+    skies = [(n, n.sun_elevation, n.sun_rotation) for n in nodes if n.bl_idname == "ShaderNodeTexSky"]
+    glass = [(m.node_tree.nodes["Principled BSDF"], m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value)
+             for m in bpy.data.materials if m.use_nodes and "vetro chiaro" in m.name.lower()
+             and m.node_tree.nodes.get("Principled BSDF")]
+    powers = {lamp.data: lamp.data.energy for lamp in lamps}
+    low = Vector((.85, .5, -.18)).normalized()
+    setting, warm = low.to_track_quat("-Z", "Y"), Vector((1., .52, .27))
+
+    def at(t):
+        for ob, energy, colour, turn in suns:
+            ob.data.energy, ob.data.color = energy * (1 - .6 * t), colour.lerp(warm, t)
+            ob.rotation_euler = turn.slerp(setting, t).to_euler()
+        for node, strength in backgrounds:
+            node.inputs["Strength"].default_value = strength * (1 - .6 * t)
+        for node, elevation, turn in skies:
+            to = math.atan2(-low.x, -low.y)
+            node.sun_elevation = elevation + (math.radians(2) - elevation) * t
+            node.sun_rotation = turn + ((to - turn + math.pi) % (2 * math.pi) - math.pi) * t
+        for shader, strength in glass:
+            shader.inputs["Emission Strength"].default_value = strength * t
+        for data, power in powers.items():
+            data.energy = power * t
+
+    def back():
+        at(0)
+        for shader, strength in glass:
+            shader.inputs["Emission Strength"].default_value = strength
+        for data, power in powers.items():
+            data.energy = power
+    return at, back
+
+
 def clear_glass():
     """The studio's presentation glass is an opaque grey panel: make it glass, so the
     lit rooms show through the windows at sunset."""
@@ -221,7 +260,8 @@ def voli(scene, args, home, spec, grid, angle, per_floor, index, folder, sky):
     volo.frame(scene)
     clear_glass()
     levels = list(spec["floors"].items())
-    front = volo.facade_camera(scene, json.loads((POSES / f"camere-{home}.json").read_text())["frames"][CHAPTER])
+    pose_front = json.loads((POSES / f"camere-{home}.json").read_text())["frames"][CHAPTER]
+    front = volo.facade_camera(scene, pose_front)
     for n, (name, floor) in enumerate(levels):
         high = levels[n + 1][1] if n + 1 < len(levels) else floor + 3.
         cells = set().union(*(r["cells"] for r in per_floor[name] if r["kind"] == "interno"))
@@ -243,6 +283,22 @@ def voli(scene, args, home, spec, grid, angle, per_floor, index, folder, sky):
 
     if "facciata" in args.volo:
         print("FACCIATA", home, shoot(front, folder / f"{home}-facciata-sera.png", "sera", every), flush=True)
+    if "ritorno" in args.volo:
+        last = json.loads((POSES / f"camere-{home}.json").read_text())["frames"][-1]
+        ramp, back = twilight(scene, every)
+        for lamp in every:
+            lamp.hide_render = False
+
+        def light(t):
+            ramp(t)
+            scene.view_settings.exposure = sky + args.day_exposure + (args.dusk_exposure - args.day_exposure) * t
+        scene.render.resolution_percentage = args.volo_scale
+        samples, scene.cycles.samples = scene.cycles.samples, args.volo_samples
+        house = sum((Vector(f["targetMeters"]) for f in (last, pose_front)), Vector()) / 2
+        times = volo.ritorno(scene, last, front, house, folder / f"ritorno-{home}", args.ritorno_frames, render, light)
+        print("RITORNO fatto", home, sum(times), flush=True)
+        scene.render.resolution_percentage, scene.cycles.samples = 100, samples
+        back()
     for n, (name, floor) in enumerate(levels):
         key = f"{home}-{name}"
         upper = [lamp for later, _ in levels[n + 1:] for lamp in lamps[later]]
@@ -287,8 +343,10 @@ def main():
     parser.add_argument("--day-exposure", type=float, default=.55)
     parser.add_argument("--out", default="")
     parser.add_argument("--survey-only", action="store_true")
-    parser.add_argument("--volo", nargs="*", choices=("facciata", "alto", "volo"),
-                        help="dusk facade, top views and flights instead of the plans (all three if empty)")
+    parser.add_argument("--volo", nargs="*", choices=("facciata", "alto", "volo", "ritorno"),
+                        help="dusk facade, top views and flights instead of the plans (the first three if empty);"
+                             " ritorno: from the end of the visit back to the dusk facade")
+    parser.add_argument("--ritorno-frames", type=int, default=72)
     parser.add_argument("--frames", type=int, default=48)
     parser.add_argument("--dusk-exposure", type=float, default=.7)
     parser.add_argument("--volo-scale", type=int, default=67, help="flight frames, percent of 1920 x 1080")

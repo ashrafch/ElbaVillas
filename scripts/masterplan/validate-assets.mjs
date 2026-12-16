@@ -4,7 +4,7 @@ import { statSync, readFileSync } from "node:fs"
 import { chapters, interiorViews, posterFor } from "../../lib/masterplan.ts"
 import { projectMedia } from "../../lib/project-media.ts"
 import { villas } from "../../lib/villas.ts"
-import { panoramaFor, shot, visitFor } from "../../lib/seccheto.ts"
+import { hasPortrait, panoramaFor, returnFlight, shot, visitFor } from "../../lib/seccheto.ts"
 import { cycleRoutes, routePixels, studySize, splitPacket, filmStudies, studyComparisons, studyFormats, studySheet } from "../../lib/seccheto-study.ts"
 
 const publicFile = (path) => new URL(`../../public${path}`, import.meta.url)
@@ -86,12 +86,14 @@ for (const plate of Object.values(filmStudies)) {
 }
 for (const [kind,plate] of Object.entries(cycleRoutes)) {
   const chapters = visitFor(kind)
-  for (let i=0; i<chapters.length-1; i++) {
+  for (let i=0; i<chapters.length; i++) {
     const poster = shot(chapters[i].file)
     asset(poster)
+    if (!hasPortrait(chapters[i].file)) continue // the coast clip and the dusk facade
     asset(poster.replace(".jpg","-verticale.jpg"))
     asset(panoramaFor(kind,i).src)
   }
+  asset(returnFlight(kind))
   for (const format of Object.keys(studyFormats)) {
     const {width,height} = routePixels(plate.name,format)
     for (let start=0; start<plate.last; start+=plate.chunkSize) {

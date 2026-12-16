@@ -2,14 +2,15 @@
 
 import Image from "next/image"
 import { ArrowDown, ArrowLeft, ArrowRight, Maximize, Minimize, Rotate3D } from "lucide-react"
-import { type CSSProperties, useRef, useState, useSyncExternalStore } from "react"
+import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from "react"
 
 import { useMotionPreference } from "@/components/motion/use-motion-preference"
-import { coastTiming, panoramaFor, shot, visitFor } from "@/lib/seccheto"
+import { coastTiming, hasPortrait, panoramaFor, shot, visitFor } from "@/lib/seccheto"
 import { planHomeEvent } from "@/lib/seccheto-plans"
 import { SecchetoCanvas } from "./SecchetoCanvas"
 import { SecchetoCoast } from "./SecchetoCoast"
 import { SecchetoReel, useSecchetoReel } from "./SecchetoReel"
+import { SecchetoReturn } from "./SecchetoReturn"
 import { SecchetoLoader } from "./SecchetoLoader"
 import { SecchetoPov } from "./SecchetoPov"
 import { useSecchetoJourney } from "./use-seccheto-journey"
@@ -47,6 +48,7 @@ export function SecchetoVisit() {
   const chapter = visit[index]
   const panorama = panoramaFor(building, index)
   const place = index === 0 ? "Il masterplan" : chapter.file === "costa" ? "Il territorio"
+    : index === last ? `Le piante · Tipo ${building}`
     : index === 1 ? `Seccheto · Tipo ${building}`
     : index < 4 ? `Tipo ${building} · Piano terra` : index === 4 ? `Tipo ${building} · Dal piano terra al primo` : `Tipo ${building} · Primo piano`
   const cinematic = !staticTour && !reduced
@@ -59,7 +61,15 @@ export function SecchetoVisit() {
   const dissolve = Math.min(1, Math.max(0, (position - timing.dissolveStart) / (timing.videoStart - timing.dissolveStart)))
   const sceneOpacity = 1 - dissolve * dissolve * (3 - 2 * dissolve)
   const coastProgress = Math.min(1, Math.max(0, (position - timing.dissolveStart) / (timing.end - timing.dissolveStart)))
+  // The last stop flies back from the sea to the dusk facade the plans open on.
+  const home = position - (last - 1)
+  const homeOpacity = Math.min(1, Math.max(0, home / .12)) ** 2
+  const homeProgress = Math.min(1, Math.max(0, (home - .06) / .94))
+  const arriving = position > last - .5
   const toPlans = () => window.dispatchEvent(new CustomEvent(planHomeEvent, { detail: building }))
+  useEffect(() => {
+    if (arriving) window.dispatchEvent(new CustomEvent(planHomeEvent, { detail: building }))
+  }, [arriving, building])
   async function expand() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -78,13 +88,14 @@ export function SecchetoVisit() {
         if (i > 0 && t === 0) return null
         return <div key={item.label} className={styles.layer} style={{ opacity: i === 0 ? 1 : t * t * (3 - 2 * t) }}>
           <picture>
-            {item.file !== "costa" && <source media="(orientation: portrait)" srcSet={`/seccheto/visita/${item.file}-verticale.jpg`} />}
+            {hasPortrait(item.file) && <source media="(orientation: portrait)" srcSet={`/seccheto/visita/${item.file}-verticale.jpg`} />}
             <Image src={shot(item.file)} alt={item.detail} fill sizes="100vw" unoptimized
             loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />
           </picture>
         </div>
       })}
       {live && position > timing.preload && <SecchetoCoast progress={coastProgress} />}
+      {live && position > last - 1.4 && <SecchetoReturn building={building} progress={homeProgress} opacity={homeOpacity} />}
       {compare && cinematic && <SecchetoCanvas building={building} position={position} covered={!webgl}
         onReady={setReady} opacity={webgl ? sceneOpacity : 0} />}
       {cinematic && photographic && <SecchetoReel key={attempt} study={photographic}
@@ -121,7 +132,11 @@ export function SecchetoVisit() {
             </div>
             {panorama && <button className={styles.panorama} onClick={() => setPano(panorama)}
               aria-label={`Guarda a 360° · ${chapter.title}`}><Rotate3D size={18}/> <span>Guarda a</span>360°</button>}
-            {index === last ? <a className={styles.cta} href="#piante" onClick={toPlans}>
+            {index >= last - 1 ? <a className={styles.cta} href="#piante" onClick={event => {
+              toPlans()
+              // Fly home along the scroll: the plans settle on its last frame.
+              if (!reduced && index < last) { event.preventDefault(); go(last) }
+            }}>
               Entra nelle piante <ArrowDown size={16}/></a>
               : <button className={styles.cta} onClick={() => go(index + 1)}>
                 <span className={index > 0 ? styles.nextInterior : undefined}>

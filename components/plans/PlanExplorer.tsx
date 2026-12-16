@@ -9,6 +9,7 @@ import { PlanBands, PlanFacade } from "./PlanFacade"
 import { PlanFrame } from "./PlanFrame"
 import { PlanPanorama } from "./PlanPanorama"
 import { PlanStage } from "./PlanStage"
+import { useHandoff } from "./use-handoff"
 import styles from "./plans.module.css"
 
 const floorLabel: Record<Floor, string> = { terra: "Piano terra", primo: "Primo piano" }
@@ -25,6 +26,9 @@ export function PlanExplorer() {
   const [active, setActive] = useState<string>()
   const [open, setOpen] = useState<Room>()
   const [model, setModel] = useState(false)
+  const { ref, waiting } = useHandoff<HTMLDivElement>(() => {
+    setScene("facade"); setActive(undefined); setOpen(undefined)
+  })
   const rooms = useMemo(() => roomsOf(home), [home])
   const withViews = rooms.filter(r => r.view)
   const shown = rooms.filter(r => r.floor === floor)
@@ -32,13 +36,14 @@ export function PlanExplorer() {
   const flying = scene === "in" || scene === "out"
   const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
   useEffect(() => {
+    // The hero names the home it visited: only another home restarts on its facade.
     const choose = (event: Event) => {
       const next = (event as CustomEvent<Home>).detail
-      if (next === "D" || next === "E") { setHome(next); setScene("facade") }
+      if ((next === "D" || next === "E") && next !== home) { setHome(next); setScene("facade"); setActive(undefined) }
     }
     window.addEventListener(planHomeEvent, choose)
     return () => window.removeEventListener(planHomeEvent, choose)
-  }, [])
+  }, [home])
   function enter(next: Floor) {
     setActive(undefined); setHover(undefined)
     setFloor(next)
@@ -58,7 +63,7 @@ export function PlanExplorer() {
     if (room.view) setOpen(room)
     else setActive(room.id)
   }
-  return <div className={styles.explorer} data-scene={scene} data-light={light > 50 ? "sera" : "giorno"}>
+  return <div ref={ref} className={styles.explorer} data-handoff={waiting ? "waiting" : "in"} data-scene={scene} data-light={light > 50 ? "sera" : "giorno"}>
     <div className={styles.stage}>
       <PlanFrame home={home} floor={floor} light={light} scene={scene}
         onLanded={() => setScene(scene === "in" ? "plan" : "facade")}>

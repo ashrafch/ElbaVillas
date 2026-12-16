@@ -4,6 +4,28 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 
 ## 16 dicembre 2026
 
+### La hero si chiude sulle piante: volo di ritorno al tramonto
+
+- **Prima.** La visita finiva sulla ripresa reale verso il mare (tappa «Costa»). Proseguendo con lo scroll la hero si sganciava e la sezione Piante saliva da sotto, con un'altra inquadratura (la facciata al tramonto) e un'altra luce: due blocchi separati.
+- **Cambia.**
+  - Nuova ultima tappa della visita, «Le piante», per D ed E (`lib/seccheto.ts`).
+  - Dopo il mare, la ripresa sfuma di nuovo nella vista della loggia (D) o del vano al primo piano (E), cioè la posa da cui il mare era entrato. Da lì la camera esce in volo sul giardino, vira sul pendio, ritrova la villa e si posa sulla posa della facciata. Intanto il pomeriggio diventa tramonto: il sole si abbassa e scalda, il cielo si arrossa, si accendono le stanze e le finestre.
+  - Il volo è una clip di 72 fotogrammi scelta dallo scroll in avanti e all'indietro, come la ripresa del mare (`SecchetoReturn.tsx`). Se la clip non si carica, al suo posto compare in dissolvenza la facciata al tramonto.
+  - L'ultimo fotogramma è la stessa facciata al tramonto da cui partono le piante. Con il movimento attivo, la sezione Piante si sovrappone all'ultimo schermo della hero (`-mt-[100svh]`) e resta nascosta finché la hero non è atterrata. Poi compare in dissolvenza sopra un'immagine identica e cambiano solo i controlli (`use-handoff.ts`). Tornando indietro con lo scroll si nasconde e il volo riparte al contrario.
+  - Le piante compaiono quando la hero è atterrata. Tornano a nascondersi, e alla facciata, solo se si risale nella hero di oltre mezzo schermo. Una piccola rotellata, o lo scroll che il browser fa per portare in vista un pulsante, le sposta come una normale sezione senza perdere il piano aperto. Senza questo margine, la prima versione perdeva la pianta appena la pagina si spostava di 13 px.
+  - La hero passa alle piante il tipo di villa che si stava visitando: le piante cambiano villa (e ripartono dalla facciata) solo se è diversa da quella aperta.
+  - Dalla costa, «Entra nelle piante» fa il volo guidato (circa 3 s) invece di saltare alla sezione.
+  - Con movimento ridotto la hero resta per immagini (l'ultima è la facciata al tramonto) e le piante seguono sotto, senza sovrapporsi.
+- **Perché.** È la richiesta di collegare la hero alle piante in un solo racconto: la visita del pomeriggio finisce sul mare, la sera riporta alla villa, dove si sceglie il piano.
+- **Come.** `scripts/masterplan/volo_piante.py`, funzione `ritorno()`:
+  - la traiettoria è una Bézier dalla posa finale di `camere-<casa>.json` alla posa della facciata (fotogramma 73);
+  - la camera guarda avanti finché è fuori dalla casa, poi vira dalla parte che porta prima la villa in campo;
+  - la focale passa da 27 o 23 mm a 39 mm.
+  In `piante_seccheto.py`, `twilight()` porta sole, cielo, sfondo, vetri e lampade dal pomeriggio al tramonto di `dusk()`; si lancia con `--volo ritorno`. Il packer codifica `public/seccheto/piante/<casa>-ritorno.mp4` a 1280 × 720 con un fotogramma chiave ogni 4, così la ricerca con lo scroll è rapida in entrambi i sensi. `verify-seccheto-routes.mjs` controlla la nuova tappa: atterraggio sull'ultimo fotogramma, piante visibili solo all'arrivo e di nuovo nascoste tornando al mare.
+- **Render.** Prova a 24 fotogrammi al 25 % per la traiettoria: la prima versione restava a guardare il mare per un quarto del volo e poi stava ferma alla fine. Corretta con virata anticipata, arrivo meno frenato e tramonto che cala quando la casa entra in campo. Render definitivo: 72 fotogrammi per casa al 67 % e 16 campioni, 23 min per D e 25 min per E. Clip da 1,8 MB (D) e 1,5 MB (E), caricate solo dalla tappa «Loggia»/«Affaccio» in poi. Gli altri file delle piante sono rimasti identici.
+- **Verifiche.** tsc, eslint, `validate-assets` (ora controlla anche la facciata e la clip della nuova tappa), `npm run build`. `verify-seccheto-routes` desktop e verticale, D (14 pose) ed E (12) con costa e ritorno. `assets/qa/plans.mjs` a 1440 e 390 px. `assets/qa/handoff-reduced.mjs`: con movimento ridotto le piante stanno sotto la hero, visibili, e si entra nel piano. Nel browser: dal mare alla facciata in avanti e all'indietro, «Entra nelle piante» fa il volo in circa 3 s, l'ultimo fotogramma coincide con la facciata delle piante su desktop e su telefono.
+- **Dove.** Branch `codex/higgsfield-studio`: `lib/seccheto.ts`, `components/masterplan/{SecchetoVisit,SecchetoReturn}.tsx`, `components/plans/{PlanExplorer.tsx,use-handoff.ts,plans.module.css}`, `components/sections/PlansSection.tsx`, `scripts/masterplan/{volo_piante.py,piante_seccheto.py,pack-seccheto-plans.mjs,verify-seccheto-routes.mjs,validate-assets.mjs}`, `public/seccheto/piante/{D,E}-ritorno.mp4`, `ds-previews/section-hero.html`.
+
 ### Pubblicazione in produzione
 
 - **Prima.** La produzione (`main`, deployment `dpl_4KUEL4ewukRvQooVBYNfP5hz3rZb`, commit `97e87da`) aveva lo scroll Seccheto in Cycles senza la hero fotografica e senza la sezione piante.
