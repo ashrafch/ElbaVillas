@@ -166,3 +166,23 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 
 - **Cambia.** Il commit `0b0586f` su `codex/elba-landing-editoriale` aggiunge alla scena WebGL un cielo come luce d'ambiente e l'occlusione ambientale a camera ferma, e rigenera sei poster esterni.
 - **Stato.** Non è portato su `main`. Su `main` il WebGL compare solo con `/?confronto=1` e ha già la luce precalcolata da Blender (`seccheto-light.ts`), più completa di questa prova.
+
+### Prova VidoGrid: volo di ritorno di D generato con l'AI (solo studio, nulla in pagina)
+
+- **Prima.** Il volo di ritorno dal mare alla facciata è un render Blender (72 fotogrammi, `public/seccheto/piante/D-ritorno.mp4`): geometria esatta, ma aspetto da rendering.
+- **Cosa si prova.** VidoGrid (vidogrid.ai) collegato a Claude come connettore MCP (`https://mcp.vidogrid.ai/mcp`). Si parte e si arriva sulle stesse pose del volo Blender, per capire se un video AI può sostituirlo o rifinirlo.
+- **Come.**
+  1. Ritocco realistico delle due pose con Nano Banana 2.1, 3 crediti l'una: facciata al tramonto (`D-facciata-sera.png`) e vista sul mare dalla loggia (fotogramma 1 del ritorno). Nano Banana Pro non era disponibile.
+  2. Video con primo e ultimo fotogramma, 8 s:
+     - Omni 1.2 Flash, 720p, 24 crediti, sui render grezzi;
+     - Kling 4.0, 1080p, 208 crediti, sulle due immagini ritoccate;
+     - Seedance 2.0, 1080p a 60 fps, 192 crediti, sulle due immagini ritoccate.
+  3. Spesi 430 crediti su 2000.
+- **Risultati.**
+  - Il ritocco fotografico è un salto netto: coppi, intonaco, giardino, luci interne. Però inventa dettagli: finestre e infissi in più, porte vetrate al piano terra, un tavolo in giardino.
+  - Omni ha un movimento credibile ma resta con l'aspetto da rendering.
+  - Kling 4.0 sembra una vera ripresa da drone: costa, terrazzamenti di ulivi, ingresso laterale sulla villa. Arriva sulla facciata a metà clip e passa gli ultimi 4 s fermo mentre si accendono le luci.
+  - Seedance 2.0 distribuisce il movimento su tutti gli 8 s, cosa più adatta allo scroll, con cipressi e tramonto rosa. A metà volo le facciate sono meno fedeli.
+  - In entrambi il paesaggio a metà volo è inventato, non è il terreno reale di Seccheto.
+- **Perché conta.** Per un sito immobiliare la casa deve restare quella del progetto. L'AI può dare la resa fotografica solo se si fissano bene le pose, primo e ultimo fotogramma, e si controlla che non aggiunga aperture.
+- **Dove.** File nel checkout principale, cartella `assets/videogrid-prova/` (non versionata): sorgenti, ritocchi `nb21-*.png`, clip `omni-*`, `kling4-*` e `seedance2-*`, confronto `confronto-volo-D.mp4`. Niente è cambiato nel sito.
