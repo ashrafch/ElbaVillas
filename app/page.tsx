@@ -8,6 +8,7 @@ import { ImmersiveGallerySection } from "@/components/sections/ImmersiveGalleryS
 import { InvestmentSection } from "@/components/sections/InvestmentSection"
 import { LocationSection } from "@/components/sections/LocationSection"
 import { ManifestoSection } from "@/components/sections/ManifestoSection"
+import { PlansSection } from "@/components/sections/PlansSection"
 import { TimelineSection } from "@/components/sections/TimelineSection"
 import { VillasOverviewSection } from "@/components/sections/VillasOverviewSection"
 
@@ -17,6 +18,7 @@ export default function Home() {
       <Header />
       <main id="main-content" tabIndex={-1}>
         <HeroSection />
+        <PlansSection />
         <ManifestoSection />
         <VillasOverviewSection />
         <ArchitectureSection />

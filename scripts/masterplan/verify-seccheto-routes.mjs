@@ -132,16 +132,20 @@ async function test(viewport) {
       const error = water.reduce((sum,c,i)=>sum+Math.abs(c-reversed[i]),0)/water.length
       assert(error<.05,"Reversal at sea "+kind+" "+error)
       await coastFrame(kind,stops,stops)
-      assert.equal(await stage.getByRole("link",{name:/Scopri il progetto/}).getAttribute("href"),"#manifesto")
+      assert.equal(await stage.getByRole("link",{name:/Entra nelle piante/}).getAttribute("href"),"#piante")
       console.log("OK",format,kind,frames.size,"poses, 360°, Cycles, inversione, costa")
     }
-    await stage.getByRole("button",{name:/Modello 3D/}).click()
+    // The last stop leads to the plans, with the home of the visit already chosen.
+    const building = await stage.evaluate(e=>e.dataset.building)
+    await stage.getByRole("link",{name:/Entra nelle piante/}).click()
+    await page.waitForFunction(()=>Math.abs(document.querySelector("#piante").getBoundingClientRect().top)<160)
+    const plans = page.locator("#piante")
+    assert.equal(await plans.getByRole("button",{name:"Tipo "+building,exact:true}).getAttribute("aria-pressed"),"true")
+    await plans.getByRole("button",{name:/3D/}).click()
     const model = page.getByRole("dialog",{name:/Modello 3D/})
     await model.getByRole("button",{name:"Apri il tetto"}).click()
     await model.getByRole("button",{name:"Rimetti il tetto"}).waitFor()
     await page.keyboard.press("Escape")
-    await stage.getByRole("link",{name:/Scopri il progetto/}).click()
-    await page.waitForFunction(()=>Math.abs(document.querySelector("#manifesto").getBoundingClientRect().top)<160)
     assert.deepEqual(issues,[])
   } catch (error) {
     console.log("Position at failure",await stage.evaluate(e=>[e.dataset.building,e.dataset.view,e.style.getPropertyValue("--journey-progress")]).catch(()=>null))

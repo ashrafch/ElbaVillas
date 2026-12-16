@@ -4,6 +4,21 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 
 ## 16 dicembre 2026
 
+### Esplorazione delle piante dopo la hero
+
+- **Prima.** Le piante non esistevano. Dalla hero si arrivava agli spazi solo con il pulsante «Modello 3D ↗», un modello GLB senza interni né stanze, e la visita finiva con «Scopri il progetto» verso il manifesto.
+- **Cambia.** Nuova sezione `#piante` subito dopo la hero (`components/sections/PlansSection.tsx`, `components/plans/`), voce «Piante» nel menu. Ricalca la reference `references/floor-plans-reference.mp4`:
+  - schede Tipo D / Tipo E e Arrivo / Piano terra / Primo piano / 3D;
+  - pianta renderizzata dall'alto con gli arredi, contorni delle stanze, numeri, anteprima al passaggio e lista con le superfici;
+  - cursore giorno → sera che fonde due render Cycles; la sera accende faretti caldi nelle stanze;
+  - vista a 360° di ogni stanza visitata, con bussola che segue lo sguardo e frecce per passare alla stanza successiva;
+  - Arrivo: facciata della casa e striscia delle stanze con vista a 360°.
+  La hero ora rimanda alla sezione: «Piante ↓» al posto di «Modello 3D ↗», «Entra nelle piante» all'ultima tappa, con la casa D o E già selezionata. Il modello 3D resta raggiungibile dalla scheda «3D».
+- **Come.** `scripts/masterplan/rilievo_piante.py` rileva le stanze dal `.blend` su una griglia di 20 cm allineata ai muri: interno è il solaio `solai_interni` coperto, porte aperte a 1 m, architravi che separano le stanze a 2,35 m. Portico e loggia sono le superfici esterne raggiunte dalle pose della visita. `piante_seccheto.py` rende la pianta con camera ortogonale tagliata a 1,25 m sopra il pavimento, giorno e sera, e scrive `piante.json`. `pack-seccheto-plans.mjs` produce i WebP e `lib/seccheto-plans.json`.
+- **Limiti dichiarati nel sito.** Il modello non ha nomi di stanza né sanitari: soggiorno, camera, scala, portico e loggia sono certi (arredo o visita), cucina, bagno e seconda camera sono dedotti dalla superficie e marcati «indicativa». Solo soggiorno e camera di D e soggiorno di E sono arredati. Il terrazzo di E non è rilevato perché la sua superficie non è distinta dal giardino nell'export.
+- **Pronto per Higgsfield.** Sorgenti, destinazione e prompt di ciascuna immagine in [HIGGSFIELD_PIANO.md](HIGGSFIELD_PIANO.md#stato-al-16-dicembre-pronto-per-il-ritocco).
+- **Dove.** Branch `codex/higgsfield-studio`. Render originali in `assets/seccheto-piante/`, fuori da Git; le prove del rilievo con i contorni sovrapposti in `assets/seccheto-piante/prova/rilievo-tutti.jpg`.
+
 ### Hero in alta definizione con la resa realistica
 
 - **Prima.** La hero mostrava i master di produzione: 840 × 620, 6 campioni, luce di riempimento finta, nessun dettaglio nelle stanze. Il browser li ingrandiva a tutto schermo. Il render realistico completo era in corso.

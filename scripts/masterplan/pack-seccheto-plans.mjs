@@ -1,0 +1,47 @@
+// Packs the plans rendered by piante_seccheto.py for the site.
+// ELBA_STUDIO_PROJECT=<checkout with assets/> node scripts/masterplan/pack-seccheto-plans.mjs
+// Writes public/seccheto/piante/<home>-<floor>-<light>[-1000].webp and lib/seccheto-plans.json.
+import assert from "node:assert/strict"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
+import path from "node:path"
+import sharp from "sharp"
+
+const source = path.join(process.env.ELBA_STUDIO_PROJECT || process.cwd(), "assets/seccheto-piante")
+const output = "public/seccheto/piante"
+const index = JSON.parse(await readFile(path.join(source, "piante.json"), "utf8"))
+await mkdir(output, { recursive: true })
+
+// The survey writes one rectangle per row run of 20 cm cells. Rows with the same
+// run stack into one rectangle, which keeps the outlines a few hundred bytes.
+function merge(outline) {
+  const runs = [...outline.matchAll(/M([\d.]+) ([\d.]+)h([\d.]+)v([\d.]+)h-[\d.]+z/g)]
+    .map(m => ({ x: +m[1], y: +m[2], w: +m[3], h: +m[4] }))
+    .sort((a, b) => a.x - b.x || a.w - b.w || a.y - b.y)
+  const out = []
+  for (const r of runs) {
+    const last = out.at(-1)
+    if (last && last.x === r.x && last.w === r.w && Math.abs(last.y + last.h - r.y) < .05) last.h += r.h
+    else out.push({ ...r })
+  }
+  return out.map(r => `M${r.x} ${r.y.toFixed(1)}h${r.w}v${r.h.toFixed(1)}h-${r.w}z`).join("")
+}
+
+const plans = {}
+for (const [key, plan] of Object.entries(index)) {
+  for (const light of ["giorno", "sera"]) {
+    const png = path.join(source, `${key}-${light}.png`)
+    const meta = await sharp(png).metadata()
+    assert.equal(meta.width, meta.height, png)
+    await sharp(png).webp({ quality: 82, effort: 5 }).toFile(path.join(output, `${key}-${light}.webp`))
+    await sharp(png).resize(1000).webp({ quality: 80, effort: 5 }).toFile(path.join(output, `${key}-${light}-1000.webp`))
+  }
+  plans[key] = {
+    home: plan.home, floor: plan.floor, level: plan.level, side: plan.side, angle: plan.angle,
+    rooms: plan.rooms.map(({ id, kind, area, label, outline, contains, chapters }) =>
+      ({ id, kind, area, label, outline: merge(outline), contains, chapters })),
+    spots: plan.spots,
+  }
+  console.log("PIANTA", key, plan.rooms.length, "vani", plan.spots.length, "pose")
+}
+await writeFile("lib/seccheto-plans.json", JSON.stringify(plans) + "\n")
+console.log("SCRITTO lib/seccheto-plans.json", (JSON.stringify(plans).length / 1024).toFixed(1), "KB")

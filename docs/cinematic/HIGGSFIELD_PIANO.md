@@ -34,6 +34,20 @@ Il sito continua a guidare tutto con una sola coordinata di scroll. Le clip appr
 5. **Transizione.** Video da fotogramma iniziale e finale dalla facciata (posa 73) alla pianta del piano terra, con il tetto che si apre. Un secondo video dal piano terra al primo piano.
 6. **Interazione nel sito.** Sulla pianta ogni stanza è un'area selezionabile, da tastiera e al tocco, che porta la camera alla posa interna di quella stanza. Le aree si proiettano dalle coordinate del rilievo, non dall'immagine.
 
+### Stato al 16 dicembre: pronto per il ritocco
+
+I passi 1, 3 e 6 sono fatti in Blender e nel sito; mancano il 2 (arredo completo di E e delle stanze senza mobili) e i passi 4–5, che sono il lavoro Higgsfield.
+
+| Sorgente per Higgsfield | Dove | Cosa diventa |
+|---|---|---|
+| Pianta dall'alto, giorno, 1600 px | `assets/seccheto-piante/{D,E}-{terra,primo}-giorno.png` | Ritocco con il prompt «Pianta», stessa inquadratura. Si sostituisce in `public/seccheto/piante/` rilanciando `pack-seccheto-plans.mjs` |
+| Pianta dall'alto, sera, faretti accesi | `assets/seccheto-piante/{D,E}-{terra,primo}-sera.png` | Stesso ritocco con «warm evening, recessed lights on, dusk outside». Il cursore giorno/sera del sito fonde le due immagini |
+| Contorni, superfici e punti di vista | `assets/seccheto-piante/piante.json` → `lib/seccheto-plans.json` | Restano validi finché il ritocco non sposta muri o inquadratura: il controllo al 50% di opacità è obbligatorio |
+| Vista 360° di ogni stanza | `public/seccheto/visita/{D,E}-{n}-360.jpg` | Ritocco equirettangolare o rigenerazione da Higgsfield con la stessa posa; la bussola usa l'orientamento della posa nel JSON |
+| Facciata dell'arrivo | `public/seccheto/visita/facciata-{d,e}[-verticale].jpg` | Prompt «Fotogramma esterno», luce del tramonto come nella reference |
+
+Stanze senza arredo nel modello: tutte quelle diverse da soggiorno e camera di D e soggiorno di E. Le destinazioni «indicative» del sito (cucina, bagno, seconda camera) sono dedotte dalla superficie e vanno confermate dallo studio prima di arredarle.
+
 ## Impostazioni e prompt
 
 Prima di ogni generazione: `higgsfield generate cost <modello> ...` con gli stessi parametri. Ogni risultato si salva in `assets/higgsfield/<fase>/`, con un file `.txt` accanto che indica sorgente, modello, prompt, costo e data.

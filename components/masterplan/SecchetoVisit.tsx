@@ -6,11 +6,11 @@ import { type CSSProperties, useRef, useState, useSyncExternalStore } from "reac
 
 import { useMotionPreference } from "@/components/motion/use-motion-preference"
 import { coastTiming, panoramaFor, shot, visitFor } from "@/lib/seccheto"
+import { planHomeEvent } from "@/lib/seccheto-plans"
 import { SecchetoCanvas } from "./SecchetoCanvas"
 import { SecchetoCoast } from "./SecchetoCoast"
 import { SecchetoReel, useSecchetoReel } from "./SecchetoReel"
 import { SecchetoLoader } from "./SecchetoLoader"
-import { SecchetoModel } from "./SecchetoModel"
 import { SecchetoPov } from "./SecchetoPov"
 import { useSecchetoJourney } from "./use-seccheto-journey"
 import styles from "./seccheto.module.css"
@@ -30,7 +30,6 @@ export function SecchetoVisit() {
   const { track, stage, position, building, select, go } = useSecchetoJourney(reduced)
   const [ready, setReady] = useState(false)
   const [pano, setPano] = useState<ReturnType<typeof panoramaFor>>()
-  const [model, setModel] = useState(false)
   const [showBlender, setShowBlender] = useState(true)
   const [percent, setPercent] = useState(0)
   const [attempt, setAttempt] = useState(0)
@@ -60,6 +59,7 @@ export function SecchetoVisit() {
   const dissolve = Math.min(1, Math.max(0, (position - timing.dissolveStart) / (timing.videoStart - timing.dissolveStart)))
   const sceneOpacity = 1 - dissolve * dissolve * (3 - 2 * dissolve)
   const coastProgress = Math.min(1, Math.max(0, (position - timing.dissolveStart) / (timing.end - timing.dissolveStart)))
+  const toPlans = () => window.dispatchEvent(new CustomEvent(planHomeEvent, { detail: building }))
   async function expand() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -121,8 +121,8 @@ export function SecchetoVisit() {
             </div>
             {panorama && <button className={styles.panorama} onClick={() => setPano(panorama)}
               aria-label={`Guarda a 360° · ${chapter.title}`}><Rotate3D size={18}/> <span>Guarda a</span>360°</button>}
-            {index === last ? <a className={styles.cta} href="#manifesto">
-              Scopri il progetto <ArrowDown size={16}/></a>
+            {index === last ? <a className={styles.cta} href="#piante" onClick={toPlans}>
+              Entra nelle piante <ArrowDown size={16}/></a>
               : <button className={styles.cta} onClick={() => go(index + 1)}>
                 <span className={index > 0 ? styles.nextInterior : undefined}>
                 {index === 0 ? "Inizia la visita" : index === 1 ? "Vai al terrazzo" : index === 2 ? "Entra in soggiorno" : "Continua"}</span> <ArrowRight size={16}/>
@@ -139,13 +139,12 @@ export function SecchetoVisit() {
             onChange={event => go(Number(event.target.value))}>
             {visit.map((item, i) => <option key={item.label} value={i}>{item.label}</option>)}
           </select>
-          <button className={styles.map} onClick={() => setModel(true)}>Modello 3D ↗</button>
+          <a className={styles.map} href="#piante" onClick={toPlans}>Piante ↓</a>
         </div>
       </div>
       {cinematic && <SecchetoLoader key={"loader-"+attempt} percent={percent} skip={() => setStaticTour(true)}
         retry={() => { setPercent(0); setAttempt(value => value + 1) }} />}
     </div>
     {pano && <SecchetoPov {...pano} onClose={() => setPano(undefined)} />}
-    {model && <SecchetoModel initial={building} onClose={() => setModel(false)} />}
   </section>
 }

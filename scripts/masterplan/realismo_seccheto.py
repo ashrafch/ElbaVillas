@@ -210,4 +210,5 @@ def main():
               "esposizione", round(scene.view_settings.exposure, 2), flush=True)
 
 
-main()
+if __name__ == "__main__":  # piante_seccheto.py imports photographic()
+    main()
