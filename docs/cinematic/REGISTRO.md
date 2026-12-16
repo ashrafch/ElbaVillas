@@ -4,6 +4,13 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 
 ## 16 dicembre 2026
 
+### Pubblicazione in produzione
+
+- **Prima.** La produzione (`main`, deployment `dpl_4KUEL4ewukRvQooVBYNfP5hz3rZb`, commit `97e87da`) aveva lo scroll Seccheto in Cycles senza la hero fotografica e senza la sezione piante.
+- **Cambia.** Su richiesta, `main` è portato a `043e634` in fast-forward dal branch `codex/higgsfield-studio`, senza commit di merge. Entrano 15 commit: il flusso Higgsfield documentato, il passaggio realistico in Blender delle stanze D ed E, la hero ad alta densità con caricamento progressivo, la sezione piante (arredo, facciata al tramonto, volo di camera, pianta).
+- **Perché.** Mostrare l'esperienza completa al cliente su un indirizzo stabile, prima di proseguire lo sviluppo.
+- **Dove.** https://elba-villas.vercel.app, deployment `dpl_9aWniUws8qdK6cnvgReoZPk4c8tn`. Verifiche sulla produzione: `assets/qa/plans.mjs` a 1440 e 390 px (D ed E, andata e ritorno, nessun errore) e `verify-seccheto-routes` desktop/verticale D (14 pose) ed E (12). Per tornare indietro: in Vercel, «Instant Rollback» sul deployment `dpl_4KUEL4ewukRvQooVBYNfP5hz3rZb`.
+
 ### Un solo piano sequenza: facciata, volo di camera, pianta
 
 - **Prima.** Commit `9ef09e1`: facciata di giorno con schede dei piani separate. Scelto un piano si vedeva uno spaccato a 50° in dissolvenza, poi la pianta si inclinava con un effetto CSS. Erano tre immagini diverse, con inquadrature e luci diverse.
