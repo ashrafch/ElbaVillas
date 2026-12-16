@@ -11,7 +11,8 @@ studio left empty get the proposed furniture of arredo_stanze.py
 Two lights per floor: "giorno" keeps the studio's afternoon sun; "sera" lowers
 and warms the sun, darkens the sky and lights each surveyed room with downlights.
 
-Writes assets/seccheto-piante/<home>-<floor>-<light>.png and piante.json: the
+Writes assets/seccheto-piante/<home>-<floor>-<light>.png (and, with --spaccato,
+<home>-<floor>-<light>-spaccato.png, the cut home from the facade side) and piante.json: the
 frame of every plan, the rooms surveyed by rilievo_piante.py (outline, area,
 contents) and the visit poses on that floor with their heading.
 """
@@ -149,6 +150,25 @@ def camera(scene, grid, angle, floor):
     return cam
 
 
+def cutaway(scene, grid, floor):
+    """Perspective camera from the facade side, 50° above the horizon, on the cut home.
+
+    The site cross-fades the facade into this view, then tilts the plan from the
+    same side down to the top view: the camera stands on the plan's bottom edge
+    (-v), the side the facade photographs are taken from.
+    """
+    pitch = math.radians(50)
+    look = grid.v * math.cos(pitch) - Vector((0, 0, math.sin(pitch)))
+    target = Vector((grid.centre.x, grid.centre.y, floor + .6))
+    data = bpy.data.cameras.new("Spaccato")
+    data.lens, data.sensor_width, data.sensor_fit = 30, 36, "HORIZONTAL"
+    cam = bpy.data.objects.new("Spaccato", data)
+    cam.location = target - look.normalized() * grid.side * 1.2
+    cam.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()
+    scene.collection.objects.link(cam)
+    return cam
+
+
 def render(scene, target):
     start = time.monotonic()
     scene.render.filepath = str(target.with_suffix(".tmp.png"))
@@ -166,6 +186,8 @@ def main():
     parser.add_argument("--day-exposure", type=float, default=.55)
     parser.add_argument("--out", default="")
     parser.add_argument("--survey-only", action="store_true")
+    parser.add_argument("--spaccato", action="store_true", help="also render the cutaway from the facade side")
+    parser.add_argument("--solo-spaccato", action="store_true", help="render only the cutaways")
     parser.add_argument("--senza-arredo", dest="arredo", action="store_false",
                         help="render only the studio's furniture")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -265,8 +287,17 @@ def main():
                 for lamp in lamps:
                     lamp.hide_render = light != "sera"
                 scene.view_settings.exposure = sky + (args.day_exposure if light == "giorno" else 1.)
-                seconds = render(scene, folder / f"{key}-{light}.png")
-                print("PIANTA", key, light, seconds, "faretti", len(lamps), flush=True)
+                if not args.solo_spaccato:
+                    seconds = render(scene, folder / f"{key}-{light}.png")
+                    print("PIANTA", key, light, seconds, "faretti", len(lamps), flush=True)
+                if args.spaccato or args.solo_spaccato:
+                    side = bpy.data.objects.get("Spaccato") or cutaway(scene, grid, floor)
+                    scene.camera = side
+                    scene.render.resolution_x, scene.render.resolution_y = 1680, 900
+                    seconds = render(scene, folder / f"{key}-{light}-spaccato.png")
+                    print("SPACCATO", key, light, seconds, flush=True)
+                    scene.camera = cam
+                    scene.render.resolution_x = scene.render.resolution_y = args.size
                 for ob, energy, colour in suns:
                     ob.data.energy, ob.data.color = energy, colour
                 for node, strength in backgrounds:
@@ -276,6 +307,8 @@ def main():
             for lamp in lamps:
                 bpy.data.objects.remove(lamp)
             bpy.data.objects.remove(cam)
+            if bpy.data.objects.get("Spaccato"):
+                bpy.data.objects.remove(bpy.data.objects["Spaccato"])
 
 
 if __name__ == "__main__":

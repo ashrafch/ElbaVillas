@@ -1,6 +1,6 @@
 // Packs the plans rendered by piante_seccheto.py for the site.
 // ELBA_STUDIO_PROJECT=<checkout with assets/> node scripts/masterplan/pack-seccheto-plans.mjs
-// Writes public/seccheto/piante/<home>-<floor>-<light>[-1000].webp and lib/seccheto-plans.json.
+// Writes public/seccheto/piante/<home>-<floor>-<light>[-1000|-spaccato|-spaccato-800].webp and lib/seccheto-plans.json.
 import assert from "node:assert/strict"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
@@ -34,6 +34,10 @@ for (const [key, plan] of Object.entries(index)) {
     assert.equal(meta.width, meta.height, png)
     await sharp(png).webp({ quality: 82, effort: 5 }).toFile(path.join(output, `${key}-${light}.webp`))
     await sharp(png).resize(1000).webp({ quality: 80, effort: 5 }).toFile(path.join(output, `${key}-${light}-1000.webp`))
+    // The cut home from the facade side, shown between the facade and the plan.
+    const side = path.join(source, `${key}-${light}-spaccato.png`)
+    await sharp(side).webp({ quality: 78, effort: 5 }).toFile(path.join(output, `${key}-${light}-spaccato.webp`))
+    await sharp(side).resize(800).webp({ quality: 76, effort: 5 }).toFile(path.join(output, `${key}-${light}-spaccato-800.webp`))
   }
   plans[key] = {
     home: plan.home, floor: plan.floor, level: plan.level, side: plan.side, angle: plan.angle,

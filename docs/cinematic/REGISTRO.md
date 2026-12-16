@@ -4,6 +4,18 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 
 ## 16 dicembre 2026
 
+### Piante immersive: dalla facciata alla pianta
+
+- **Prima.** La sezione `#piante` si apriva sul piano terra, dentro una cornice con margini. La facciata era una scheda «Arrivo» alla pari dei piani. Passare da una vista all'altra era una dissolvenza di 0,75 s.
+- **Cambia.** La sezione è un percorso a tutto schermo che ricalca la reference `references/floor-plans-reference.mp4`:
+  1. **Facciata.** Si parte dalla facciata della casa a tutto schermo, con un lento avvicinamento. Sopra ci sono il titolo «Esplora la casa tipo D», la scelta della villa (D / E, con dissolvenza tra le due facciate), le schede dei due piani con superficie, ambienti e anteprima, e la striscia delle stanze a 360°.
+  2. **Spaccato.** Scelto un piano, la camera entra nella facciata e la casa appare tagliata a quel piano, vista dallo stesso lato con un angolo di 50° (1,15 s).
+  3. **Pianta.** Lo spaccato si sfuoca sullo sfondo e la pianta scende dall'inclinazione di 46° alla vista dall'alto. Poi compaiono stanze, numeri, lista e cursore della luce. Tra piano terra e primo piano, o tra D ed E, la pianta cambia con una dissolvenza breve. «Facciata» rifà il percorso al contrario: la pianta si rialza nello spaccato e lo spaccato torna facciata (0,7 s).
+  Il cursore giorno → sera fonde anche lo spaccato sullo sfondo. Con «riduci movimento» i passaggi sono istantanei. La hero porta alla facciata della casa che si stava guardando.
+- **Come.** `piante_seccheto.py --spaccato` (o `--solo-spaccato`) aggiunge una camera prospettica da 30 mm sul lato della facciata, inclinata di 50°, sulla casa tagliata a 1,25 m, con gli stessi arredi e la stessa luce delle piante. `pack-seccheto-plans.mjs` ne produce i WebP a 1680 e 800 px. Componenti: `PlanBackdrop.tsx` (strati a tutto schermo), `PlanFacade.tsx` (prende il posto di `PlanArrival.tsx`), `PlanExplorer.tsx` (scene facciata → spaccato → pianta).
+- **Esito.** 8 spaccati da 1680 × 900, 32 campioni, 68–74 s ciascuno; 510 KB nel sito (1680 e 800 px, giorno e sera). Build, tipi, lint, `validate-assets.mjs` e `verify-seccheto-routes.mjs` passano. `assets/qa/plans.mjs` ora parte dalla facciata: scelta della villa, scheda del piano → spaccato → pianta, poi case, piani, 360° e ritorno alla facciata, a 1440 × 900 e 390 × 844, senza errori.
+- **Dove.** Branch `codex/higgsfield-studio`. Spaccati originali in `assets/seccheto-piante/*-spaccato.png`, fuori da Git.
+
 ### Arredo proposto nelle stanze vuote delle piante
 
 - **Prima.** Nelle piante erano arredati solo il soggiorno e la camera di D e il soggiorno di E, cioè gli arredi dello studio. Le altre stanze erano pavimento vuoto con un nome dedotto dalla superficie.

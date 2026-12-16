@@ -3,7 +3,7 @@ import { panoramaFor, shot, visitFor } from "./seccheto"
 
 export type Home = "D" | "E"
 export type Floor = "terra" | "primo"
-export type View = "arrivo" | Floor
+export type View = "facciata" | Floor
 
 // The hero tells the explorer which type the visitor was looking at.
 export const planHomeEvent = "elba:seccheto-home"
@@ -33,6 +33,22 @@ export function planImage(home: Home, floor: Floor, light: "giorno" | "sera", sm
 
 export function facade(home: Home) {
   return shot(home === "D" ? "facciata-d" : "facciata-e")
+}
+
+/** The cut home from the facade side at 50°, the step between facade and plan. */
+export function cutaway(home: Home, floor: Floor, light: "giorno" | "sera", small = false) {
+  return `/seccheto/piante/${home}-${floor}-${light}-spaccato${small ? "-800" : ""}.webp`
+}
+
+/** Interior area and room names of each floor, for the floor cards on the facade. */
+export function summary(home: Home) {
+  const rooms = roomsOf(home)
+  return floors.map(({ id, label }) => {
+    const own = rooms.filter(r => r.floor === id && r.area > 0)
+    const inside = own.filter(r => !r.terrace)
+    const names = [...new Set(own.filter(r => r.name !== "Scala").map(r => r.name))]
+    return { id, label, area: Math.round(inside.reduce((sum, r) => sum + r.area, 0)), names }
+  })
 }
 
 // The studio's model has walls, slabs and staged furniture but no room names.

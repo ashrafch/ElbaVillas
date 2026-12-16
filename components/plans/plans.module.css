@@ -1,4 +1,5 @@
-.explorer { position: relative; display: flex; flex-direction: column; height: 100svh; min-height: 700px; background: #0d1714; color: #f7f1e7; }
+.explorer { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; height: 100svh; min-height: 700px; background: #0d1714; color: #f7f1e7; }
+.bar, .body { position: relative; z-index: 1; }
 .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 86px clamp(16px,4vw,56px) 14px; }
 .crumb h2 { font-family: var(--font-heading); font-size: clamp(28px,2.6vw,40px); font-weight: 500; line-height: 1; letter-spacing: -.02em; }
 .crumb p, .overline { margin-top: 6px; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: #e2c8a9; }
@@ -9,11 +10,18 @@
 .segment button[aria-pressed="true"] { background: #f7f1e7; color: #172522; }
 .book { justify-self: end; min-height: 40px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; background: #f7f1e7; color: #172522; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
 .body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: 24px; padding: 0 clamp(16px,4vw,56px) 24px; }
-.body[data-view="arrivo"] { grid-template-columns: minmax(0,1fr); }
+.body[data-view="facciata"] { grid-template-columns: minmax(0,1fr); }
 .canvas { position: relative; min-height: 0; display: grid; place-items: center; container-type: size; }
 
-.plan { position: relative; width: min(100cqw,100cqh); height: min(100cqw,100cqh); overflow: hidden; border-radius: 6px; background: #172522; box-shadow: 0 40px 120px #000000a8; animation: planIn .75s cubic-bezier(.2,.7,.2,1) both; }
-.plan img, .arrival img { object-fit: cover; }
+.plan { position: relative; width: min(100cqw,100cqh); height: min(100cqw,100cqh); overflow: hidden; border-radius: 6px; background: #172522; box-shadow: 0 40px 120px #000000a8; animation: planTilt 1.25s cubic-bezier(.16,.8,.24,1) both; transform-origin: 50% 60%; }
+.body[data-entry="swap"] .plan { animation: planSwap .8s cubic-bezier(.2,.7,.2,1) both; }
+.plan img, .backdrop img, .facade img { object-fit: cover; }
+.rooms, .spot { animation: fade .5s .85s both; }
+.body[data-entry="swap"] :is(.rooms, .spot) { animation-delay: .35s; }
+.list { animation: rise .7s .55s both; }
+.body[data-entry="swap"] .list { animation-delay: .1s; }
+.light { animation: rise .6s .8s both; }
+.explorer[data-scene="cut"] :is(.canvas, .list) { animation: planOut .6s cubic-bezier(.4,0,.2,1) forwards; pointer-events: none; }
 .evening { position: absolute; inset: 0; transition: opacity .15s linear; }
 .rooms { position: absolute; inset: 0; width: 100%; height: 100%; }
 .surround { fill: #050b0a; opacity: .5; transition: opacity .4s; pointer-events: none; }
@@ -33,7 +41,7 @@
 .previewText small { display: block; margin-top: 2px; font-size: 11px; opacity: .7; }
 .previewText em { display: block; margin-top: 8px; font-size: 9px; font-style: normal; letter-spacing: .16em; text-transform: uppercase; color: #e2c8a9; }
 
-.light { position: absolute; left: 50%; bottom: 18px; z-index: 4; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid #ffffff24; border-radius: 999px; background: #0d1714d9; backdrop-filter: blur(10px); }
+.light { position: absolute; left: 50%; bottom: 18px; z-index: 4; translate: -50% 0; display: flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid #ffffff24; border-radius: 999px; background: #0d1714d9; backdrop-filter: blur(10px); }
 .light input { width: min(200px,40vw); accent-color: #e2c8a9; }
 
 .list { min-height: 0; overflow: auto; padding: 18px; border: 1px solid #ffffff14; border-radius: 10px; background: #ffffff07; }
@@ -45,15 +53,50 @@
 .area { font-size: 12px; opacity: .7; }
 .note { font-size: 11px; line-height: 1.55; opacity: .55; }
 
-.arrival { position: absolute; inset: 0; overflow: hidden; border-radius: 6px; animation: planIn .75s cubic-bezier(.2,.7,.2,1) both; }
-.arrivalShade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 38%, #0d1714d9 88%); }
-.arrivalBody { position: absolute; inset: auto 0 0; padding: 24px clamp(16px,3vw,40px); }
-.arrivalTitle { margin-top: 6px; font-family: var(--font-heading); font-size: clamp(36px,4.4vw,62px); line-height: .95; }
-.enter { display: inline-flex; align-items: center; gap: 10px; min-height: 42px; margin-top: 16px; padding: 0 18px; border-radius: 999px; background: #f7f1e7; color: #172522; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
-.strip { display: flex; gap: 10px; margin: 18px 0 0; padding: 0 0 4px; overflow-x: auto; list-style: none; }
-.strip button { display: flex; align-items: center; gap: 10px; min-width: 220px; padding: 6px; border: 1px solid #ffffff24; border-radius: 10px; background: #0d1714cc; text-align: left; font-size: 14px; }
+/* Full-bleed layers: facade, then the home cut open, then a blurred backdrop to the plan. */
+.backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.facadeLayer, .cutLayer { position: absolute; inset: 0; opacity: 0; will-change: opacity, transform, filter; }
+.facadeLayer { transform: scale(1.04); transition: opacity 1.2s cubic-bezier(.4,0,.2,1), transform 1.6s cubic-bezier(.3,.6,.2,1); }
+.facadeLayer picture { position: absolute; inset: 0; animation: drift 26s ease-in-out infinite alternate; }
+.explorer[data-scene="facade"] .facadeLayer[data-shown="true"] { opacity: 1; transform: none; }
+.explorer:not([data-scene="facade"]) .facadeLayer[data-shown="true"] { transform: scale(1.22) translateY(-3%); transition-duration: .9s, 1.3s; }
+.cutLayer { transform: scale(1.12); filter: blur(10px); transition: opacity .9s cubic-bezier(.4,0,.2,1), transform 1.4s cubic-bezier(.2,.7,.2,1), filter 1s; }
+.explorer[data-scene="cut"] .cutLayer[data-shown="true"] { opacity: 1; transform: none; filter: none; transition-delay: .15s; }
+.explorer[data-scene="plan"] .cutLayer[data-shown="true"] { opacity: .3; transform: scale(1.35); filter: blur(26px) saturate(.8); }
+.veil { position: absolute; inset: 0; background: linear-gradient(180deg, #0d1714e0 0, #0d171400 30%, #0d171400 45%, #0d1714f0 92%); transition: background-color .9s; }
+.explorer[data-scene="cut"] .veil { background-image: linear-gradient(180deg, #0d1714b0 0, #0d171400 26%); }
+.explorer[data-scene="plan"] .veil { background-color: #0d1714a8; background-image: none; }
+
+.facade { display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: 1fr auto; align-items: end; gap: 22px 32px; height: 100%; transition: opacity .45s, transform .6s cubic-bezier(.4,0,.2,1); }
+.facade[inert] { opacity: 0; transform: translateY(14px); }
+.facadeHead > * { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; }
+.facadeHead > :nth-child(2) { animation-delay: .08s; } .facadeHead > :nth-child(3) { animation-delay: .16s; } .facadeHead > :nth-child(4) { animation-delay: .24s; }
+.facadeTitle { margin-top: 8px; font-family: var(--font-heading); font-size: clamp(42px,5.4vw,84px); font-weight: 500; line-height: .92; letter-spacing: -.025em; text-shadow: 0 2px 30px #0008; }
+.facadeTitle em { font-style: italic; color: #e2c8a9; }
+.facadeMeta { margin-top: 12px; font-size: 13px; opacity: .8; }
+.villas { display: flex; gap: 8px; margin-top: 18px; }
+.villas button { min-height: 40px; padding: 0 18px; border: 1px solid #f7f1e759; border-radius: 999px; background: #0d171466; backdrop-filter: blur(8px); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; transition: background .3s, color .3s, border-color .3s; }
+.villas button:hover { border-color: #f7f1e7; }
+.villas button[aria-pressed="true"] { background: #f7f1e7; border-color: #f7f1e7; color: #172522; }
+.floorCards { display: grid; grid-template-columns: repeat(2, 300px); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.floorCards li { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; }
+.floorCards button { width: 100%; display: grid; grid-template-columns: 1fr; overflow: hidden; border: 1px solid #f7f1e733; border-radius: 12px; background: #0d1714b8; backdrop-filter: blur(12px); text-align: left; transition: border-color .3s, transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s; }
+.floorCards button:hover, .floorCards button:focus-visible { border-color: #e2c8a9; transform: translateY(-4px); box-shadow: 0 24px 60px #0009; }
+.floorCards button > svg { position: absolute; right: 14px; bottom: 16px; color: #e2c8a9; transition: transform .3s; }
+.floorCards button:hover > svg { transform: translateX(4px); }
+.floorCards button { position: relative; }
+.floorThumb { position: relative; display: block; aspect-ratio: 28/15; overflow: hidden; }
+.floorThumb img { transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+.floorCards button:hover .floorThumb img { transform: scale(1.06); }
+.floorText { display: block; padding: 12px 40px 14px 14px; }
+.floorText small { display: block; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #e2c8a9; }
+.floorText strong { display: block; margin-top: 4px; font-family: var(--font-heading); font-size: 26px; font-weight: 500; line-height: 1; }
+.floorText > span { display: block; margin-top: 6px; overflow: hidden; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; opacity: .72; }
+.facade .strip { grid-column: 1 / -1; margin: 0; animation: rise .8s .45s cubic-bezier(.2,.7,.2,1) both; }
+.strip { display: flex; gap: 10px; margin: 18px 0 0; scrollbar-width: none; padding: 0 0 4px; overflow-x: auto; list-style: none; }
+.strip button { display: flex; align-items: center; gap: 10px; min-width: 200px; padding: 5px 12px 5px 5px; border: 1px solid #ffffff24; border-radius: 10px; background: #0d1714a6; backdrop-filter: blur(10px); text-align: left; font-size: 13px; white-space: nowrap; transition: border-color .3s; }
 .strip button:hover, .strip button:focus-visible { border-color: #e2c8a9; }
-.strip .thumb { width: 74px; }
+.strip .thumb { width: 64px; }
 .strip small { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
 
 .panorama { width: min(1120px,94vw); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; background: transparent; color: #f7f1e7; }
@@ -78,7 +121,12 @@
 .steps { display: flex; gap: 8px; }
 .steps button { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #ffffff38; border-radius: 50%; background: #0d1714c7; }
 
-@keyframes planIn { from { opacity: 0; transform: scale(1.035) translateY(-1.2%); } to { opacity: 1; transform: none; } }
+/* The plan comes down from the 50° cutaway to the top view; leaving, it tips back into it. */
+@keyframes planTilt { from { opacity: 0; transform: perspective(1400px) rotateX(46deg) scale(1.32) translateY(4%); filter: blur(6px); } 45% { opacity: 1; filter: none; } to { opacity: 1; transform: none; } }
+@keyframes planSwap { from { opacity: 0; transform: scale(1.045); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes planOut { to { opacity: 0; transform: perspective(1400px) rotateX(40deg) scale(1.2); } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.06) translate(-1%, -.6%); } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ring { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
 
@@ -87,13 +135,23 @@
   .bar { grid-template-columns: 1fr; padding-top: 82px; }
   .controls { justify-content: flex-start; }
   .book { display: none; }
-  .body, .body[data-view="arrivo"] { grid-template-columns: 1fr; }
+  .body, .body[data-view="facciata"] { grid-template-columns: 1fr; }
+  .explorer[data-scene="facade"] { min-height: 100svh; }
+  .facade { grid-template-columns: 1fr; grid-template-rows: 1fr auto auto; gap: 14px; }
+  .facadeTitle { font-size: 40px; }
+  .villas { margin-top: 12px; }
+  .villas button { min-height: 36px; padding: 0 14px; }
+  .floorCards { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .floorThumb { aspect-ratio: 2/1; }
+  .floorText { padding: 10px 30px 12px 10px; }
+  .floorText strong { font-size: 21px; }
+  .floorText > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .floorCards button > svg { right: 10px; bottom: 12px; }
   .segment button { min-height: 32px; padding: 0 10px; font-size: 10px; letter-spacing: .1em; white-space: nowrap; }
   /* The light slider sits under the plan, clear of the porch and loggia points. */
   .canvas { height: calc(min(100vw - 32px, 62svh) + 64px); place-items: start center; }
   .plan { width: min(100cqw, 100cqh - 64px); height: min(100cqw, 100cqh - 64px); }
   .light { bottom: 0; }
-  .body[data-view="arrivo"] .canvas { height: 72svh; }
   .list { max-height: none; }
   .preview { width: 220px; }
   .panoramaCard { aspect-ratio: 3/4; }
@@ -101,6 +159,7 @@
   .panoramaFoot p { order: 3; flex-basis: 100%; text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .plan, .arrival, .preview, .panoramaCard { animation: none; }
+  .plan, .preview, .panoramaCard, .rooms, .spot, .list, .light, .facadeHead > *, .floorCards li, .facade .strip, .facadeLayer picture { animation: none !important; }
+  .facadeLayer, .cutLayer, .facade { transition: none !important; }
   .spot[data-view="true"]::after { animation: none; }
 }

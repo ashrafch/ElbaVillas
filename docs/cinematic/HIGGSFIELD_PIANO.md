@@ -45,6 +45,7 @@ I passi 1, 2, 3 e 6 sono fatti in Blender e nel sito: le stanze senza mobili han
 | Contorni, superfici e punti di vista | `assets/seccheto-piante/piante.json` → `lib/seccheto-plans.json` | Restano validi finché il ritocco non sposta muri o inquadratura: il controllo al 50% di opacità è obbligatorio |
 | Vista 360° di ogni stanza | `public/seccheto/visita/{D,E}-{n}-360.jpg` | Ritocco equirettangolare o rigenerazione da Higgsfield con la stessa posa; la bussola usa l'orientamento della posa nel JSON |
 | Facciata dell'arrivo | `public/seccheto/visita/facciata-{d,e}[-verticale].jpg` | Prompt «Fotogramma esterno», luce del tramonto come nella reference |
+| Spaccato a 50° dal lato della facciata, giorno e sera | `assets/seccheto-piante/{D,E}-{terra,primo}-{giorno,sera}-spaccato.png` | Ritocco come la pianta. Con `kling_o3_flf` facciata → spaccato e spaccato → pianta diventano due video veri da 5 s, che possono sostituire le transizioni CSS del sito |
 
 Arredi dello studio: soggiorno e camera di D, soggiorno di E. Tutti gli altri sono proposti e le destinazioni «indicative» del sito (cucina, bagno, seconda camera) vanno confermate dallo studio. Il ritocco deve conservare posizione e ingombro di ogni pezzo; armadi e dispensa nel render sono alti 1,2 m solo per la lettura della pianta.
 
