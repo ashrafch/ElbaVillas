@@ -14,7 +14,8 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 - **Come.** Ogni pezzo poggia su un muro pieno misurato con raggi a 0,5 m e 1 m dal pavimento, mai su una vetrata o un vano porta. Restano liberi 80 cm davanti a ogni porta, lo spazio d'uso di ogni pezzo (60–90 cm) e 50 cm intorno alle pose della visita; dopo ogni pezzo tutte le porte della stanza devono ancora collegarsi. Se un pezzo non entra si prova la misura più piccola o un altro ordine, altrimenti resta fuori e il log lo dice. Armadi e dispensa sono modellati alti 1,2 m, sotto il taglio della pianta: a 2,3 m il taglio li apriva e l'interno buio sembrava un muro.
 - **Nel sito.** Gli oggetti si chiamano «Arredo proposto · cucina / bagno / camera»; `piante.json` riporta la destinazione e il sito la mostra come «indicativa». Gli arredi dello studio non vengono toccati.
 - **Limiti.** Le viste a 360° e lo scroll della hero non hanno ancora questi arredi: si allineano quando si rifanno con Higgsfield o con un nuovo render. Destinazioni e arredi vanno confermati dallo studio.
-- **Dove.** Branch `codex/higgsfield-studio`. Senza arredo proposto: `piante_seccheto.py -- --senza-arredo`.
+- **Esito.** Arredate 9 stanze: cucine D ed E (piano di lavoro 3,2 m, dispensa, tavolo da 4), camere al primo piano di D ed E (letto con comodini, armadio 1,2 m), 5 bagni (nel bagno da 3,6 m² di E entrano doccia e WC, non il lavabo). Le stanze strette ricevono un faretto anche di sera. Peso delle piante nel sito 760 KB. Build, tipi, lint, `validate-assets.mjs`, `verify-seccheto-routes.mjs` e `assets/qa/plans.mjs` passano, in locale e sulla Preview `dpl_BydxZL1mmXHdT3Nyd3ddredxYjaV`.
+- **Dove.** Branch `codex/higgsfield-studio`, commit `09570de`. Senza arredo proposto: `piante_seccheto.py -- --senza-arredo`.
 
 ### Esplorazione delle piante dopo la hero
 
