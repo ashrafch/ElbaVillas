@@ -19,6 +19,10 @@ const number = f => String(f).padStart(4,"0")+".png"
 const masters = process.env.ELBA_ROUTE_MASTERS || path.join(root,"master-{k}-6")
 const source = (k,f) => path.join(masters.replace("{k}",k),number(f))
 const master = { width: 840*routeDensity, height: 620*routeDensity }
+// The photographic masters keep a fine path-tracing grain that WebP pays for.
+// At double density the browser downscales it: q74 measures 38 KB a desktop
+// frame against 48.5 at q80, 0.9 dB PSNR apart (assets/qa/quality.mjs).
+const quality = routeDensity > 1 ? { webp: 74, jpeg: 86 } : { webp: 86, jpeg: 92 }
 
 async function sheet(plate,chunk,format,frames) {
   const name = studySheet(plate,format,chunk)
@@ -32,7 +36,7 @@ async function sheet(plate,chunk,format,frames) {
       assert.equal(meta.width,master.width,file.path)
       assert.equal(meta.height,master.height,file.path)
       return sample.extract({left:(master.width-width)/2,top:(master.height-height)/2,width,height})
-        .removeAlpha().webp({quality:86,effort:4,smartSubsample:true}).toBuffer()
+        .removeAlpha().webp({quality:quality.webp,effort:4,smartSubsample:true}).toBuffer()
     }))
     await writeFile(target+".tmp",Buffer.concat(poses))
     await rename(target+".tmp",target)
@@ -87,7 +91,7 @@ if (install) {
         const dest = "public/seccheto/visita/"+file+suffix+".jpg"
         const d = routeDensity
         const gate = portrait?{width:456*d,height:620*d,top:0,left:192*d}:{width:840*d,height:450*d,top:85*d,left:0}
-        await sharp(still).extract(gate).jpeg({quality:92}).toFile(dest)
+        await sharp(still).extract(gate).jpeg({quality:quality.jpeg}).toFile(dest)
       }
     }
   }

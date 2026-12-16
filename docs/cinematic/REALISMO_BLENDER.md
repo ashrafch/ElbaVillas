@@ -83,7 +83,37 @@ Con `--dettagli soggiorno-D` lo stesso comando del primo passo aggiunge questi e
 
 A 16 campioni e risoluzione doppia, il denoiser tiene. Su otto pose consecutive (D 181–188), la variazione media tra un fotogramma e il successivo, misurata a 840 × 620, è 5,07 contro 4,85 della produzione. Su una parete piatta è 2,01 contro 2,06. Il film non sfarfalla più di prima.
 
-**Peso.** Un fotogramma desktop a risoluzione doppia pesa circa 29 KB in WebP q80, contro 14 KB a q86 a risoluzione semplice. I pacchetti dei percorsi passerebbero da circa 42 MB a circa 85 MB in tutto (desktop più verticale), e il browser ne scarica uno solo dei due formati.
+**Peso previsto.** Sulle pose di prova un fotogramma desktop a risoluzione doppia pesava circa 29 KB in WebP q80, contro 14 KB a q86 a risoluzione semplice.
+
+## Pubblicato nella hero · quarto passo
+
+**Render.** Dal 15 dicembre alle 16:10 al 16 dicembre alle 12:25 sulla CPU di sviluppo: percorso D in 11 h, percorso E in 9 h 15 min, compresi circa 15 minuti di sospensione del PC. Tutti i 967 master sono completi. Esterni 50–65 s a posa, interni 105–130 s.
+
+![Fotogrammi del render completo, D sopra ed E sotto](realismo/hero-hd-contatto.jpg)
+
+**Prima e dopo in pagina.** A sinistra il fotogramma pubblicato fino a ieri (840 × 620, ingrandito al doppio dal browser), a destra quello nuovo, alla stessa posa D 181. Tessuto del divano, battiscopa e venature del legno sono la differenza.
+
+![Soggiorno D: fotogramma pubblicato prima e dopo](realismo/hero-prima-dopo-hd.jpg)
+
+**Peso reale e qualità.** Il film completo pesa più del previsto, perché la grana fine del path tracing costa a WebP. Misura su sette pose (`assets/qa/quality.mjs`):
+
+| Qualità WebP | KB a fotogramma desktop | PSNR |
+|---|---|---|
+| q80 | 48,5 | 42,6 dB |
+| q74 | 38,0 | 41,7 dB |
+| q68 | 34,7 | 41,2 dB |
+
+Installato a q74: la differenza con q80 non si vede alle dimensioni di pagina e il film perde un quinto del peso. Totale 45,1 MB desktop e 34,9 MB verticale, contro 47,1 e 36,1 MB dei pacchetti precedenti (misurati sui file del repository): i vecchi master a 6 campioni avevano più rumore, che pesava quanto i pixel in più di adesso. I poster JPEG passano da q92 a q86.
+
+**Fluidità e apertura.** Con fotogrammi quattro volte più grandi la decodifica rallenta: lo scroll mostrava 36–41 pose su 60 con salti di 5. Il player ora decodifica fino a quattro pose avanti nella direzione di marcia, con quattro decodifiche in parallelo: si torna a 43–45 pose con salti di 3. All'apertura scarica tre fogli del percorso corrente e uno dell'altro, invece di tre per ciascuno.
+
+| Misura | Prima (840 × 620) | Dopo (1680 × 1240) |
+|---|---|---|
+| Apertura a 20 Mbps | 3,4 s | 3,4 s |
+| Apertura a 5 Mbps | — | 11,2 s |
+| Salto a metà percorso a 5 Mbps | 1,8 s | 2,6 s |
+| Pose mostrate su 60 (sei tacche di rotella) | 43 | 43–45 |
+| Salto massimo | 3 | 3 |
 
 ## Riprodurre
 
@@ -110,8 +140,7 @@ $scene = Join-Path $env:ELBA_STUDIO_PROJECT 'assets/seccheto-integrale/Seccheto-
 
 ## Prossimi passi, in ordine di effetto
 
-1. **Render completo D ed E.** 967 master. A 1680 × 1240 e 16 campioni sono circa 20–25 ore di CPU su questa macchina; a 840 × 620 circa 5 ore, ma senza guadagno di nitidezza. Il lavoro si può dividere tra più macchine passando gruppi di pose con `--frames`. [SheepIt](https://www.sheepit-renderfarm.com/) è gratuita in cambio di tempo di calcolo prestato; prima di usarla, verificare quale versione di Blender supporta.
-2. **Installazione.** Con master doppi, impostare `routeDensity = 2` in `lib/seccheto-study.ts` e lanciare `ELBA_ROUTE_MASTERS=<cartella>/{k} node scripts/masterplan/pack-seccheto-routes.mjs --install`. Il packer usa la cartella `web-x2`, separata da quella attuale.
-3. **Caricamento progressivo.** Con pacchetti più pesanti, scaricare prima i fogli intorno alla posizione corrente invece di attendere tutti i fogli.
-4. **Luce di finestra.** Con il portale attivo, provare a ridurre ancora le luci di riempimento.
-5. **Vegetazione fuori dalle finestre.** Le chiome viste dagli interni decidono quanto è credibile l'affaccio.
+1. **Panorami 360°.** Rigenerare i sei panorami con la stessa resa, così il passaggio dal film alla vista libera non cambia luce.
+2. **Luce di finestra.** Con il portale attivo, provare a ridurre ancora le luci di riempimento.
+3. **Vegetazione fuori dalle finestre.** Le chiome viste dagli interni decidono quanto è credibile l'affaccio.
+4. **Peso su rete mobile.** Se l'apertura a 5 Mbps (11 s) pesa sui visitatori da telefono, servire al formato verticale un film a densità 1,5.

@@ -2,6 +2,17 @@
 
 Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro. Le voci più recenti sono in alto. Lo stato tecnico dettagliato della visita resta in [STUDIO_FOTOGRAFICO.md](STUDIO_FOTOGRAFICO.md). Il metodo di resa è in [REALISMO_BLENDER.md](REALISMO_BLENDER.md), il progetto dell'esperienza finale in [HIGGSFIELD_PIANO.md](HIGGSFIELD_PIANO.md).
 
+## 16 dicembre 2026
+
+### Hero in alta definizione con la resa realistica
+
+- **Prima.** La hero mostrava i master di produzione: 840 × 620, 6 campioni, luce di riempimento finta, nessun dettaglio nelle stanze. Il browser li ingrandiva a tutto schermo. Il render realistico completo era in corso.
+- **Cambia.** Render finito il 16 dicembre alle 12:25: 967 master da 1680 × 1240, tutti completi, controllati a campione. `routeDensity = 2` in `lib/seccheto-study.ts`. I pacchetti sono rigenerati dai master `assets/seccheto-realismo/hd-{D,E}` in WebP q74 (prima q86). I 30 poster della visita sono in JPEG q86 (prima q92), e il poster aereo in `ds-previews/section-hero.html` è aggiornato. Il player decodifica fino a quattro pose avanti nella direzione di marcia (prima due) con quattro decodifiche in parallelo (prima tre). All'apertura scarica tre fogli del percorso corrente e uno dell'altro, invece di tre per ciascuno.
+- **Perché.** La nitidezza era il difetto segnalato. Con fotogrammi quattro volte più grandi, senza le modifiche al player lo scroll scendeva a 36–41 pose su 60 con salti di 5, e l'apertura a 20 Mbps saliva a 5,4 s.
+- **Esito.** Film desktop 45,1 MB, verticale 34,9 MB, contro 47,1 e 36,1 MB dei pacchetti precedenti misurati sui file del repository. Apertura a 20 Mbps in 3,4 s, a 5 Mbps in 11,2 s. Salto a metà percorso a 5 Mbps in 2,6 s. Scroll 43–45 pose su 60, salto massimo 3. `validate-assets.mjs`, build e `verify-seccheto-routes.mjs` su desktop e verticale per D ed E passano. Confronti e misure in [REALISMO_BLENDER.md](REALISMO_BLENDER.md#pubblicato-nella-hero--quarto-passo).
+- **Dove è il prima.** I pacchetti a densità 1 sono nel commit precedente su `codex/higgsfield-studio`; i master di produzione restano in `assets/seccheto-cycles/master-*-6`. Per tornare indietro: `routeDensity = 1` e `node scripts/masterplan/pack-seccheto-routes.mjs --install` senza `ELBA_ROUTE_MASTERS`.
+- **Nota.** La voce del 15 dicembre riporta 23,7 MB per il film desktop: era il numero di byte contato dal test di apertura sulla Preview di allora, non il peso dei file nel repository, che era già di 47,1 MB.
+
 ## 15 dicembre 2026
 
 ### Caricamento progressivo della hero e render completo in alta definizione

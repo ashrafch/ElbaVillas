@@ -7,8 +7,9 @@ export type Cursor = { plate: string; frame: number }
 
 // Keep compressed WebPs for both paths. Only the current frame and its neighbours
 // are expanded into bitmaps. Never mount a different renderer while decoding.
-// The visit opens once the first sheets of each path and the sheet under the
-// current position are in; the rest arrive behind it, nearest first.
+// The visit opens once the first three sheets of the current path, the first of
+// the other and the sheet under the current position are in; the rest arrive
+// behind it, nearest first.
 export function createReel(format: Format) {
   const sheets = Object.values(cycleRoutes).flatMap(plate =>
     Array.from({ length: Math.ceil(plate.last / plate.chunkSize) }, (_, i) => ({
@@ -24,6 +25,7 @@ export function createReel(format: Format) {
   const controller = new AbortController()
   const { signal } = controller
   let wanted = new Set<string>()
+  const decoders = 4
   let cursor: Cursor = { plate: sheets[0].plate.name, frame: 0 }
 
   function arrival(sheet: Sheet) {
@@ -94,7 +96,7 @@ export function createReel(format: Format) {
   function load(origin: Cursor, progress: (percent: number) => void, failed: (error: unknown) => void) {
     cursor = origin
     const opening = new Set(Object.values(cycleRoutes).flatMap(plate =>
-      sheets.filter(s => s.plate === plate).slice(0, 3)))
+      sheets.filter(s => s.plate === plate).slice(0, plate.name === origin.plate ? 3 : 1)))
     const here = sheetOf(origin)
     if (here) opening.add(here)
     urgent.push(...opening)
@@ -145,12 +147,12 @@ export function createReel(format: Format) {
       return arrival(sheet).promise.then(() => undefined)
     }
     // A long fling can cross dozens of frames in a second. Avoid a backlog.
-    if (pending.size >= 3 && !pending.has(names[0])) {
+    if (pending.size >= decoders && !pending.has(names[0])) {
       return Promise.race(pending.values()).then(() => undefined)
     }
     const current = decode(names[0])
     for (const name of names.slice(1)) {
-      if (pending.size < 3 && files.has(name)) void decode(name).catch(() => undefined)
+      if (pending.size < decoders && files.has(name)) void decode(name).catch(() => undefined)
     }
     return current
   }

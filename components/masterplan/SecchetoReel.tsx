@@ -93,7 +93,8 @@ export function SecchetoReel({ study, opacity, progress }: {
         requested = id
         const dir = frame < last ? -1 : 1
         last = frame
-        const adjacent = [frame, frame+dir, frame+2*dir, frame-dir]
+        // Double-density poses take longer to decode: look further along the travel.
+        const adjacent = [frame, frame+dir, frame+2*dir, frame+3*dir, frame+4*dir, frame-dir]
           .filter(i => i>=0 && i<plate.last)
           .map(i => plate.name + "/" + i)
         const loading = reel.focus(adjacent)
