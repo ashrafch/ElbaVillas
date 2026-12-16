@@ -4,6 +4,18 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 
 ## 16 dicembre 2026
 
+### Arredo proposto nelle stanze vuote delle piante
+
+- **Prima.** Nelle piante erano arredati solo il soggiorno e la camera di D e il soggiorno di E, cioè gli arredi dello studio. Le altre stanze erano pavimento vuoto con un nome dedotto dalla superficie.
+- **Cambia.** `scripts/masterplan/arredo_stanze.py` arreda, solo nei render delle piante, le stanze senza arredi e senza scala:
+  - cucina al piano terra: piano di lavoro in travertino con lavello e piano cottura, colonna dispensa, tavolo da 6, da 4 o compatto secondo lo spazio;
+  - camera al primo piano: letto matrimoniale con testiera, cuscini, plaid, tappeto, comodini con lampade, armadio;
+  - bagno sotto i 7 m²: doccia con vetro, WC, lavabo sospeso.
+- **Come.** Ogni pezzo poggia su un muro pieno misurato con raggi a 0,5 m e 1 m dal pavimento, mai su una vetrata o un vano porta. Restano liberi 80 cm davanti a ogni porta, lo spazio d'uso di ogni pezzo (60–90 cm) e 50 cm intorno alle pose della visita; dopo ogni pezzo tutte le porte della stanza devono ancora collegarsi. Se un pezzo non entra si prova la misura più piccola o un altro ordine, altrimenti resta fuori e il log lo dice. Armadi e dispensa sono modellati alti 1,2 m, sotto il taglio della pianta: a 2,3 m il taglio li apriva e l'interno buio sembrava un muro.
+- **Nel sito.** Gli oggetti si chiamano «Arredo proposto · cucina / bagno / camera»; `piante.json` riporta la destinazione e il sito la mostra come «indicativa». Gli arredi dello studio non vengono toccati.
+- **Limiti.** Le viste a 360° e lo scroll della hero non hanno ancora questi arredi: si allineano quando si rifanno con Higgsfield o con un nuovo render. Destinazioni e arredi vanno confermati dallo studio.
+- **Dove.** Branch `codex/higgsfield-studio`. Senza arredo proposto: `piante_seccheto.py -- --senza-arredo`.
+
 ### Esplorazione delle piante dopo la hero
 
 - **Prima.** Le piante non esistevano. Dalla hero si arrivava agli spazi solo con il pulsante «Modello 3D ↗», un modello GLB senza interni né stanze, e la visita finiva con «Scopri il progetto» verso il manifesto.

@@ -36,13 +36,17 @@ export function facade(home: Home) {
 }
 
 // The studio's model has walls, slabs and staged furniture but no room names.
-// Furniture and the visit decide a name; otherwise size and floor suggest one,
-// marked as indicative until the studio sends the numbered plan.
+// The studio's furniture and the visit decide a name. Other rooms carry the
+// furniture proposed by scripts/masterplan/arredo_stanze.py, chosen from size
+// and floor: they stay indicative until the studio sends the numbered plan.
 function naming(room: Survey, floor: Floor): [string, boolean] {
   if (room.kind === "terrazzo") return [floor === "terra" ? "Portico" : "Loggia", false]
   if (room.contains.includes("letto")) return ["Camera", false]
   if (room.contains.includes("divano")) return ["Soggiorno", false]
   if (room.contains.includes("scala")) return ["Scala", false]
+  if (room.contains.includes("cucina")) return ["Cucina", true]
+  if (room.contains.includes("bagno")) return ["Bagno", true]
+  if (room.contains.includes("camera")) return ["Camera", true]
   if (room.area < 7) return ["Bagno", true]
   if (room.area < 9) return ["Studio", true]
   return [floor === "terra" ? "Cucina" : "Camera", true]

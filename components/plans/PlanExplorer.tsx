@@ -81,7 +81,7 @@ export function PlanExplorer() {
             </button>
           </li>)}
         </ol>
-        <p className={styles.note}>Superfici rilevate dal modello 3D dello studio, al netto dei muri. Arredi e destinazioni indicativi.</p>
+        <p className={styles.note}>Superfici rilevate dal modello 3D dello studio, al netto dei muri. Negli ambienti «indicativa» arredo e destinazione sono una proposta, da confermare con lo studio.</p>
       </aside>}
     </div>
     {open && <PlanPanorama room={open} rooms={withViews} onClose={() => setOpen(undefined)} onMove={setOpen} />}

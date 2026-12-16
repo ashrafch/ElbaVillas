@@ -4,7 +4,9 @@ An orthographic camera looks straight down on one home, turned with its walls.
 Its clip start cuts the walls 1.25 m above the floor, like an architect's plan;
 whatever starts above the cut (upper slab, upper floor, roofs, canopies) leaves
 the render, so the sun reaches the rooms. The scene keeps the photographic pass
-of realismo_seccheto.py and the room details of dettagli_interni.py.
+of realismo_seccheto.py and the room details of dettagli_interni.py; rooms the
+studio left empty get the proposed furniture of arredo_stanze.py
+(--senza-arredo leaves them empty).
 
 Two lights per floor: "giorno" keeps the studio's afternoon sun; "sera" lowers
 and warms the sun, darkens the sky and lights each surveyed room with downlights.
@@ -31,6 +33,7 @@ from seccheto_route_look import route_look
 from dettagli_interni import ROOMS, ROUTE, detail
 from realismo_seccheto import POSES, photographic
 from rilievo_piante import CELL, Caster, Grid, centroid, outline, survey, wall_angle
+from arredo_stanze import furnish
 
 OUT = ROOT / "assets/seccheto-piante"
 HOMES = {
@@ -41,7 +44,10 @@ INSIDE = {"terra": "soggiorno", "primo": "piano"}
 CUT, HEIGHT, MARGIN, CHAPTER = 1.25, 60., 3.0, 72
 # Object name keys that tell what a room is for.
 CONTENTS = {"letto": ("letto",), "divano": ("divano", "soggiorno"), "tavolo": ("tavolo",),
-            "scala": ("vano_scala", "scala interna", "gradin")}
+            "scala": ("vano_scala", "scala interna", "gradin"),
+            # Furniture proposed by arredo_stanze.py: the site marks these purposes indicative.
+            "cucina": ("arredo proposto · cucina",), "bagno": ("arredo proposto · bagno",),
+            "camera": ("arredo proposto · camera",)}
 
 
 def poses(home):
@@ -103,11 +109,12 @@ def downlights(scene, grid, rooms, floor):
         if room["kind"] != "interno":
             continue
         step = max(1, int(1.8 / CELL))
-        for (i, j) in room["cells"]:
-            if i % step or j % step:
-                continue
-            if any((i + di, j + dj) not in room["cells"] for di in (-2, 2) for dj in (-2, 2)):
-                continue
+        spots = [(i, j) for (i, j) in room["cells"] if not (i % step or j % step)
+                 and all((i + di, j + dj) in room["cells"] for di in (-2, 2) for dj in (-2, 2))]
+        if not spots:  # a narrow bathroom misses the 1.8 m grid: one lamp in its middle
+            mid = sum((Vector(c) for c in room["cells"]), Vector((0, 0))) / len(room["cells"])
+            spots = [min(room["cells"], key=lambda c: (Vector(c) - mid).length)]
+        for (i, j) in spots:
             lamp = bpy.data.objects.new(data.name, data)
             lamp.location = grid.world(i, j, floor + 2.7)
             scene.collection.objects.link(lamp)
@@ -159,6 +166,8 @@ def main():
     parser.add_argument("--day-exposure", type=float, default=.55)
     parser.add_argument("--out", default="")
     parser.add_argument("--survey-only", action="store_true")
+    parser.add_argument("--senza-arredo", dest="arredo", action="store_false",
+                        help="render only the studio's furniture")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     scene = bpy.context.scene
     style(scene)
@@ -201,6 +210,12 @@ def main():
             rooms = [{**r, "cells": {(i - i0, j - j0) for i, j in r["cells"]
                                      if 0 <= i - i0 < grid.n and 0 <= j - j0 < grid.n}} for r in surveyed[name]]
             rooms = [r for r in rooms if len(r["cells"]) * CELL * CELL >= 1.5]
+            if args.arredo:
+                route = json.loads((POSES / f"camere-{home}.json").read_text())["frames"]
+                eyes = [f["cameraMeters"] for f in route if on_floor(f, floor)]
+                for r in rooms:  # the studio's own furniture and stairs stay as they are
+                    r["contains"] = contents(scene, grid, r["cells"], floor)
+                furnish(scene, caster, grid, rooms, floor, eyes, home, name)
             cam = camera(scene, grid, angle, floor)
             key = f"{home}-{name}"
             spots = []

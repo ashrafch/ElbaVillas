@@ -36,7 +36,7 @@ Il sito continua a guidare tutto con una sola coordinata di scroll. Le clip appr
 
 ### Stato al 16 dicembre: pronto per il ritocco
 
-I passi 1, 3 e 6 sono fatti in Blender e nel sito; mancano il 2 (arredo completo di E e delle stanze senza mobili) e i passi 4–5, che sono il lavoro Higgsfield.
+I passi 1, 2, 3 e 6 sono fatti in Blender e nel sito: le stanze senza mobili hanno l'arredo proposto da `arredo_stanze.py` (cucine, camere, bagni). Mancano i passi 4–5, che sono il lavoro Higgsfield.
 
 | Sorgente per Higgsfield | Dove | Cosa diventa |
 |---|---|---|
@@ -46,7 +46,7 @@ I passi 1, 3 e 6 sono fatti in Blender e nel sito; mancano il 2 (arredo completo
 | Vista 360° di ogni stanza | `public/seccheto/visita/{D,E}-{n}-360.jpg` | Ritocco equirettangolare o rigenerazione da Higgsfield con la stessa posa; la bussola usa l'orientamento della posa nel JSON |
 | Facciata dell'arrivo | `public/seccheto/visita/facciata-{d,e}[-verticale].jpg` | Prompt «Fotogramma esterno», luce del tramonto come nella reference |
 
-Stanze senza arredo nel modello: tutte quelle diverse da soggiorno e camera di D e soggiorno di E. Le destinazioni «indicative» del sito (cucina, bagno, seconda camera) sono dedotte dalla superficie e vanno confermate dallo studio prima di arredarle.
+Arredi dello studio: soggiorno e camera di D, soggiorno di E. Tutti gli altri sono proposti e le destinazioni «indicative» del sito (cucina, bagno, seconda camera) vanno confermate dallo studio. Il ritocco deve conservare posizione e ingombro di ogni pezzo; armadi e dispensa nel render sono alti 1,2 m solo per la lettura della pianta.
 
 ## Impostazioni e prompt
 
