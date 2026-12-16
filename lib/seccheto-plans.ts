@@ -27,6 +27,7 @@ export const floors: { id: Floor; label: string }[] = [
   { id: "primo", label: "Primo piano" },
 ]
 
+/** Top view of the floor, 16:9, the plan square in the middle (see `square`). */
 export function planImage(home: Home, floor: Floor, light: "giorno" | "sera", small = false) {
   return `/seccheto/piante/${home}-${floor}-${light}${small ? "-1000" : ""}.webp`
 }
@@ -35,12 +36,25 @@ export function facade(home: Home) {
   return shot(home === "D" ? "facciata-d" : "facciata-e")
 }
 
-/** The cut home from the facade side at 50°, the step between facade and plan. */
-export function cutaway(home: Home, floor: Floor, light: "giorno" | "sera", small = false) {
-  return `/seccheto/piante/${home}-${floor}-${light}-spaccato${small ? "-800" : ""}.webp`
+// One 16:9 frame for the whole journey (scripts/masterplan/volo_piante.py): the
+// dusk facade, the flight, and the top view with the plan square in the middle
+// 80 % of the height.
+export const square = { left: .275, top: .1, size: .45, height: .8 }
+
+export function duskFacade(home: Home, small = false) {
+  return `/seccheto/piante/${home}-facciata${small ? "-1000" : ""}.webp`
 }
 
-/** Interior area and room names of each floor, for the floor cards on the facade. */
+export function flight(home: Home, floor: Floor, back = false) {
+  return `/seccheto/piante/${home}-${floor}-volo${back ? "-indietro" : ""}.mp4`
+}
+
+/** Where the floor stands on the dusk facade, 0-1 of the frame from the top left. */
+export function band(home: Home, floor: Floor): number[][] {
+  return survey(home, floor)?.facade ?? []
+}
+
+/** Interior area and room names of each floor, for the facade preview card. */
 export function summary(home: Home) {
   const rooms = roomsOf(home)
   return floors.map(({ id, label }) => {
@@ -68,7 +82,7 @@ function naming(room: Survey, floor: Floor): [string, boolean] {
   return [floor === "terra" ? "Cucina" : "Camera", true]
 }
 
-type Plan = { rooms: Survey[]; spots: Spot[]; angle: number }
+type Plan = { rooms: Survey[]; spots: Spot[]; angle: number; facade?: number[][] }
 
 function survey(home: Home, floor: Floor) {
   return (data as Record<string, Plan>)[`${home}-${floor}`]

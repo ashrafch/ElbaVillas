@@ -4,6 +4,22 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 
 ## 16 dicembre 2026
 
+### Un solo piano sequenza: facciata, volo di camera, pianta
+
+- **Prima.** Commit `9ef09e1`: facciata di giorno con schede dei piani separate. Scelto un piano si vedeva uno spaccato a 50° in dissolvenza, poi la pianta si inclinava con un effetto CSS. Erano tre immagini diverse, con inquadrature e luci diverse.
+- **Cambia.** Come in `references/floor-plans-reference.mp4`, è un unico piano sequenza nello stesso riquadro 16:9:
+  1. **Facciata al tramonto.** Passando con il mouse su un piano della villa, la fascia di quel piano si illumina sulla facciata e in alto a destra compare la scheda con l'anteprima della pianta, gli ambienti e i m². Su touch le fasce restano disegnate leggere. Le stesse scelte sono pulsanti in basso a sinistra, per tastiera e lettori di schermo.
+  2. **Volo.** Al clic parte un vero movimento di camera renderizzato in Blender. La camera lascia la posa della facciata, la parte di casa sopra il piano si solleva e scompare, e la camera scende sulla vista dall'alto. Il video dura 2 s; al ritorno lo stesso volo va al contrario.
+  3. **Pianta.** L'ultimo fotogramma del volo è la vista dall'alto renderizzata con la stessa camera. Stanze, numeri, anteprime e viste a 360° sono disegnati sul quadrato della pianta, al centro del riquadro. Cursore giorno/tramonto, cambio piano in dissolvenza, «Torna alla facciata» e «← Facciata» nella barra.
+- **Come.** `scripts/masterplan/volo_piante.py`, richiamato da `piante_seccheto.py --volo`, usa la stessa sorgente di camera (sensore verticale 22,5 mm) per:
+  - la facciata, dalla posa della visita (capitolo 1);
+  - la vista dall'alto, a 60 m sopra il piano, con il taglio a 1,25 m e il quadrato della pianta all'80 % dell'altezza;
+  - il volo tra le due (Bézier, sollevamento di ciò che sta sopra il piano, taglio dei muri nell'ultimo quarto).
+  Luce di tramonto (sole basso e caldo da ovest-sud-ovest, cielo con il sole a 2°), vetri delle aperture resi trasparenti con una luce interna calda, una lampada in ogni stanza oltre ai faretti. Le fasce dei piani sulla facciata sono la proiezione della scatola delle stanze di ciascun piano, scritta in `piante.json`. Il packer produce WebP e i due MP4 per volo (avanti e indietro). Gli spaccati e il codice relativo sono tolti.
+- **Render.** Blender Cycles in 2 h 05: 2 facciate a 28 campioni (circa 105 s l'una), 8 viste dall'alto (circa 80 s l'una), 4 voli da 48 fotogrammi al 67 % e 16 campioni (circa 20 min per volo). I voli sono codificati a 1280 × 720 (H.264 vuole lati pari), da 550 a 700 KB l'uno. In tutto `public/seccheto/piante` pesa 5,8 MB; il sito scarica un volo solo quando lo si sceglie, e lo pre-carica al passaggio del mouse.
+- **Verifiche.** tsc, eslint, `validate-assets`, `npm run build`. `assets/qa/plans.mjs` a 1440 e 390 px, D ed E: facciata → volo → pianta → facciata, entrambi i piani, punti, viste a 360°, nessun errore, nessuno scorrimento orizzontale. `verify-seccheto-routes` desktop/verticale D (14 pose) ed E (12). Nel browser: la fascia si illumina sul piano giusto, la scheda mostra l'anteprima, il volo atterra esattamente sui contorni delle stanze, il ritorno dura 2 s e si chiude sulla facciata.
+- **Dove.** Branch `codex/higgsfield-studio`: `components/plans/`, `lib/seccheto-plans.*`, `scripts/masterplan/{volo_piante.py,piante_seccheto.py,pack-seccheto-plans.mjs}`, `public/seccheto/piante/`, `ds-previews/section-plans.html`. Avanzamento del render: `assets/seccheto-piante/avanzamento-volo.ps1`.
+
 ### Piante immersive: dalla facciata alla pianta
 
 - **Prima.** La sezione `#piante` si apriva sul piano terra, dentro una cornice con margini. La facciata era una scheda «Arrivo» alla pari dei piani. Passare da una vista all'altra era una dissolvenza di 0,75 s.

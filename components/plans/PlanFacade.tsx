@@ -1,53 +1,62 @@
 "use client"
 
 import Image from "next/image"
-import { ArrowRight, Rotate3D } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 
-import { type Floor, type Home, type Room, cutaway, summary } from "@/lib/seccheto-plans"
+import { type Floor, type Home, band, floors, flight, planImage, summary } from "@/lib/seccheto-plans"
 import styles from "./plans.module.css"
 
-type Props = {
-  home: Home; rooms: Room[]; leaving: boolean
-  onHome: (home: Home) => void; onFloor: (floor: Floor) => void; onOpen: (room: Room) => void
+type Props = { home: Home; hover?: Floor; onHover: (floor?: Floor) => void; onEnter: (floor: Floor) => void }
+
+// The flight is fetched once the visitor points at a floor, so it starts at once on click.
+const warmed = new Set<string>()
+function warm(src: string) {
+  if (warmed.has(src)) return
+  warmed.add(src)
+  fetch(src).catch(() => warmed.delete(src))
 }
 
-/** Over the full-bleed facade: the type, its floors as cards and the rooms that open in 360°. */
-export function PlanFacade({ home, rooms, leaving, onHome, onFloor, onOpen }: Props) {
-  const floors = summary(home)
-  const total = floors.reduce((sum, f) => sum + f.area, 0)
-  const views = rooms.filter(r => r.view)
-  return <div className={styles.facade} key={home} inert={leaving}>
-    <div className={styles.facadeHead}>
+/** The floors drawn on the dusk facade: pointing lights one up, a click flies into it. */
+export function PlanBands({ home, hover, onHover, onEnter }: Props) {
+  // The same floors are buttons in the caption for keyboards and screen readers.
+  return <svg className={styles.bands} viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+    {floors.map(({ id, label }) => {
+      const points = band(home, id).map(p => p.join(",")).join(" ")
+      const point = () => { onHover(id); warm(flight(home, id)) }
+      return <polygon key={`${home}-${id}`} points={points} className={styles.band} data-on={hover === id}
+        onPointerEnter={point} onPointerLeave={() => onHover(undefined)} onClick={() => onEnter(id)}>
+        <title>{label}</title>
+      </polygon>
+    })}
+  </svg>
+}
+
+/** Over the facade: where you are, and the floor you point at as a card, like the reference. */
+export function PlanFacade({ home, hover, onHover, onEnter }: Props) {
+  const all = summary(home)
+  const total = all.reduce((sum, f) => sum + f.area, 0)
+  const shown = all.find(f => f.id === hover)
+  return <>
+    <div className={styles.caption}>
       <p className={styles.overline}>Seccheto · Isola d’Elba</p>
-      <p className={styles.facadeTitle}>Esplora la casa <em>tipo {home}</em></p>
-      <p className={styles.facadeMeta}>{floors.length} piani · circa {total} m² interni · {views.length} ambienti a 360°</p>
-      <div className={styles.villas} role="group" aria-label="Scegli la villa">
-        {(["D", "E"] as const).map(h => <button key={h} type="button" aria-pressed={home === h}
-          onClick={() => onHome(h)}>Villa tipo {h}</button>)}
+      <p className={styles.captionTitle}>Esplora la villa <em>tipo {home}</em></p>
+      <p className={styles.captionMeta}>{all.length} piani · circa {total} m² interni</p>
+      <div className={styles.floorKeys} role="group" aria-label="Scegli il piano">
+        {all.map(f => <button key={f.id} type="button" data-on={hover === f.id}
+          onPointerEnter={() => { onHover(f.id); warm(flight(home, f.id)) }} onPointerLeave={() => onHover(undefined)}
+          onClick={() => onEnter(f.id)}>{f.label} <ArrowRight size={13} aria-hidden="true" /></button>)}
       </div>
     </div>
-    <ul className={styles.floorCards} aria-label="Scegli il piano">
-      {floors.map((f, n) => <li key={f.id} style={{ animationDelay: `${.25 + n * .12}s` }}>
-        <button type="button" onClick={() => onFloor(f.id)}>
-          <span className={styles.floorThumb}>
-            <Image src={cutaway(home, f.id, "giorno", true)} alt="" fill unoptimized sizes="240px" />
-          </span>
-          <span className={styles.floorText}>
-            <small>{String(n).padStart(2, "0")} · {f.area} m²</small>
-            <strong>{f.label}</strong>
-            <span>{f.names.slice(0, 4).join(" · ")}</span>
-          </span>
-          <ArrowRight size={18} aria-hidden="true" />
-        </button>
-      </li>)}
-    </ul>
-    <ul className={styles.strip} aria-label="Ambienti con vista a 360°">
-      {views.map(r => <li key={r.id}>
-        <button type="button" onClick={() => onOpen(r)}>
-          <span className={styles.thumb}><Image src={r.view!.poster} alt="" fill unoptimized sizes="120px" /></span>
-          <span><small><Rotate3D size={11} aria-hidden="true" /> {r.floor === "terra" ? "Piano terra" : "Primo piano"}</small>{r.name}</span>
-        </button>
-      </li>)}
-    </ul>
-  </div>
+    {shown && <button type="button" className={styles.card} key={shown.id} onClick={() => onEnter(shown.id)}
+      onPointerEnter={() => onHover(shown.id)} onPointerLeave={() => onHover(undefined)}>
+      <span className={styles.cardThumb}>
+        <Image src={planImage(home, shown.id, "sera", true)} alt="" fill unoptimized sizes="260px" />
+      </span>
+      <span className={styles.cardText}>
+        <strong>{shown.label}</strong>
+        <small>{shown.names.slice(0, 4).join(" · ")} · {shown.area} m²</small>
+      </span>
+      <ArrowRight size={16} aria-hidden="true" />
+    </button>}
+  </>
 }

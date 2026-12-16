@@ -40,12 +40,12 @@ I passi 1, 2, 3 e 6 sono fatti in Blender e nel sito: le stanze senza mobili han
 
 | Sorgente per Higgsfield | Dove | Cosa diventa |
 |---|---|---|
-| Pianta dall'alto, giorno, 1600 px | `assets/seccheto-piante/{D,E}-{terra,primo}-giorno.png` | Ritocco con il prompt «Pianta», stessa inquadratura. Si sostituisce in `public/seccheto/piante/` rilanciando `pack-seccheto-plans.mjs` |
-| Pianta dall'alto, sera, faretti accesi | `assets/seccheto-piante/{D,E}-{terra,primo}-sera.png` | Stesso ritocco con «warm evening, recessed lights on, dusk outside». Il cursore giorno/sera del sito fonde le due immagini |
+| Vista dall'alto, giorno, 1920 × 1080 | `assets/seccheto-piante/{D,E}-{terra,primo}-giorno-alto.png` | Ritocco con il prompt «Pianta», stessa inquadratura. Si sostituisce in `public/seccheto/piante/` rilanciando `pack-seccheto-plans.mjs` |
+| Vista dall'alto al tramonto, faretti accesi | `assets/seccheto-piante/{D,E}-{terra,primo}-sera-alto.png` | Stesso ritocco con «warm evening, recessed lights on, dusk outside». Il cursore giorno/sera del sito fonde le due immagini |
 | Contorni, superfici e punti di vista | `assets/seccheto-piante/piante.json` → `lib/seccheto-plans.json` | Restano validi finché il ritocco non sposta muri o inquadratura: il controllo al 50% di opacità è obbligatorio |
 | Vista 360° di ogni stanza | `public/seccheto/visita/{D,E}-{n}-360.jpg` | Ritocco equirettangolare o rigenerazione da Higgsfield con la stessa posa; la bussola usa l'orientamento della posa nel JSON |
 | Facciata dell'arrivo | `public/seccheto/visita/facciata-{d,e}[-verticale].jpg` | Prompt «Fotogramma esterno», luce del tramonto come nella reference |
-| Spaccato a 50° dal lato della facciata, giorno e sera | `assets/seccheto-piante/{D,E}-{terra,primo}-{giorno,sera}-spaccato.png` | Ritocco come la pianta. Con `kling_o3_flf` facciata → spaccato e spaccato → pianta diventano due video veri da 5 s, che possono sostituire le transizioni CSS del sito |
+| Facciata al tramonto e volo verso ogni piano | `assets/seccheto-piante/{D,E}-facciata-sera.png`, `volo-{D,E}-{terra,primo}/` | Ritocco della facciata con lo stesso prompt dell'esterno. Il volo è già un video Blender: con `kling_o3_flf` dal primo all'ultimo fotogramma si può rigenerare più realistico, mantenendo gli stessi due capi |
 
 Arredi dello studio: soggiorno e camera di D, soggiorno di E. Tutti gli altri sono proposti e le destinazioni «indicative» del sito (cucina, bagno, seconda camera) vanno confermate dallo studio. Il ritocco deve conservare posizione e ingombro di ogni pezzo; armadi e dispensa nel render sono alti 1,2 m solo per la lettura della pianta.
 

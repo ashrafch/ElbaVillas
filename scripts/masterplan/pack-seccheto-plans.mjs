@@ -1,9 +1,12 @@
 // Packs the plans rendered by piante_seccheto.py for the site.
 // ELBA_STUDIO_PROJECT=<checkout with assets/> node scripts/masterplan/pack-seccheto-plans.mjs
-// Writes public/seccheto/piante/<home>-<floor>-<light>[-1000|-spaccato|-spaccato-800].webp and lib/seccheto-plans.json.
+// Writes public/seccheto/piante/<home>-facciata[-1000].webp, <home>-<floor>-<light>[-1000].webp (top views),
+// <home>-<floor>-volo[-indietro].mp4 (flights) and lib/seccheto-plans.json.
 import assert from "node:assert/strict"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
+import { execFile } from "node:child_process"
+import { promisify } from "node:util"
 import sharp from "sharp"
 
 const source = path.join(process.env.ELBA_STUDIO_PROJECT || process.cwd(), "assets/seccheto-piante")
@@ -27,23 +30,36 @@ function merge(outline) {
 }
 
 const plans = {}
+const run = promisify(execFile)
+// The flight plays forward from the facade and backward to it; every frame a key frame keeps both crisp.
+async function film(frames, target, back) {
+  await run("ffmpeg", ["-v", "error", "-y", "-framerate", "24", "-i", path.join(frames, "%04d.png"),
+    "-vf", (back ? "reverse," : "") + "scale=1280:720:flags=lanczos", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "24",
+    "-preset", "slow", "-g", "12", "-movflags", "+faststart", "-an", target])
+}
+
+for (const home of new Set(Object.values(index).map(p => p.home))) {
+  const dusk = path.join(source, `${home}-facciata-sera.png`)
+  await sharp(dusk).webp({ quality: 80, effort: 5 }).toFile(path.join(output, `${home}-facciata.webp`))
+  await sharp(dusk).resize(1000).webp({ quality: 78, effort: 5 }).toFile(path.join(output, `${home}-facciata-1000.webp`))
+}
 for (const [key, plan] of Object.entries(index)) {
   for (const light of ["giorno", "sera"]) {
-    const png = path.join(source, `${key}-${light}.png`)
+    const png = path.join(source, `${key}-${light}-alto.png`)
     const meta = await sharp(png).metadata()
-    assert.equal(meta.width, meta.height, png)
-    await sharp(png).webp({ quality: 82, effort: 5 }).toFile(path.join(output, `${key}-${light}.webp`))
-    await sharp(png).resize(1000).webp({ quality: 80, effort: 5 }).toFile(path.join(output, `${key}-${light}-1000.webp`))
-    // The cut home from the facade side, shown between the facade and the plan.
-    const side = path.join(source, `${key}-${light}-spaccato.png`)
-    await sharp(side).webp({ quality: 78, effort: 5 }).toFile(path.join(output, `${key}-${light}-spaccato.webp`))
-    await sharp(side).resize(800).webp({ quality: 76, effort: 5 }).toFile(path.join(output, `${key}-${light}-spaccato-800.webp`))
+    assert.equal(meta.width * 9, meta.height * 16, png)
+    await sharp(png).webp({ quality: 80, effort: 5 }).toFile(path.join(output, `${key}-${light}.webp`))
+    await sharp(png).resize(1000).webp({ quality: 78, effort: 5 }).toFile(path.join(output, `${key}-${light}-1000.webp`))
   }
+  const frames = path.join(source, `volo-${key}`)
+  await film(frames, path.join(output, `${key}-volo.mp4`), false)
+  await film(frames, path.join(output, `${key}-volo-indietro.mp4`), true)
+  assert.ok(plan.facade?.length >= 4, `${key} facade band`)
   plans[key] = {
     home: plan.home, floor: plan.floor, level: plan.level, side: plan.side, angle: plan.angle,
     rooms: plan.rooms.map(({ id, kind, area, label, outline, contains, chapters }) =>
       ({ id, kind, area, label, outline: merge(outline), contains, chapters })),
-    spots: plan.spots,
+    spots: plan.spots, facade: plan.facade,
   }
   console.log("PIANTA", key, plan.rooms.length, "vani", plan.spots.length, "pose")
 }

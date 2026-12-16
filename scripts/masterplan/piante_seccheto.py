@@ -11,10 +11,13 @@ studio left empty get the proposed furniture of arredo_stanze.py
 Two lights per floor: "giorno" keeps the studio's afternoon sun; "sera" lowers
 and warms the sun, darkens the sky and lights each surveyed room with downlights.
 
-Writes assets/seccheto-piante/<home>-<floor>-<light>.png (and, with --spaccato,
-<home>-<floor>-<light>-spaccato.png, the cut home from the facade side) and piante.json: the
+Writes assets/seccheto-piante/<home>-<floor>-<light>.png (square, orthographic) and piante.json: the
 frame of every plan, the rooms surveyed by rilievo_piante.py (outline, area,
 contents) and the visit poses on that floor with their heading.
+
+With --volo it renders instead the journey of the site (volo_piante.py): the
+facade at sunset, each floor from straight above, and the camera flight between
+them; the survey and the furniture are the same.
 """
 import argparse
 import json
@@ -35,6 +38,7 @@ from dettagli_interni import ROOMS, ROUTE, detail
 from realismo_seccheto import POSES, photographic
 from rilievo_piante import CELL, Caster, Grid, centroid, outline, survey, wall_angle
 from arredo_stanze import furnish
+import volo_piante as volo
 
 OUT = ROOT / "assets/seccheto-piante"
 HOMES = {
@@ -150,23 +154,120 @@ def camera(scene, grid, angle, floor):
     return cam
 
 
-def cutaway(scene, grid, floor):
-    """Perspective camera from the facade side, 50° above the horizon, on the cut home.
+def dusk(scene):
+    """Sunset for the journey: a low warm sun from the west rakes the facade and the
+    sky keeps a quarter of its light. Returns what puts the afternoon back."""
+    suns = [(ob, ob.data.energy, tuple(ob.data.color), ob.rotation_euler.copy()) for ob in scene.objects
+            if ob.type == "LIGHT" and ob.data.type == "SUN"]
+    backgrounds = [(n, n.inputs["Strength"].default_value) for n in scene.world.node_tree.nodes
+                   if n.bl_idname == "ShaderNodeBackground"] if scene.world else []
+    # From west-south-west, 10° up: it grazes the south-facing facades from the left.
+    low = Vector((.85, .5, -.18)).normalized()
+    for ob, energy, _, _ in suns:
+        ob.data.energy, ob.data.color = energy * .4, (1., .52, .27)
+        ob.rotation_euler = low.to_track_quat("-Z", "Y").to_euler()
+    for node, strength in backgrounds:
+        node.inputs["Strength"].default_value = strength * .4
+    # The sky model sets its sun 2° over the horizon, behind the camera on the left: a pink dusk.
+    skies = [(n, n.sun_elevation, n.sun_rotation) for n in scene.world.node_tree.nodes
+             if n.bl_idname == "ShaderNodeTexSky"] if scene.world else []
+    for node, _, _ in skies:
+        node.sun_elevation, node.sun_rotation = math.radians(2), math.atan2(-low.x, -low.y)
 
-    The site cross-fades the facade into this view, then tilts the plan from the
-    same side down to the top view: the camera stands on the plan's bottom edge
-    (-v), the side the facade photographs are taken from.
-    """
-    pitch = math.radians(50)
-    look = grid.v * math.cos(pitch) - Vector((0, 0, math.sin(pitch)))
-    target = Vector((grid.centre.x, grid.centre.y, floor + .6))
-    data = bpy.data.cameras.new("Spaccato")
-    data.lens, data.sensor_width, data.sensor_fit = 30, 36, "HORIZONTAL"
-    cam = bpy.data.objects.new("Spaccato", data)
-    cam.location = target - look.normalized() * grid.side * 1.2
-    cam.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()
-    scene.collection.objects.link(cam)
-    return cam
+    def back():
+        for node, elevation, turn in skies:
+            node.sun_elevation, node.sun_rotation = elevation, turn
+        for ob, energy, colour, turn in suns:
+            ob.data.energy, ob.data.color, ob.rotation_euler = energy, colour, turn
+        for node, strength in backgrounds:
+            node.inputs["Strength"].default_value = strength
+    return back
+
+
+def clear_glass():
+    """The studio's presentation glass is an opaque grey panel: make it glass, so the
+    lit rooms show through the windows at sunset."""
+    for mat in bpy.data.materials:
+        shader = mat.node_tree.nodes.get("Principled BSDF") if mat.use_nodes else None
+        if shader and "vetro chiaro" in mat.name.lower():
+            shader.inputs["Base Color"].default_value = (1, 1, 1, 1)
+            shader.inputs["Transmission Weight"].default_value = 1.
+            shader.inputs["Roughness"].default_value = .04
+            shader.inputs["Alpha"].default_value = 1.
+            # Every house of the row lit from inside, as at dusk in the reference.
+            shader.inputs["Emission Color"].default_value = (1., .62, .34, 1)
+            shader.inputs["Emission Strength"].default_value = 4.
+
+
+def glow(scene, grid, rooms, floor):
+    """A warm lamp in the middle of every room, so the windows light up from outside."""
+    data = bpy.data.lights.new("Luce della stanza", "POINT")
+    data.energy, data.shadow_soft_size, data.color = 160, .4, (1., .66, .38)
+    lamps = []
+    for room in rooms:
+        if room["kind"] != "interno":
+            continue
+        mid = sum((Vector(c) for c in room["cells"]), Vector((0, 0))) / len(room["cells"])
+        i, j = min(room["cells"], key=lambda c: (Vector(c) - mid).length)
+        lamp = bpy.data.objects.new(data.name, data)
+        lamp.location = grid.world(i, j, floor + 1.9)
+        scene.collection.objects.link(lamp)
+        lamps.append(lamp)
+    return lamps
+
+
+def voli(scene, args, home, spec, grid, angle, per_floor, index, folder, sky):
+    """Dusk facade, top view of each floor and the flight between them (volo_piante.py)."""
+    volo.frame(scene)
+    clear_glass()
+    levels = list(spec["floors"].items())
+    front = volo.facade_camera(scene, json.loads((POSES / f"camere-{home}.json").read_text())["frames"][CHAPTER])
+    for n, (name, floor) in enumerate(levels):
+        high = levels[n + 1][1] if n + 1 < len(levels) else floor + 3.
+        cells = set().union(*(r["cells"] for r in per_floor[name] if r["kind"] == "interno"))
+        index[f"{home}-{name}"]["facade"] = volo.band(scene, front, grid, cells, floor, high)
+    (folder / "piante.json").write_text(json.dumps(index, indent=1))
+    lamps = {name: downlights(scene, grid, per_floor[name], floor) + glow(scene, grid, per_floor[name], floor)
+             for name, floor in levels}
+    every = [lamp for group in lamps.values() for lamp in group]
+
+    def shoot(cam, target, light, shown):
+        back = dusk(scene) if light == "sera" else (lambda: None)
+        for lamp in every:
+            lamp.hide_render = light != "sera" or lamp not in shown
+        scene.view_settings.exposure = sky + (args.day_exposure if light == "giorno" else args.dusk_exposure)
+        scene.camera = cam
+        seconds = render(scene, target)
+        back()
+        return seconds
+
+    if "facciata" in args.volo:
+        print("FACCIATA", home, shoot(front, folder / f"{home}-facciata-sera.png", "sera", every), flush=True)
+    for n, (name, floor) in enumerate(levels):
+        key = f"{home}-{name}"
+        upper = [lamp for later, _ in levels[n + 1:] for lamp in lamps[later]]
+        lifted = lift_above(scene, floor + CUT, grid.centre, grid.side * 1.2) + upper
+        top = volo.top_camera(scene, grid, angle, floor, CUT)
+        if "alto" in args.volo:
+            for light in args.lights:
+                print("ALTO", key, light, shoot(top, folder / f"{key}-{light}-alto.png", light, lamps[name]), flush=True)
+        if "volo" in args.volo:
+            back = dusk(scene)
+            for lamp in every:
+                lamp.hide_render = False
+            scene.view_settings.exposure = sky + args.dusk_exposure
+            scene.render.resolution_percentage = args.volo_scale
+            samples, scene.cycles.samples = scene.cycles.samples, args.volo_samples
+            times = volo.fly(scene, front, top, lifted, floor, CUT, folder / f"volo-{key}", args.frames, render)
+            print("VOLO fatto", key, sum(times), flush=True)
+            scene.render.resolution_percentage, scene.cycles.samples = 100, samples
+            back()
+        for ob in lifted:
+            ob.hide_render = ob.type == "LIGHT"
+        bpy.data.objects.remove(top)
+    for lamp in every:
+        bpy.data.objects.remove(lamp)
+    bpy.data.objects.remove(front)
 
 
 def render(scene, target):
@@ -186,11 +287,17 @@ def main():
     parser.add_argument("--day-exposure", type=float, default=.55)
     parser.add_argument("--out", default="")
     parser.add_argument("--survey-only", action="store_true")
-    parser.add_argument("--spaccato", action="store_true", help="also render the cutaway from the facade side")
-    parser.add_argument("--solo-spaccato", action="store_true", help="render only the cutaways")
+    parser.add_argument("--volo", nargs="*", choices=("facciata", "alto", "volo"),
+                        help="dusk facade, top views and flights instead of the plans (all three if empty)")
+    parser.add_argument("--frames", type=int, default=48)
+    parser.add_argument("--dusk-exposure", type=float, default=.7)
+    parser.add_argument("--volo-scale", type=int, default=67, help="flight frames, percent of 1920 x 1080")
+    parser.add_argument("--volo-samples", type=int, default=20)
     parser.add_argument("--senza-arredo", dest="arredo", action="store_false",
                         help="render only the studio's furniture")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    if args.volo == []:
+        args.volo = ["facciata", "alto", "volo"]
     scene = bpy.context.scene
     style(scene)
     route_look(scene)
@@ -228,6 +335,7 @@ def main():
         # shrink the home to a fifth of the picture. Terraces are cut at the frame.
         everything = set().union(*(r["cells"] for rs in surveyed.values() for r in rs if r["kind"] == "interno"))
         grid, (i0, j0) = sub_grid(big, everything, angle)
+        per_floor = {}
         for name, floor in spec["floors"].items():
             rooms = [{**r, "cells": {(i - i0, j - j0) for i, j in r["cells"]
                                      if 0 <= i - i0 < grid.n and 0 <= j - j0 < grid.n}} for r in surveyed[name]]
@@ -272,7 +380,8 @@ def main():
                           "centre": [round(v, 3) for v in grid.centre], "side": round(grid.side, 2),
                           "angle": round(math.degrees(angle), 2), "rooms": entries, "spots": spots}
             index_file.write_text(json.dumps(index, indent=1))
-            if args.survey_only:
+            per_floor[name] = rooms
+            if args.survey_only or args.volo:
                 bpy.data.objects.remove(cam)
                 continue
             lamps = downlights(scene, grid, rooms, floor)
@@ -287,17 +396,8 @@ def main():
                 for lamp in lamps:
                     lamp.hide_render = light != "sera"
                 scene.view_settings.exposure = sky + (args.day_exposure if light == "giorno" else 1.)
-                if not args.solo_spaccato:
-                    seconds = render(scene, folder / f"{key}-{light}.png")
-                    print("PIANTA", key, light, seconds, "faretti", len(lamps), flush=True)
-                if args.spaccato or args.solo_spaccato:
-                    side = bpy.data.objects.get("Spaccato") or cutaway(scene, grid, floor)
-                    scene.camera = side
-                    scene.render.resolution_x, scene.render.resolution_y = 1680, 900
-                    seconds = render(scene, folder / f"{key}-{light}-spaccato.png")
-                    print("SPACCATO", key, light, seconds, flush=True)
-                    scene.camera = cam
-                    scene.render.resolution_x = scene.render.resolution_y = args.size
+                seconds = render(scene, folder / f"{key}-{light}.png")
+                print("PIANTA", key, light, seconds, "faretti", len(lamps), flush=True)
                 for ob, energy, colour in suns:
                     ob.data.energy, ob.data.color = energy, colour
                 for node, strength in backgrounds:
@@ -307,8 +407,8 @@ def main():
             for lamp in lamps:
                 bpy.data.objects.remove(lamp)
             bpy.data.objects.remove(cam)
-            if bpy.data.objects.get("Spaccato"):
-                bpy.data.objects.remove(bpy.data.objects["Spaccato"])
+        if args.volo:
+            voli(scene, args, home, spec, grid, angle, per_floor, index, folder, sky)
 
 
 if __name__ == "__main__":

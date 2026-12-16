@@ -3,36 +3,27 @@
 import Image from "next/image"
 import { Rotate3D } from "lucide-react"
 
-import { type Floor, type Home, type Room, planImage } from "@/lib/seccheto-plans"
+import { type Floor, type Home, type Room } from "@/lib/seccheto-plans"
 import styles from "./plans.module.css"
 
 type Props = {
-  home: Home; floor: Floor; light: number; rooms: Room[]; active?: string
+  home: Home; floor: Floor; rooms: Room[]; active?: string
   onActive: (id?: string) => void; onOpen: (room: Room) => void
 }
 
-/** Rendered plan seen from above, with the surveyed rooms and their numbers. */
-export function PlanStage({ home, floor, light, rooms, active, onActive, onOpen }: Props) {
+/** Over the plan square of the top view: the surveyed rooms, their numbers and previews. */
+export function PlanStage({ home, floor, rooms, active, onActive, onOpen }: Props) {
   const current = rooms.find(r => r.id === active)
   const mask = `piano-${home}-${floor}`
   return <div className={styles.plan} key={`${home}-${floor}`} data-floor={floor}>
-    <picture>
-      <source media="(max-width: 760px)" srcSet={planImage(home, floor, "giorno", true)} />
-      <Image src={planImage(home, floor, "giorno")} alt={`Pianta del ${floor === "terra" ? "piano terra" : "primo piano"}, casa tipo ${home}, vista dall’alto con gli arredi`}
-        fill unoptimized sizes="(min-width: 1100px) 900px, 100vw" priority={floor === "terra"} />
-    </picture>
-    {light > 0 && <picture className={styles.evening} style={{ opacity: light / 100 }}>
-      <source media="(max-width: 760px)" srcSet={planImage(home, floor, "sera", true)} />
-      <Image src={planImage(home, floor, "sera")} alt="" fill unoptimized sizes="(min-width: 1100px) 900px, 100vw" />
-    </picture>}
     <svg className={styles.rooms} viewBox="0 0 1000 1000" aria-hidden="true">
       <defs>
         <mask id={mask}>
-          <rect width="1000" height="1000" fill="white" />
+          <rect x="-1500" y="-200" width="4000" height="1400" fill="white" />
           {rooms.map(r => r.outline && <path key={r.id} d={r.outline} fill="black" />)}
         </mask>
       </defs>
-      <rect width="1000" height="1000" className={styles.surround} mask={`url(#${mask})`} />
+      <rect x="-1500" y="-200" width="4000" height="1400" className={styles.surround} mask={`url(#${mask})`} />
       {rooms.map(r => r.outline && <path key={r.id} d={r.outline} className={styles.room}
         data-active={active === r.id} data-terrace={r.terrace}
         onPointerEnter={() => onActive(r.id)} onPointerLeave={() => onActive(undefined)}
