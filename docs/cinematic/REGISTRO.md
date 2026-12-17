@@ -355,3 +355,18 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
   - Aggiornati `AGENTS.md`, solo la tabella della palette, e `ds-previews/foundation-colors.html`, `section-visual-rhythm.html` e `section-project-media.html`.
 - **Perché.** Richiesta dell'utente: niente rimandi ripetitivi, una palette adatta al tema, geometrie e layout premium e accattivanti.
 
+### Ville: dagli archi alle card che ruotano sulla pianta
+
+- **Prima.** Le due tipologie stavano in archi da portico 4:5, e il tipo E era sfalsato di 7 rem più in basso. Su un laptop la card non stava intera nello schermo e all'utente gli archi non piacevano.
+- **Cambia.**
+  - `components/sections/ResidenceCard.tsx` (client) sostituisce gli archi. Riquadro 16:10 con il filo coppo sfalsato dietro, come la cornice del Progetto. I due tipi sono allineati, senza sfalsamento.
+  - La card si inclina verso il mouse di al massimo 4–5°, con molla morbida; con il touch non si inclina. Il filo resta fermo, così si legge la profondità.
+  - Il pulsante «Pianta» fa ruotare la card di 180° in 3D (1,1 s, ease in-out) e mostra il piano terra visto dall'alto, arredato (`planImage(home, "terra", "giorno")`). «Facciata» la riporta indietro.
+  - Con «riduci movimento» non c'è inclinazione e la rotazione diventa una dissolvenza.
+  - Specifiche e link «Esplora le piante» restano sotto la card.
+- **Perché.** Richiesta dell'utente: riquadri con un effetto dinamico di rotazione, premium e non giocoso, che entrino nello schermo.
+- **Verifiche.**
+  - `assets/qa/ville-card.mjs`: card 558×665 a 1366×768 e a 1440×900, 358×528 a 390. Entra sempre con le specifiche; inclinazione, rotazione a metà e pianta controllate a video.
+  - Con riduci movimento, opacità facciata e pianta 1/0 → 0/1.
+  - `percorso.mjs` e `plans.mjs` OK. `ds-previews/` e `AGENTS.md` (riga geometrie) aggiornati.
+

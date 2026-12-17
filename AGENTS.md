@@ -101,7 +101,7 @@ Token Tailwind in `app/globals.css` (`bg-macchia`, `text-oro`, `border-granito`â
 | `coppo-scuro` | `#8a4527` | Accenti, numeri capitolo e corsivi su chiaro |
 | `mare` | `#123c4c` | Capitolo Seccheto |
 
-Geometrie: curve di livello (`components/motion/ContourLines.tsx`), arco del portico (`rounded-t-full`) sulle ville, cornice oro sfalsata, pillole `rounded-full` per le call to action.
+Geometrie: curve di livello (`components/motion/ContourLines.tsx`), card delle ville in riquadri 16:10 che si inclinano al mouse e ruotano sulla pianta (`ResidenceCard.tsx`), cornice oro sfalsata, pillole `rounded-full` per le call to action.
 
 ### Font
 
