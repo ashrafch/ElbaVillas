@@ -3,7 +3,7 @@ import type { Building } from "@/components/masterplan/seccheto-route"
 // pose: where the route ends on the sea and the return flight takes over (same frame).
 // The WebGL comparison scene fades its coastal backdrop in before that and stops at videoStart.
 export const coastTiming = {
-  D: { pose: 7.4, backdropStart: 6.79, backdropEnd: 7.08, videoStart: 7.44 },
+  D: { pose: 8.4, backdropStart: 7.79, backdropEnd: 8.08, videoStart: 8.44 },
   E: { pose: 6, backdropStart: 5.7, backdropEnd: 5.97, videoStart: 6.04 },
 } as const
 
@@ -19,7 +19,8 @@ const dVisit = [
   { title: "Sul terrazzo", label: "Accesso", file: "soglia-d", detail: "Piano terra · Accesso al soggiorno ipotizzato dal terrazzo." },
   { title: "Il soggiorno", label: "Living", file: "living", detail: "Piano terra · Proposta di arredo" },
   { title: "La scala", label: "Scala", file: "scala", detail: "Dal soggiorno al primo piano." },
-  { title: "Il pianerottolo", label: "Primo piano", file: "piano-d", detail: "In cima alla scala, la porta della camera." },
+  { title: "Il pianerottolo", label: "Primo piano", file: "piano-d", detail: "In cima alla scala, la porta della seconda camera." },
+  { title: "La seconda camera", label: "Camera 2", file: "seconda-camera", detail: "Primo piano · Proposta di arredo" },
   { title: "La camera", label: "Camera", file: "camera", detail: "Primo piano · Proposta di arredo" },
   { title: "La loggia", label: "Loggia", file: "loggia", detail: "Primo piano · Affaccio indicativo" },
   { ...plans, file: "ritorno-d" },
@@ -55,7 +56,7 @@ export function returnFlight(building: Building) {
   return `/seccheto/piante/${building}-ritorno.mp4`
 }
 
-const lenses = { D: [39,39,24,22,18,19,22,24], E: [39,39,22,21,18,20,23] }
+const lenses = { D: [39,39,24,22,18,19,18,22,24], E: [39,39,22,21,18,20,23] }
 
 export function panoramaFor(building: Building, index: number) {
   const view = visitFor(building)[index]

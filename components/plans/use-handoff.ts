@@ -30,13 +30,29 @@ export function useHandoff<T extends HTMLElement>(onHide: () => void) {
       hidden = next
       setWaiting(next)
     }
-    const queue = () => { if (!frame) frame = requestAnimationFrame(update) }
+    // Stopping on the way down within the last stretch of the flight back finishes the
+    // landing, so the plans are never left half off screen. Going up is never pulled back.
+    let settle = 0
+    let lastY = scrollY
+    let down = false
+    const land = () => {
+      const top = section.getBoundingClientRect().top
+      if (!reduced.matches && down && top > 1 && top <= innerHeight * .3) scrollBy({ top, behavior: "smooth" })
+    }
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+      if (scrollY !== lastY) down = scrollY > lastY
+      lastY = scrollY
+      clearTimeout(settle)
+      settle = window.setTimeout(land, 180)
+    }
     update()
     addEventListener("scroll", queue, { passive: true })
     addEventListener("resize", queue)
     reduced.addEventListener("change", queue)
     return () => {
       cancelAnimationFrame(frame)
+      clearTimeout(settle)
       removeEventListener("scroll", queue)
       removeEventListener("resize", queue)
       reduced.removeEventListener("change", queue)

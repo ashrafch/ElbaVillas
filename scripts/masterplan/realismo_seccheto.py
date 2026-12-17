@@ -155,6 +155,9 @@ def main():
     parser.add_argument("--samples", type=int, default=128)
     parser.add_argument("--out", help="folder name under assets/seccheto-realismo")
     parser.add_argument("--scale", type=float, default=1., help="multiplies the 840 x 620 master size")
+    parser.add_argument("--pose", nargs=8, metavar=("NAME", "X", "Y", "Z", "TX", "TY", "TZ", "LENS"),
+                        help="a still off the route, lit like the first --frames pose; saved as NAME.png")
+    parser.add_argument("--equirect", action="store_true", help="render --pose as a 2560 x 1280 360-degree panorama")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     scene = bpy.context.scene
     style(scene)
@@ -189,6 +192,30 @@ def main():
     poses = json.loads((POSES / f"camere-{args.route}.json").read_text())["frames"]
     exposure = (exposures(scene, scene.camera, len(poses), outside, args.exposure)
                 if not args.baseline else {})
+    if args.pose:
+        # A new camera, so the route camera's keyframes cannot pull it back at render time.
+        name, *values = args.pose
+        x, y, z, tx, ty, tz, lens = map(float, values)
+        reference = int(args.frames[0].partition("-")[0])
+        scene.frame_set(reference)
+        if exposure:
+            scene.view_settings.exposure = exposure[reference]
+        data = scene.camera.data.copy()
+        data.animation_data_clear()
+        data.lens = lens
+        still = bpy.data.objects.new(f"Posa {name}", data)
+        scene.collection.objects.link(still)
+        still.location = (x, y, z)
+        still.rotation_euler = (Vector((tx, ty, tz)) - still.location).to_track_quat("-Z", "Y").to_euler()
+        scene.camera = still
+        if args.equirect:
+            data.type, data.panorama_type = "PANO", "EQUIRECTANGULAR"
+            scene.render.resolution_x, scene.render.resolution_y = 2560, 1280
+        scene.render.filepath = str(folder / f"{name}.png")
+        start = time.monotonic()
+        bpy.ops.render.render(write_still=True)
+        print("REALISMO posa", name, round(time.monotonic() - start, 1), flush=True)
+        return
     frames = []
     for item in args.frames:
         first, _, last = item.partition("-")

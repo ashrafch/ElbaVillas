@@ -5,7 +5,7 @@ export const filmStudies = {
 
 // The original studies still drive the independent comparison player.
 export const cycleRoutes = {
-  D: { name: "percorso-d", first: 1, last: 534, step: 1, chunkSize: 12 },
+  D: { name: "percorso-d", first: 1, last: 606, step: 1, chunkSize: 12 },
   E: { name: "percorso-e", first: 1, last: 433, step: 1, chunkSize: 12 },
 } as const
 

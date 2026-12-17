@@ -270,3 +270,30 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
   - build.
 
   Lo stacco tra ultimo fotogramma del percorso e primo del volo non si vede, né su desktop né su verticale.
+
+## 17 dicembre 2026
+
+### Primo piano di D più pieno: la seconda camera
+
+- **Prima.** Una sola ripresa Kling da 6 s (`D-4-6.mp4`) saliva la scala e, a metà, accanto alla rampa compariva una porta che diventava direttamente la camera matrimoniale. Il pianerottolo era il fotogramma a metà ripresa. Il primo piano passava in fretta: scala, letto, loggia. Della villa si vedeva poco.
+- **Cambia.**
+  - Nuova tappa «La seconda camera» (indice 6) fra il pianerottolo e la camera. D passa da 8 a 9 tappe più le piante; il percorso da 534 a 606 fotogrammi (`cycleRoutes.D.last`); `coastTiming.D` si sposta di una tappa (`pose` 8,4).
+  - Stanza vera del progetto: la camera da 14,4 m² a nord del pianerottolo, con la porta sul pianerottolo (x −14, y da −25,2 a −26,2) e la porta-finestra verso nord. Trovata con una sezione della scena Blender a 9,6 m. In Blender è vuota: posa `--pose` aggiunta a `realismo_seccheto.py` (camera fuori dal percorso, luce della posa 361), poi ritocco Nano Banana 2.1 con un solo letto matrimoniale contro la parete est, come nella pianta arredata.
+  - Tratti: salita = prima metà di `D-4-6.mp4` (fino al fotogramma 72, la porta chiusa accanto alla rampa); pianerottolo → seconda camera e seconda camera → matrimoniale sono due riprese Kling 3.0 pro da 4 s (la porta si apre; si esce, si passa il parapetto della scala, si entra nella matrimoniale). Gli altri tratti di D scalano di un indice. Cartella di lavoro `assets/ai-hero/clip-v2`, master in `assets/ai-hero/master-v2-{D,E}`.
+  - Binario WebGL (`seccheto-route.ts`): cinque chiavi per la seconda camera, le chiavi successive ricalcolate su una tappa in più.
+  - Piante (`lib/seccheto-plans.json`): il primo piano D ha il punto 6 nella seconda camera; camera e loggia passano ai capitoli 7 e 8. `piante_seccheto.py` ricava i capitoli dal percorso Blender originale (`camere-D.json`): se si rigenerano le piante va rifatto questo spostamento.
+  - Panorami: `D-6-360.jpg` è la seconda camera (render equirettangolare `--equirect` + ritocco AI); i vecchi 6 e 7 diventano `D-7-360.jpg` e `D-8-360.jpg`.
+- **Perché.** Il passaggio dalla scala al letto era troppo veloce e mostrava poco della casa; ora il primo piano ha un percorso logico (scala, porta, stanza, uscita, camera, loggia) e una stanza in più.
+- **Costo.** 3 crediti per la camera ritoccata, 112 per le due riprese Kling, 3 per il suo panorama.
+
+### Panorami: un divano di troppo nel soggiorno E e facciate pulite dalla loggia D
+
+- **Prima.** Nel 360° del soggiorno E l'AI aveva aggiunto in primo piano un secondo divano, uguale a quello di fondo, con tavolino e tappeto. Dalla loggia D la villa accanto aveva intonaco grigio e macchiato.
+- **Controllo.** I 14 panorami confrontati uno per uno con il render Blender. Nel terrazzo D i due divani ai lati della vetrata sono nel progetto; nel vano E la panca imbottita anche. Restano.
+- **Cambia.** `E-3-360.jpg` rifatto con un prompt che fissa un solo divano e il pavimento vuoto davanti alla camera, senza l'immagine di stile che conteneva il divano. `D-8-360.jpg` (ex D-7) rifatto con facciate nuove e pulite. 6 crediti.
+
+### Le piante non si saltano più con lo scroll
+
+- **Prima.** Atterrati sulla facciata al tramonto, le piante occupavano una sola schermata: uno scroll veloce le portava via subito e si finiva nella sezione successiva.
+- **Cambia.** Con il movimento attivo la sezione `#piante` è alta 180svh e l'esploratore è `position: sticky`: dopo l'atterraggio resta fermo sullo schermo per circa 0,8 schermate di scroll, poi la pagina prosegue (`plans.module.css`). `use-handoff.ts` completa l'atterraggio se ci si ferma scendendo nell'ultimo 30 % di schermata del volo di ritorno; risalendo non trattiene mai. Con il movimento ridotto non cambia nulla.
+- **Perché.** Una pausa morbida invece di un blocco: chi scorre veloce si ferma sulle piante, chi vuole proseguire prosegue.

@@ -78,7 +78,7 @@ if (install) {
   for (const name of products) await copyFile(path.join(stage,name),path.join(output,name))
   await mkdir("public/seccheto/visita",{recursive:true})
   const posters = {
-    D:["aerea","facciata-d","soglia-d","living","scala","piano-d","camera","loggia"],
+    D:["aerea","facciata-d","soglia-d","living","scala","piano-d","seconda-camera","camera","loggia"],
     E:[null,"facciata-e","soglia-e","living-e","scala-e","piano-e","affaccio-e"],
   }
   for (const [kind,shots] of Object.entries(posters)) {

@@ -4,8 +4,8 @@
 //
 //   node scripts/masterplan/monta-percorso-ai.mjs <clips> <masters>
 //
-// <clips>/<K>-<i>.mp4 is the leg from stop i to stop i+1 of building K; D-7.mp4
-// runs from the loggia to the last pose (frame 534). Each leg is resampled to
+// <clips>/<K>-<i>.mp4 is the leg from stop i to stop i+1 of building K; D-8.mp4
+// runs from the loggia to the last pose (frame 606). Each leg is resampled to
 // 72 route frames (the next leg supplies the shared stop pose), the last leg of
 // a route keeps its final frame. <K>-<i>-<i+2>.mp4 replaces legs i and i+1 with
 // one continuous clip. A master is 1680 × 1240 like the Blender ones:
@@ -24,7 +24,7 @@ import { cycleRoutes, studyFramesPerStop } from "../../lib/seccheto-study.ts"
 const run = promisify(execFile)
 const [clips, masters] = process.argv.slice(2)
 assert(clips && masters, "usage: monta-percorso-ai.mjs <clips> <masters>")
-const legs = { D: 8, E: 6 }
+const legs = { D: 9, E: 6 }
 
 async function frames(clip) {
   const dir = await mkdtemp(path.join(os.tmpdir(), "leg-"))
