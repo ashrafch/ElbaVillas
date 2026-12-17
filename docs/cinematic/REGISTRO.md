@@ -384,3 +384,15 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
   - a 390 in modalità touch l'invito non compare, la pillola sì, e il tocco gira la card;
   - `percorso.mjs` OK.
 
+### Produzione: pubblicata la nuova veste della landing
+
+- **Prima.** La produzione (`main`) era a `3dc74a1`, deployment `dpl_4LrLTqZhLqph6UnuZ37ufVxkEP21`. Aveva già la seconda camera di D ma non la landing rifatta.
+- **Cambia.** Con l'OK esplicito dell'utente, `main` avanza in fast-forward a `38e262a`, deployment `dpl_3rtXK6BN9Gr3nzRE4fv116BGTeDo`. Vanno online i dieci capitoli, la palette Seccheto, le curve di livello, Seccheto in blu mare e le card delle ville che ruotano sulla pianta con l'invito.
+- **Verifica su https://elba-villas.vercel.app.** Tutti OK:
+  - `ville-card.mjs`: a 1366, 1440 e 390 la card entra nello schermo, l'invito compare e la card gira.
+  - `percorso.mjs`.
+  - `plans.mjs`.
+  - `sosta-piante.mjs`.
+  - `verify-seccheto-routes.mjs`: D 15 pose, E 12, desktop e verticale.
+- **Rollback.** Possibile su `dpl_4LrLTqZhLqph6UnuZ37ufVxkEP21`.
+
