@@ -370,3 +370,17 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
   - Con riduci movimento, opacità facciata e pianta 1/0 → 0/1.
   - `percorso.mjs` e `plans.mjs` OK. `ds-previews/` e `AGENTS.md` (riga geometrie) aggiornati.
 
+### Ville: l'invito a girare la card
+
+- **Prima.** La rotazione si apriva solo da un piccolo pulsante «Pianta» in alto a destra, poco visibile.
+- **Cambia.** In `ResidenceCard.tsx` tutta la card è un pulsante.
+  - **Mouse.** Al passaggio la foto si vela (`bg-notte/45` più sfocatura di 3 px) e si avvicina appena (scala 1,04). Al centro compare un cerchio di vetro con l'icona che ruota, il titolo in corsivo «Gira la villa» e la nota «Scopri la pianta del piano terra». Sul retro l'invito dice «Torna alla facciata».
+  - **Durante il giro.** L'invito sparisce (`data-turning` per 1,1 s), così l'altra faccia arriva pulita.
+  - **Touch** (`hover: none`). Non c'è velo: resta visibile la pillola «Pianta»/«Facciata» in alto a destra e il tocco sulla card la gira.
+  - **Tastiera.** Il focus mostra lo stesso invito e il bordo coppo. `aria-pressed` e un'etichetta descrivono l'azione.
+- **Perché.** L'utente vuole che la possibilità di girare la card sia evidente, in modo elegante.
+- **Verifiche.** `assets/qa/ville-card.mjs`:
+  - a 1366 e 1440 l'invito arriva a opacità 1 al passaggio del mouse e scende a circa 0 durante il giro; la pianta arriva e, col mouse ancora sopra, propone «Torna alla facciata»;
+  - a 390 in modalità touch l'invito non compare, la pillola sì, e il tocco gira la card;
+  - `percorso.mjs` OK.
+
