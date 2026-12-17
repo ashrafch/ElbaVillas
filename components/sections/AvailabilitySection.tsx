@@ -2,6 +2,7 @@
 
 import { ArrowUpRight } from "lucide-react"
 
+import { Chapter } from "@/components/sections/Chapter"
 import { villaInquiryEvent, villas } from "@/lib/villas"
 import type { VillaStatus } from "@/types/villa"
 
@@ -14,11 +15,11 @@ const statusLabel: Record<VillaStatus, string> = {
 
 export function AvailabilitySection() {
   return (
-    <section id="disponibilita" aria-labelledby="titolo-disponibilita" className="scroll-mt-18 bg-[#172522] py-16 text-[#f7f1e7] sm:py-22 lg:py-24">
+    <section id="disponibilita" aria-labelledby="titolo-disponibilita" className="scroll-mt-18 bg-[#172522] py-16 text-[#f7f1e7] sm:py-22 lg:py-28">
       <div className="container-premium grid gap-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
         <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-[#e2c8a9]">Disponibilità</p>
-          <h2 id="titolo-disponibilita" className="mt-3 max-w-[11ch] text-balance font-heading text-[clamp(3rem,5.3vw,5.85rem)] font-medium leading-[0.92] tracking-[-0.045em]">
+          <Chapter id="disponibilita" tone="dark" />
+          <h2 id="titolo-disponibilita" className="mt-5 max-w-[11ch] text-balance font-heading text-[clamp(3rem,5.3vw,5.85rem)] font-medium leading-[0.92] tracking-[-0.045em]">
             Una collezione limitata
           </h2>
           <p className="mt-5 max-w-[31ch] text-sm leading-6 text-[#f7f1e7]/76">

@@ -297,3 +297,35 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 - **Prima.** Atterrati sulla facciata al tramonto, le piante occupavano una sola schermata: uno scroll veloce le portava via subito e si finiva nella sezione successiva.
 - **Cambia.** Con il movimento attivo la sezione `#piante` è alta 180svh e l'esploratore è `position: sticky`: dopo l'atterraggio resta fermo sullo schermo per circa 0,8 schermate di scroll, poi la pagina prosegue (`plans.module.css`). `use-handoff.ts` completa l'atterraggio se ci si ferma scendendo nell'ultimo 30 % di schermata del volo di ritorno; risalendo non trattiene mai. Con il movimento ridotto non cambia nulla.
 - **Perché.** Una pausa morbida invece di un blocco: chi scorre veloce si ferma sulle piante, chi vuole proseguire prosegue.
+
+### Produzione: pubblicata la versione con la seconda camera
+
+- **Prima.** La produzione (`main`) era a `9194ab1`, deployment `dpl_HCd9RF3a4yxUfkSa8mBvGpbHPABq`.
+- **Cambia.** Con l'OK esplicito dell'utente, `main` avanza in fast-forward a `3dc74a1`, deployment `dpl_4LrLTqZhLqph6UnuZ37ufVxkEP21`.
+- **Perché.** L'utente vuole mostrare la versione attuale. I dettagli dello scroll si rifaranno con il progetto aggiornato (arredi, altre camere) dell'amico.
+- **Verifica su https://elba-villas.vercel.app.** `verify-seccheto-routes` (D 15 pose, E 12, desktop e verticale), `plans.mjs` e `sosta-piante.mjs` OK. Rollback possibile su `dpl_HCd9RF3a4yxUfkSa8mBvGpbHPABq`.
+
+### La landing come un percorso unico, in dieci capitoli
+
+- **Prima.** Dopo la visita e le piante, le sezioni erano blocchi staccati. Usavano ancora i render e i fotogrammi vecchi (`ville-render.webp`, `dettaglio-pergolato.webp`, `primo-piano-render.webp`, `pianta.jpg`) e le facciate del modello. Non c'era un filo tra una sezione e l'altra e non c'erano dati sulle tipologie.
+- **Cambia.**
+  - `lib/site.ts`: nuovo `journey`, con i dieci capitoli nell'ordine della pagina: La visita, Le piante, Il progetto, Le ville, Interni e materiali, Seccheto, Il percorso, Disponibilità, Investimento, Contatti. Nel menu ci sono ora Visita e Interni; Investimento esce dal menu ma resta come capitolo.
+  - `components/sections/Chapter.tsx`: `Chapter`, il numero e il nome del capitolo sopra ogni titolo, al posto delle vecchie etichette; `NextChapter`, il rimando «Prossimo · 0X» a fine sezione (Progetto, Ville, Interni, Seccheto).
+  - Header: la voce del capitolo corrente si accende, con una sottolineatura, e una linea sottile in fondo all'header avanza capitolo per capitolo (`use-chapter.ts`). Su tablet il nome del capitolo compare accanto al menu. Un indicatore flottante in basso a sinistra è stato provato e scartato perché copriva il testo.
+  - Progetto (03): l'immagine è la vista aerea AI della visita. Quattro numeri: 2 tipologie, 9 residenze, 86–104 m² interni e 360°. Le superfici sono calcolate dalle piante rilevate e dichiarate indicative.
+  - Ville (04), «Due modi di abitare»:
+    - le facciate al tramonto delle piante;
+    - testi che seguono la visita attuale: le due camere di D, la doppia altezza di E;
+    - una scheda con interni, camere, bagni e piani, letta da `roomsOf` (`lib/residences.ts`);
+    - un link «Esplora le piante del tipo D/E» che riporta alle piante con quella tipologia già sulla facciata (`ExplorePlansLink`, evento `planHomeEvent`).
+  - Interni e materiali (05): quattro materiali, tra cui «Lino e luce» per la proposta d'arredo. La galleria diventa un mosaico di cinque interni AI della visita: soggiorno D grande, seconda camera, camera, zona giorno E, loggia. Il lightbox resta. La nota «Immagini di progetto elaborate con l'AI · Arredi indicativi».
+  - Seccheto (06): testo più ricco (borgo, granito, Monte Capanne) e rimando al capitolo successivo.
+  - Percorso, Disponibilità, Investimento e Contatti: hanno il loro capitolo. Contatti elenca cosa contiene il dossier. Il footer riporta l'indice dei dieci capitoli.
+  - Le sezioni entrano con `FadeIn`, che rispetta reduced-motion, e i margini verticali sono un po' più ampi.
+- **Cosa non cambia.** Visita, piante, 360°, simulatore, form, WhatsApp e disponibilità funzionano come prima; cambia solo la loro veste. I file vecchi in `public/images/progetto/` restano nel repo, censiti in `lib/project-media.ts`: la costa serve ancora a Seccheto e al masterplan.
+- **Perché.** L'utente vuole una landing con «una strada»: stile e contenuti allineati alla visita AI, senza cambiare o togliere gli strumenti principali.
+- **Verifiche.**
+  - `tsc` pulito e `npm run build` OK.
+  - `assets/qa/percorso.mjs`: il capitolo nell'header (Progetto, Ville, Interni) e il link del tipo E, che porta le piante in cima (top 0) con «Tipo E» selezionato, a 1440 e a 390.
+  - `ds-previews/section-project-media.html` aggiornato.
+

@@ -4,13 +4,18 @@ import { ArrowUpRight } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { MobileMenu } from "@/components/layout/MobileMenu"
-import { siteConfig } from "@/lib/site"
+import { useChapter } from "@/components/layout/use-chapter"
+import { journey, siteConfig } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [hovered, setHovered] = useState(false)
   const active = scrolled || hovered
+  const chapter = useChapter()
+  const current = journey[chapter]?.id
+  // The route bar starts after the immersive opening (visit and plans).
+  const route = chapter >= 2
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -48,7 +53,8 @@ export function Header() {
           </a>
           <nav className="hidden items-center gap-5 lg:flex xl:gap-7" aria-label="Navigazione principale">
             {siteConfig.navItems.map((item) => (
-              <a key={item.href} href={item.href} className="text-xs uppercase tracking-[0.2em] text-white/80 transition hover:text-white">
+              <a key={item.href} href={item.href} aria-current={item.href === `#${current}` ? "location" : undefined}
+                className="relative py-2 text-xs uppercase tracking-[0.2em] text-white/70 transition hover:text-white aria-[current]:text-[#e2c8a9] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#e2c8a9] after:transition-transform after:duration-500 aria-[current]:after:scale-x-100">
                 {item.label}
               </a>
             ))}
@@ -60,8 +66,16 @@ export function Header() {
             Contatti
             <ArrowUpRight className="size-4" />
           </a>
+          {route && (
+            <span className="ml-auto mr-3 hidden text-[0.68rem] uppercase tracking-[0.2em] text-[#e2c8a9] sm:inline lg:hidden">
+              {String(chapter + 1).padStart(2, "0")} · {journey[chapter].label}
+            </span>
+          )}
           <MobileMenu />
         </div>
+        {/* Where you are on the page's route, chapter by chapter. */}
+        <div aria-hidden="true" className={cn("absolute inset-x-0 bottom-0 h-px bg-[#e2c8a9] origin-left transition-[transform,opacity] duration-700",
+          route ? "opacity-70" : "opacity-0")} style={{ transform: `scaleX(${Math.max(chapter + 1, 0) / journey.length})` }} />
       </header>
     </>
   )
