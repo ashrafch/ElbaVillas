@@ -20,7 +20,9 @@ export const studyFramesPerStop = 72
 export type Plate = (typeof filmStudies)[keyof typeof filmStudies] | (typeof cycleRoutes)[keyof typeof cycleRoutes]
 
 export function studySize(name: string, format: keyof typeof studyFormats) {
-  if (name.startsWith("percorso-") && format === "verticale") return { width: 456, height: 620 }
+  // The AI route is 16:9, so the vertical gate is a centre crop of it (348 × 472
+  // inside the 840 × 620 master; the Blender route used 456 × 620).
+  if (name.startsWith("percorso-") && format === "verticale") return { width: 348, height: 472 }
   if (name === filmStudies.D.name && format === "verticale") return { width: 512, height: 690 }
   return studyFormats[format]
 }

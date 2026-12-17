@@ -186,3 +186,19 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
   - In entrambi il paesaggio a metà volo è inventato, non è il terreno reale di Seccheto.
 - **Perché conta.** Per un sito immobiliare la casa deve restare quella del progetto. L'AI può dare la resa fotografica solo se si fissano bene le pose, primo e ultimo fotogramma, e si controlla che non aggiunga aperture.
 - **Dove.** File nel checkout principale, cartella `assets/videogrid-prova/` (non versionata): sorgenti, ritocchi `nb21-*.png`, clip `omni-*`, `kling4-*` e `seedance2-*`, confronto `confronto-volo-D.mp4`. Niente è cambiato nel sito.
+
+### Hero e piante rifatte con l'AI (Kling 3.0 e Nano Banana 2.1)
+
+- **Prima.** La hero (percorsi D ed E, 534 e 433 fotogrammi) e l'esplorazione delle piante erano render Blender: facciate al tramonto, 8 viste dall'alto, 4 voli facciata → pianta, 2 voli di ritorno. Geometria esatta, aspetto da rendering.
+- **Cambia.**
+  1. **Pose di sosta.** Le 15 pose di sosta della hero (D 0–7, E 1–6, più la vista sul mare finale) sono ritoccate con Nano Banana 2.1, 3 crediti l'una. Il ritocco parte dalla posa Blender e tiene muri, aperture e arredi.
+  2. **Tratti della hero.** Ogni tratto fra due soste è un video Kling 3.0 pro 1080p da 3 s, 39 crediti, con primo e ultimo fotogramma imposti: 8 tratti per D, 6 per E. `scripts/masterplan/monta-percorso-ai.mjs` porta ogni tratto a 72 fotogrammi e scrive master 1680 × 1240 come quelli Blender. Il packer di sempre li impacchetta (`ELBA_ROUTE_MASTERS`).
+  3. **Formato verticale.** Kling esce solo in 16:9, quindi il verticale è un ritaglio centrale dello stesso fotogramma: 348 × 472 logici al posto di 456 × 620. Sono aggiornati `studySize`, il ritaglio dei poster nel packer e i segnaposto di riserva in `seccheto.module.css`. In `SecchetoReel.tsx` la scala del canvas non scende più sotto 1: con 472 di altezza il canvas non copriva lo schermo verticale.
+  4. **Piante.** Facciate al tramonto e viste dall'alto serali sono ritoccate dal render Blender. Le viste di giorno sono ricavate dalla versione serale: ritoccate direttamente dal render diurno, spostavano alcuni tramezzi. I 4 voli facciata → pianta e i 2 ritorni mare → facciata sono Kling 3.0 pro. `pack-seccheto-plans.mjs` accetta `ELBA_PLANS_SOURCE` per leggere la cartella AI.
+- **Allineamento.** `scripts/masterplan/allinea.py` misura con SIFT quanto un ritocco si sposta dal render. Risultati:
+  - viste dall'alto: entro 1–8 px, scala 0,995–0,999, quindi stanze cliccabili e fasce dei piani restano quelle del rilievo;
+  - vista aerea: entro l'1%, quindi i segnaposto restano al loro posto;
+  - sosta 1: circa 12 px su 1680. La facciata delle piante è messa nella stessa inquadratura della hero, così il passaggio hero → piante resta senza salti.
+- **Cosa resta Blender.** I panorami a 360°: l'AI non tiene coerente un'immagine equirettangolare, cucitura e orizzonte si rompono.
+- **Diritti.** I termini d'uso commerciale degli output VidoGrid (Kling, Nano Banana) non sono ancora verificati. Vanno controllati prima della produzione.
+- **Dove.** Sorgenti, ritocchi, clip e master stanno nel checkout principale, in `assets/ai-hero/` (non versionata). In pagina vanno solo pacchetti, poster e asset delle piante.

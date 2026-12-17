@@ -25,7 +25,8 @@ export function useSecchetoReel(building: Building, position: number, stage: Ref
   const plate = cycleRoutes[building]
   const { width, height } = studySize(plate.name, format)
   const pixels = routePixels(plate.name, format)
-  const heightScale = Math.max(height / (20 * filmHeightForAspect(aspect)), aspect * height / width)
+  // Never below 1: the AI route's vertical gate (472) is shorter than the WebGL film it matches.
+  const heightScale = Math.max(height / (20 * filmHeightForAspect(aspect)), aspect * height / width, 1)
   const frame = Math.min(plate.last-1, Math.max(0, Math.round(position * studyFramesPerStop)))
   const active = Math.floor(frame / plate.chunkSize)
   const sheet = studySheet(plate, format, active)

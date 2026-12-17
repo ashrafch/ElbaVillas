@@ -90,7 +90,7 @@ if (install) {
         const suffix = portrait?"-verticale":""
         const dest = "public/seccheto/visita/"+file+suffix+".jpg"
         const d = routeDensity
-        const gate = portrait?{width:456*d,height:620*d,top:0,left:192*d}:{width:840*d,height:450*d,top:85*d,left:0}
+        const gate = portrait?{width:348*d,height:472*d,top:74*d,left:246*d}:{width:840*d,height:450*d,top:85*d,left:0}
         await sharp(still).extract(gate).jpeg({quality:quality.jpeg}).toFile(dest)
       }
     }

@@ -10,7 +10,8 @@ import { execFile } from "node:child_process"
 import { promisify } from "node:util"
 import sharp from "sharp"
 
-const source = path.join(process.env.ELBA_STUDIO_PROJECT || process.cwd(), "assets/seccheto-piante")
+// ELBA_PLANS_SOURCE points at another folder with the same layout, such as the AI pass.
+const source = process.env.ELBA_PLANS_SOURCE || path.join(process.env.ELBA_STUDIO_PROJECT || process.cwd(), "assets/seccheto-piante")
 const output = "public/seccheto/piante"
 const index = JSON.parse(await readFile(path.join(source, "piante.json"), "utf8"))
 await mkdir(output, { recursive: true })
