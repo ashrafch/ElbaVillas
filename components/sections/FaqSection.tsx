@@ -3,7 +3,7 @@ import { faqs } from "@/lib/faqs"
 
 export function FaqSection() {
   return (
-    <section className="bg-[#f7f1e7] py-20">
+    <section className="bg-calce py-20">
       <div className="container-premium grid gap-10 lg:grid-cols-[0.7fr_1.3fr]">
         <div className="text-center lg:text-left">
           <p className="text-xs uppercase tracking-[0.28em] text-accent">FAQ</p>

@@ -13,7 +13,7 @@ export default function CookiePage() {
     <>
       <Header />
       <main className="bg-background">
-        <section className="bg-[#172522] pb-16 pt-32 text-white">
+        <section className="bg-macchia pb-16 pt-32 text-white">
           <div className="container-premium max-w-3xl">
             <p className="text-xs uppercase tracking-[0.28em] text-white/45">Documento preliminare</p>
             <h1 className="mt-5 font-heading text-5xl font-medium md:text-7xl">Cookie Policy</h1>

@@ -17,7 +17,7 @@ export function DroneVideoSection() {
   }
 
   return (
-    <section className="relative overflow-hidden bg-[#0d1e1a]">
+    <section className="relative overflow-hidden bg-notte">
       {/* Full-bleed cinematic video */}
       <div className="relative aspect-[16/9] w-full md:aspect-[21/9]">
         <video
@@ -33,8 +33,8 @@ export function DroneVideoSection() {
         />
 
         {/* Directional gradients for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0d1e1a]/85 via-[#0d1e1a]/20 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0d1e1a]/70 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-notte/85 via-notte/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-notte/70 via-transparent to-transparent" />
 
         {/* Overlay copy */}
         <div className="absolute inset-0 flex items-end">
@@ -50,7 +50,7 @@ export function DroneVideoSection() {
         <button
           type="button"
           onClick={toggleMute}
-          className="absolute right-4 top-4 flex size-10 items-center justify-center border border-white/25 bg-black/35 text-white backdrop-blur-sm transition hover:border-white hover:bg-white hover:text-[#172522] sm:right-6 sm:top-6 sm:size-12"
+          className="absolute right-4 top-4 flex size-10 items-center justify-center border border-white/25 bg-black/35 text-white backdrop-blur-sm transition hover:border-white hover:bg-white hover:text-macchia sm:right-6 sm:top-6 sm:size-12"
           aria-label={muted ? "Attiva audio" : "Disattiva audio"}
         >
           {muted ? <VolumeX className="size-4 sm:size-5" /> : <Volume2 className="size-4 sm:size-5" />}
@@ -58,7 +58,7 @@ export function DroneVideoSection() {
       </div>
 
       {/* Subtitle strip */}
-      <div className="bg-[#172522] py-6 sm:py-8">
+      <div className="bg-macchia py-6 sm:py-8">
         <div className="container-premium">
           <p className="max-w-3xl text-sm leading-7 text-white/55 sm:text-base sm:leading-8">
             Una vista dall’alto mostra la distribuzione degli ambienti e il loro collegamento con gli spazi esterni.

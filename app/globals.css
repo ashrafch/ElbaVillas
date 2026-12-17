@@ -4,6 +4,22 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Palette Seccheto: drawn from the dusk facades, the coppi, the macchia and the sea of the visit.
+   macchia/notte: dark grounds · calce/sabbia: lime plaster and sandstone · granito: lines and fills
+   oro: dusk light, accent on dark · coppo: terracotta, the call to action · mare: the Seccheto chapter */
+@theme {
+  --color-notte: #12150f;
+  --color-macchia: #1d2119;
+  --color-macchia-2: #2b3026;
+  --color-calce: #f6f0e5;
+  --color-sabbia: #ebe1cf;
+  --color-granito: #cfc6b6;
+  --color-oro: #ddbb8e;
+  --color-coppo: #a9552f;
+  --color-coppo-scuro: #8a4527;
+  --color-mare: #123c4c;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -49,24 +65,24 @@
 }
 
 :root {
-  --background: oklch(0.985 0.012 83);
-  --foreground: oklch(0.19 0.018 73);
-  --card: oklch(0.965 0.015 83);
-  --card-foreground: oklch(0.19 0.018 73);
-  --popover: oklch(0.985 0.012 83);
-  --popover-foreground: oklch(0.19 0.018 73);
-  --primary: oklch(0.31 0.04 189);
-  --primary-foreground: oklch(0.985 0.012 83);
-  --secondary: oklch(0.88 0.03 86);
-  --secondary-foreground: oklch(0.24 0.028 76);
-  --muted: oklch(0.91 0.021 86);
-  --muted-foreground: oklch(0.43 0.025 75);
-  --accent: oklch(0.56 0.075 153);
-  --accent-foreground: oklch(0.985 0.012 83);
+  --background: #f6f0e5;
+  --foreground: #1d2119;
+  --card: #efe7d9;
+  --card-foreground: #1d2119;
+  --popover: #f6f0e5;
+  --popover-foreground: #1d2119;
+  --primary: #1d2119;
+  --primary-foreground: #f6f0e5;
+  --secondary: #ebe1cf;
+  --secondary-foreground: #1d2119;
+  --muted: #ebe1cf;
+  --muted-foreground: #5f584c;
+  --accent: #a9552f;
+  --accent-foreground: #f6f0e5;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.79 0.025 82);
-  --input: oklch(0.86 0.02 82);
-  --ring: oklch(0.45 0.052 154);
+  --border: #cfc6b6;
+  --input: #d9d0c1;
+  --ring: #a9552f;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);

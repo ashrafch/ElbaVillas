@@ -329,3 +329,29 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
   - `assets/qa/percorso.mjs`: il capitolo nell'header (Progetto, Ville, Interni) e il link del tipo E, che porta le piante in cima (top 0) con «Tipo E» selezionato, a 1440 e a 390.
   - `ds-previews/section-project-media.html` aggiornato.
 
+### Palette Seccheto e geometrie premium; via i rimandi «Prossimo»
+
+- **Prima.**
+  - Ogni sezione finiva con «Prossimo · 0X», che l'utente trova ripetitivo.
+  - La palette era verde-nero freddo `#172522`, sabbia `#efe7d8`/`#f7f1e7`, oro `#e2c8a9` e verde `#42604f`, scritta come hex nelle classi. Si staccava dalle immagini AI, calde, con coppi, macchia e mare.
+  - I layout erano griglie a due colonne tutte simili.
+- **Cambia.**
+  - Tolti `NextChapter` e tutti i suoi usi. Restano il numero di capitolo sopra i titoli, il capitolo acceso nell'header e l'indice nel footer.
+  - **Palette Seccheto** come token `@theme` in `app/globals.css`, campionata con k-means da facciate, vista aerea, costa e interni: `notte`, `macchia`, `macchia-2`, `calce`, `sabbia`, `granito`, `oro`, `coppo`, `coppo-scuro`, `mare`.
+    - Tutte le classi hex di sezioni, layout, form, privacy e cookie passano ai token. La hero, le piante e il masterplan mantengono i loro colori.
+    - I token shadcn (`--primary`, `--accent`, `--ring`…) seguono la nuova palette.
+    - Contrasti verificati AA: calce su coppo 4,6:1, coppo-scuro su calce 6,3:1, oro su macchia 9,0:1, oro su mare 6,5:1.
+  - **Geometrie.**
+    - Curve di livello del pendio (`components/motion/ContourLines.tsx`, SVG generato sul server) in oro, molto tenui, su Progetto, Disponibilità e footer.
+    - Le ville stanno in archi da portico (4:5, `rounded-t-full`): il tipo E è sfalsato più in basso, come sul pendio, e il nome è in corsivo sull'immagine.
+    - Una cornice oro sfalsata dietro la vista aerea del Progetto.
+    - Le call to action sono pillole: piene in coppo (Richiedi disponibilità, Simula il tuo investimento, Invia la richiesta) oppure a filo che si riempiono al passaggio.
+  - **Layout.**
+    - Progetto: titolo grande «Abitare *il pendio*», testo e numeri a sinistra, immagine a destra.
+    - Ville e Interni: titolo con la seconda parte in corsivo coppo.
+    - Materiali: quattro campioni di colore (pietra, legno, coppo, lino).
+    - Seccheto diventa il capitolo blu mare: costa a tutta larghezza, il nome che emerge sull'immagine con le coordinate (42°44′ N · 10°10′ E) e tre punti sul territorio.
+    - Footer in `notte`.
+  - Aggiornati `AGENTS.md`, solo la tabella della palette, e `ds-previews/foundation-colors.html`, `section-visual-rhythm.html` e `section-project-media.html`.
+- **Perché.** Richiesta dell'utente: niente rimandi ripetitivi, una palette adatta al tema, geometrie e layout premium e accattivanti.
+

@@ -5,7 +5,7 @@ const moments = ["mare al mattino", "pranzi all'aperto", "sentieri tra i profumi
 
 export function LifestyleSection() {
   return (
-    <section className="bg-[#172522] py-20 text-white sm:py-24 md:py-32">
+    <section className="bg-macchia py-20 text-white sm:py-24 md:py-32">
       <div className="container-premium">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
           {/* Copy */}

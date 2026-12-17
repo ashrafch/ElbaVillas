@@ -291,20 +291,20 @@ export function InvestmentSimulatorModal() {
     }}>
       <DialogTrigger
         type="button"
-        className="inline-flex min-h-11 items-center gap-2.5 bg-[#172522] px-5 py-2.5 text-sm text-[#f7f1e7] transition hover:bg-[#30443a] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#172522]"
+        className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-coppo px-6 py-3 text-sm text-calce transition hover:bg-coppo-scuro focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-coppo"
       >
         <Calculator aria-hidden="true" className="size-4 shrink-0" />
         Simula il tuo investimento
       </DialogTrigger>
         <DialogContent
           showCloseButton={false}
-          className="fixed inset-0 flex max-h-none max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 bg-[#0d1a18] p-0 text-white shadow-none ring-0 data-open:zoom-in-100 sm:max-w-none"
+          className="fixed inset-0 flex max-h-none max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 bg-notte p-0 text-white shadow-none ring-0 data-open:zoom-in-100 sm:max-w-none"
           style={{ width: "100vw", height: "100dvh" }}
         >
           <DialogTitle className="sr-only">Simulatore di investimento Elba Luce Villas</DialogTitle>
 
           {/* ── Sticky header ─────────────────────────────── */}
-          <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#0d1a18]/95 px-5 py-3.5 backdrop-blur-sm sm:px-8">
+          <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-notte/95 px-5 py-3.5 backdrop-blur-sm sm:px-8">
             <div className="flex items-center gap-3">
               <TrendingUp className="size-3.5 text-white/35" />
               <div>
@@ -322,7 +322,7 @@ export function InvestmentSimulatorModal() {
                     onClick={() => setMode(m)}
                     className={cn(
                       "px-3.5 py-1.5 text-[0.6rem] uppercase tracking-[0.16em] transition-all",
-                      mode === m ? "bg-white text-[#172522]" : "text-white/40 hover:text-white/65",
+                      mode === m ? "bg-white text-macchia" : "text-white/40 hover:text-white/65",
                     )}
                   >
                     {m === "direct" ? "Acquisto diretto" : "Con mutuo"}
@@ -339,14 +339,14 @@ export function InvestmentSimulatorModal() {
           </div>
 
           {/* Mode toggle — mobile */}
-          <div className="flex shrink-0 gap-px border-b border-white/10 bg-[#0d1a18] p-3 lg:hidden">
+          <div className="flex shrink-0 gap-px border-b border-white/10 bg-notte p-3 lg:hidden">
             {(["direct", "mortgage"] as const).map((m) => (
               <button
                 key={m}
                 onClick={() => setMode(m)}
                 className={cn(
                   "flex-1 py-2 text-[0.6rem] uppercase tracking-[0.14em] transition-all",
-                  mode === m ? "bg-white text-[#172522]" : "border border-white/12 text-white/40",
+                  mode === m ? "bg-white text-macchia" : "border border-white/12 text-white/40",
                 )}
               >
                 {m === "direct" ? "Diretto" : "Con mutuo"}
@@ -444,7 +444,7 @@ export function InvestmentSimulatorModal() {
                 Prezzo, ricavi, costi e imposte sono ipotesi di scenario. Il risultato è indicativo.
               </p>
             </div>
-            <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[#0d1a18] to-transparent" />
+            <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-notte to-transparent" />
             <AnimatePresence>
               {showScrollHint && (
                 <motion.div
@@ -468,7 +468,7 @@ export function InvestmentSimulatorModal() {
             </div>
 
             {/* RIGHT — results */}
-            <div className={cn("relative bg-[#090f0e]", mobileTab === "params" && "max-lg:hidden")}>
+            <div className={cn("relative bg-notte", mobileTab === "params" && "max-lg:hidden")}>
             <div ref={rightScrollRef} className="sim-scroll absolute inset-0 overflow-y-auto px-5 py-7 sm:px-8 sm:py-9">
 
               {/* 1. NET INCOME — always at top */}
@@ -575,12 +575,12 @@ export function InvestmentSimulatorModal() {
               <a
                 href="#contatti"
                 onClick={() => setOpen(false)}
-                className="mt-7 flex h-12 w-full items-center justify-center bg-white text-[0.68rem] uppercase tracking-[0.18em] text-[#172522] transition hover:bg-[#ede7d9]"
+                className="mt-7 flex h-12 w-full items-center justify-center bg-white text-[0.68rem] uppercase tracking-[0.18em] text-macchia transition hover:bg-granito"
               >
                 Richiedi il dossier riservato →
               </a>
             </div>
-            <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[#090f0e] to-transparent" />
+            <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-notte to-transparent" />
             <AnimatePresence>
               {showRightHint && (
                 <motion.div

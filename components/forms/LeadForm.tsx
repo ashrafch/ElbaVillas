@@ -110,7 +110,7 @@ export function LeadForm() {
         <input
           id="privacyAccepted"
           type="checkbox"
-          className="mt-1 size-4 accent-[#2f6754]"
+          className="mt-1 size-4 accent-coppo-scuro"
           {...register("privacyAccepted")}
         />
         <Label htmlFor="privacyAccepted" className="text-sm leading-6 text-foreground/75">
@@ -127,7 +127,7 @@ export function LeadForm() {
           {status.message}
         </div>
       ) : null}
-      <Button type="submit" disabled={isSubmitting} className="min-h-12 rounded-none bg-primary px-5 py-3 text-xs uppercase tracking-[0.12em] text-primary-foreground hover:bg-primary/90 sm:px-6 sm:text-sm sm:tracking-[0.18em]">
+      <Button type="submit" disabled={isSubmitting} className="min-h-12 rounded-none bg-coppo px-5 py-3 text-xs uppercase tracking-[0.12em] text-calce transition hover:bg-coppo-scuro sm:px-6 sm:text-sm sm:tracking-[0.18em]">
         {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : null}
         Invia la richiesta
       </Button>

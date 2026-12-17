@@ -41,7 +41,7 @@ export function MobileMenu() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu principale"
-            className="fixed inset-0 z-[90] min-h-dvh overflow-y-auto bg-[#14231f] px-5 py-5 text-white shadow-2xl"
+            className="fixed inset-0 z-[90] min-h-dvh overflow-y-auto bg-notte px-5 py-5 text-white shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-white/12 pb-5">
               <span className="font-heading text-2xl leading-none">{siteConfig.name}</span>
@@ -50,7 +50,7 @@ export function MobileMenu() {
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="border border-white/15 bg-white/8 text-white hover:bg-white hover:text-[#14231f]"
+                className="border border-white/15 bg-white/8 text-white hover:bg-white hover:text-notte"
                 aria-label="Chiudi menu"
                 onClick={() => setOpen(false)}
               >
@@ -62,7 +62,7 @@ export function MobileMenu() {
                 <a
                   key={item.href}
                   href={item.href}
-                  className="flex min-h-16 items-center justify-between font-heading text-3xl leading-none text-white transition hover:text-[#e8dcc8] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/35"
+                  className="flex min-h-16 items-center justify-between font-heading text-3xl leading-none text-white transition hover:text-granito focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/35"
                   onClick={() => setOpen(false)}
                 >
                   <span>{item.label}</span>
@@ -71,7 +71,7 @@ export function MobileMenu() {
             </nav>
             <a
               href="#contatti"
-              className="mt-10 inline-flex min-h-12 w-full items-center justify-center bg-[#e8dcc8] px-5 py-3 text-center text-xs font-medium uppercase tracking-[0.16em] text-[#14231f] transition hover:bg-white focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/35"
+              className="mt-10 inline-flex min-h-12 w-full items-center justify-center bg-granito px-5 py-3 text-center text-xs font-medium uppercase tracking-[0.16em] text-notte transition hover:bg-white focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/35"
               onClick={() => setOpen(false)}
             >
               Richiedi informazioni

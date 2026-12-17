@@ -84,18 +84,24 @@ FaqSection               ← accordion domande
 
 ## Sistema di Stile
 
-### Palette colori
+### Palette colori — «Palette Seccheto»
 
-| Ruolo | Valore | Utilizzo |
+Token Tailwind in `app/globals.css` (`bg-macchia`, `text-oro`, `border-granito`…): usare i token, non valori hex.
+
+| Token | Valore | Utilizzo |
 |---|---|---|
-| Scuro primario | `#172522` | Bg dark, header, testo su chiaro |
-| Sabbia calda | `#efe7d8` | Bg sezioni alternate chiare |
-| Bianco caldo | `#f7f1e7` | Bg ArchitectureSection |
-| `--background` | `oklch(0.985 0.012 83)` | Bg base pagina |
-| `--foreground` | `oklch(0.19 0.018 73)` | Testo principale |
-| `--accent` | `oklch(0.56 0.075 153)` | Verde mediterraneo, label sezione |
-| `--primary` | `oklch(0.31 0.04 189)` | Verde scuro, bottoni, link |
-| `--muted-foreground` | `oklch(0.43 0.025 75)` | Sottotitoli, descrizioni |
+| `notte` | `#12150f` | Footer, fondi più profondi |
+| `macchia` | `#1d2119` | Bg scuro, header, testo su chiaro |
+| `macchia-2` | `#2b3026` | Riempimenti e hover su scuro |
+| `calce` | `#f6f0e5` | Bg chiaro, testo su scuro |
+| `sabbia` | `#ebe1cf` | Bg sezioni alternate chiare |
+| `granito` | `#cfc6b6` | Linee e bordi su chiaro |
+| `oro` | `#ddbb8e` | Accenti e corsivi su scuro |
+| `coppo` | `#a9552f` | Call to action (pillole, invio form, simulatore) |
+| `coppo-scuro` | `#8a4527` | Accenti, numeri capitolo e corsivi su chiaro |
+| `mare` | `#123c4c` | Capitolo Seccheto |
+
+Geometrie: curve di livello (`components/motion/ContourLines.tsx`), arco del portico (`rounded-t-full`) sulle ville, cornice oro sfalsata, pillole `rounded-full` per le call to action.
 
 ### Font
 
