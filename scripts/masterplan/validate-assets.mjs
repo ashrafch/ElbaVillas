@@ -72,9 +72,7 @@ for (const name of ["aerea", "facciata-d", "facciata-e", "living", "pianta", "sc
 const trees = glbNodes("/seccheto/macchia.glb")
 for (let i=0; i<4; i++) assert(trees.has("Flora"+i))
 for (const name of ["betulla", "chiome", "intonaco", "pietra", "calce", "lino", "lastra", "pendio", "rovere", "scogli", "luce", "appoggio"]) asset(`/seccheto/materiali/${name}.webp`)
-asset("/seccheto/costa.mp4")
 asset("/seccheto/costa-poster.webp")
-asset("/seccheto/costa-scroll.webp")
 for (const plate of Object.values(filmStudies)) {
   const count = 1 + (plate.last - plate.first) / plate.step
   for (const format of Object.keys(studyFormats)) {
@@ -116,4 +114,4 @@ for (const [kind,plate] of Object.entries(cycleRoutes)) {
 for (const { file } of studyComparisons) {
   for (const version of ["webgl", "blender"]) asset(`/seccheto/studio/${file}-${version}.webp`)
 }
-console.log(`Validated ${villas.length} villas, ${villas.length * 2} homes and the Seccheto GLBs, posters, panoramas, coastal clip and film study.`)
+console.log(`Validated ${villas.length} villas, ${villas.length * 2} homes and the Seccheto GLBs, posters, panoramas and film study.`)

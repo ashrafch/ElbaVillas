@@ -19,24 +19,21 @@ async function test(viewport) {
   const format = viewport.width < 800 ? "verticale" : "desktop"
   const page = await browser.newPage({viewport,hasTouch:format==="verticale"})
   const issues = []
-  const coastFrame = async (kind,position) => {
-    await scroll(position,visitFor(kind).length-1)
-    const timing = coastTiming[kind]
-    const frame = Math.round(57*Math.min(1,(position-timing.dissolveStart)/(timing.end-timing.dissolveStart)))
+  // The return flight starts on the route's last frame and is scrubbed by the scroll after it.
+  const returnFrame = async (kind,position) => {
+    const stops = visitFor(kind).length-1, from = coastTiming[kind].pose
+    await scroll(position,stops)
+    const frame = Math.round(71*Math.min(1,Math.max(0,(position-from)/(stops-from))))
     await page.waitForFunction(f=>{
-      const fallback=document.querySelector("#home [data-coast-frame]")
-      const video=document.querySelector('#home video[src*="costa"]')
-      if(fallback) return Number(fallback.dataset.coastFrame)===f
-      return video && video.readyState>=2 && !video.seeking && Math.floor(video.currentTime*24)===f
+      const video=document.querySelector("#home video[data-return-frame]")
+      return video && Number(video.dataset.returnFrame)===f && video.readyState>=2 && !video.seeking && Math.floor(video.currentTime*24)===f
     },frame)
-    // The fallback DOM index updates before a cold CSS atlas has been decoded.
-    await page.evaluate(async () => {
-      if (!document.querySelector("#home [data-coast-frame]")) return
-      const atlas = new Image()
-      atlas.src = "/seccheto/costa-scroll.webp"
-      await atlas.decode()
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-    })
+    // Coming back from the plans, they fade out over the flight in .35 s.
+    if (position < stops-.56) {
+      await page.waitForFunction(()=>document.querySelector("#piante [data-handoff]")?.dataset.handoff==="waiting")
+      await page.waitForTimeout(450)
+    }
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     return pixels()
   }
   page.on("pageerror", e=>issues.push(e.message))
@@ -71,7 +68,7 @@ async function test(viewport) {
     await pose("D",1)
     await stage.screenshot({path:path.join(out,format+"-aerea.jpg"),quality:90})
     for (const kind of ["D","E"]) {
-      const plate = cycleRoutes[kind], stops = visitFor(kind).length-1, coast = stops-1
+      const plate = cycleRoutes[kind], stops = visitFor(kind).length-1, routeStops = Math.floor(coastTiming[kind].pose)+1
       if (kind==="E") {
         await stage.locator("[data-type=E]").click()
         await page.waitForFunction(()=>document.querySelector("#home [data-building=E][data-view=facciata-e]"))
@@ -81,7 +78,7 @@ async function test(viewport) {
       }
       const frames = new Set([1,12,13,72,73,145,185,217,289,309,361,433,plate.last])
       if (full) for (let f=1;f<=plate.last;f+=plate.chunkSize) frames.add(f)
-      for (let i=0;i<coast;i++) frames.add(i*72+1)
+      for (let i=0;i<routeStops;i++) frames.add(i*72+1)
       for (const frame of [...frames].sort((a,b)=>a-b)) {
         await pose(kind,frame)
         if ((frame-1)%72) continue
@@ -125,15 +122,22 @@ async function test(viewport) {
       }
       assert.equal(after.length,before.length)
       assert(peak<=1 && sum/before.length<.001,"Reversal in "+kind+" peak "+peak+" mean "+sum/before.length)
-      const coastPosition = kind==="D"?7.82:6.81
-      const water = await coastFrame(kind,coastPosition)
-      await coastFrame(kind,coast)
-      const reversed = await coastFrame(kind,coastPosition)
+      // No coast clip any more: the route hands over to the return flight on the same frame.
+      // Going back from the plans they stay over the flight until half a screen (.56 stops) back: sample before that.
+      const from = coastTiming[kind].pose, flight = from+(stops-.56-from)*.5
+      assert.equal(await page.locator('#home video[src*="costa"]').count(),0)
+      await pose(kind,plate.last)
+      await stage.screenshot({path:path.join(out,`${format}-${kind}-fine-percorso.jpg`),quality:90})
+      await returnFrame(kind,from+.05)
+      await stage.screenshot({path:path.join(out,`${format}-${kind}-inizio-ritorno.jpg`),quality:90})
+      const water = await returnFrame(kind,flight)
+      await returnFrame(kind,stops)
+      const reversed = await returnFrame(kind,flight)
       const error = water.reduce((sum,c,i)=>sum+Math.abs(c-reversed[i]),0)/water.length
-      assert(error<.05,"Reversal at sea "+kind+" "+error)
+      assert(error<.05,"Reversal in the return flight "+kind+" "+error)
       // The last stop flies back to the dusk facade, where the plans fade in over it.
       const handoff = page.locator("#piante [data-handoff]")
-      for (const [position,frame,state] of [[coast+.5,null,"waiting"],[stops,71,"in"],[coast,null,"waiting"]]) {
+      for (const [position,frame,state] of [[from+.05,null,"waiting"],[stops,71,"in"],[from,null,"waiting"]]) {
         await scroll(position,stops)
         if (frame!==null) await page.waitForFunction(f=>{
           const video=document.querySelector("#home video[data-return-frame]")
@@ -142,9 +146,9 @@ async function test(viewport) {
         await page.waitForFunction(s=>document.querySelector("#piante [data-handoff]").dataset.handoff===s,state)
       }
       assert.equal(await handoff.getAttribute("data-handoff"),"waiting")
-      await coastFrame(kind,coast)
+      await returnFrame(kind,from)
       assert.equal(await stage.getByRole("link",{name:/Entra nelle piante/}).getAttribute("href"),"#piante")
-      console.log("OK",format,kind,frames.size,"poses, 360°, Cycles, inversione, costa, ritorno")
+      console.log("OK",format,kind,frames.size,"poses, 360°, Cycles, inversione, ritorno senza costa")
     }
     // The last stop leads to the plans, with the home of the visit already chosen.
     const building = await stage.evaluate(e=>e.dataset.building)

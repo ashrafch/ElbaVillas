@@ -7,11 +7,13 @@
 // <clips>/<K>-<i>.mp4 is the leg from stop i to stop i+1 of building K; D-7.mp4
 // runs from the loggia to the last pose (frame 534). Each leg is resampled to
 // 72 route frames (the next leg supplies the shared stop pose), the last leg of
-// a route keeps its final frame. A master is 1680 × 1240 like the Blender ones:
+// a route keeps its final frame. <K>-<i>-<i+2>.mp4 replaces legs i and i+1 with
+// one continuous clip. A master is 1680 × 1240 like the Blender ones:
 // the clip, scaled to 1680 × 945, sits in the middle. The desktop gate (1680 ×
 // 900) and the vertical gate (696 × 944, see studySize) both fall inside it.
 import assert from "node:assert/strict"
 import { execFile } from "node:child_process"
+import { existsSync } from "node:fs"
 import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
@@ -42,18 +44,23 @@ for (const [kind, count] of Object.entries(legs)) {
   const out = masters.replace("{k}", kind)
   await mkdir(out, { recursive: true })
   let written = 0
-  for (let leg = 0; leg < count; leg++) {
+  for (let leg = 0; leg < count;) {
+    // <K>-<i>-<i+2>.mp4, when present, is one continuous clip across two legs (the stair
+    // climb straight into the room above): the middle stop is wherever it is at half time.
+    const joined = path.join(clips, `${kind}-${leg}-${leg + 2}.mp4`)
+    const legsSpanned = existsSync(joined) ? 2 : 1
     const first = leg * studyFramesPerStop
-    const last = leg === count - 1
-    const span = last ? plate.last - first : studyFramesPerStop
-    const { dir, files } = await frames(path.join(clips, `${kind}-${leg}.mp4`))
+    const last = leg + legsSpanned === count
+    const span = last ? plate.last - first : legsSpanned * studyFramesPerStop
+    const { dir, files } = await frames(legsSpanned === 2 ? joined : path.join(clips, `${kind}-${leg}.mp4`))
     for (let j = 0; j < span; j++) {
       const at = last ? j * (files.length - 1) / (span - 1) : j * (files.length - 1) / span
       await master(files[Math.round(at)], path.join(out, String(first + j + 1).padStart(4, "0") + ".png"))
       written++
     }
     await rm(dir, { recursive: true })
-    console.log("LEG", kind, leg, files.length, "→", span)
+    console.log("LEG", kind, leg, legsSpanned === 2 ? `+${leg + 1}` : "", files.length, "→", span)
+    leg += legsSpanned
   }
   assert.equal(written, plate.last, kind)
 }

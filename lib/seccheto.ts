@@ -1,16 +1,17 @@
 import type { Building } from "@/components/masterplan/seccheto-route"
 
+// pose: where the route ends on the sea and the return flight takes over (same frame).
+// The WebGL comparison scene fades its coastal backdrop in before that and stops at videoStart.
 export const coastTiming = {
-  D: { pose: 7.4, preload: 6.35, backdropStart: 6.79, backdropEnd: 7.08, dissolveStart: 7.27, videoStart: 7.64, end: 8 },
-  E: { pose: 6, preload: 5.7, backdropStart: 6.03, backdropEnd: 6.30, dissolveStart: 6.0, videoStart: 6.62, end: 7 },
+  D: { pose: 7.4, backdropStart: 6.79, backdropEnd: 7.08, videoStart: 7.44 },
+  E: { pose: 6, backdropStart: 5.7, backdropEnd: 5.97, videoStart: 6.04 },
 } as const
 
 const exterior = [
   { title: "Seccheto", label: "Il complesso", file: "aerea", detail: "Scegli un edificio per avvicinarti alla facciata." },
   { title: "La facciata", label: "Facciata", file: "facciata-d", detail: "Coppi, pergole e logge su due livelli." },
 ] as const
-const coast = { title: "Verso il mare", label: "Costa", file: "costa", detail: "Ripresa del territorio" } as const
-// The camera flies back from the sea to the facade at dusk, where the plans begin.
+// The route ends on the sea; from that very frame the camera flies back to the facade at dusk, where the plans begin.
 const plans = { title: "Le piante", label: "Piante", detail: "Al tramonto, scegli un piano sulla villa." } as const
 
 const dVisit = [
@@ -21,7 +22,6 @@ const dVisit = [
   { title: "Il pianerottolo", label: "Primo piano", file: "piano-d", detail: "In cima alla scala, la porta della camera." },
   { title: "La camera", label: "Camera", file: "camera", detail: "Primo piano · Proposta di arredo" },
   { title: "La loggia", label: "Loggia", file: "loggia", detail: "Primo piano · Affaccio indicativo" },
-  coast,
   { ...plans, file: "ritorno-d" },
 ] as const
 
@@ -33,7 +33,6 @@ const eVisit = [
   { title: "La scala", label: "Scala", file: "scala-e", detail: "Le tre rampe tra i due livelli." },
   { title: "Il pianerottolo", label: "Primo piano", file: "piano-e", detail: "Lo sbarco della scala al primo piano." },
   { title: "L’affaccio", label: "Affaccio", file: "affaccio-e", detail: "Vista dal vano al primo piano verso il terrazzo." },
-  coast,
   { ...plans, file: "ritorno-e" },
 ] as const
 
@@ -42,14 +41,13 @@ export function visitFor(building: Building) {
 }
 
 export function shot(file: string) {
-  if (file === "costa") return "/seccheto/costa-poster.webp"
   if (file.startsWith("ritorno-")) return `/seccheto/piante/${file.slice(-1).toUpperCase()}-facciata.webp`
   return `/seccheto/visita/${file}.jpg`
 }
 
-/** Studio stills have a portrait render; the coast clip and the dusk facade are cropped. */
+/** Studio stills have a portrait render; the dusk facade is cropped. */
 export function hasPortrait(file: string) {
-  return file !== "costa" && !file.startsWith("ritorno-")
+  return !file.startsWith("ritorno-")
 }
 
 /** The flight back to the dusk facade, scrubbed by the last stop. */

@@ -7,6 +7,9 @@ import { useEffect, useRef, useState } from "react"
 import type { Room } from "@/lib/seccheto-plans"
 import styles from "./plans.module.css"
 
+// The AI panoramas hold up to about 35° above and below the horizon; past that the equirect poles smear.
+const maxPitch = .6
+
 type Props = { room: Room; rooms: Room[]; onClose: () => void; onMove: (room: Room) => void }
 
 /** 360° view of one room in a card over the plan, with a compass that follows the gaze. */
@@ -62,7 +65,7 @@ export function PlanPanorama({ room, rooms, onClose, onMove }: Props) {
       const move = (e: PointerEvent) => {
         if (!el.hasPointerCapture(e.pointerId)) return
         yaw += (e.clientX - lastX) * .004
-        pitch = T.MathUtils.clamp(pitch + (e.clientY - lastY) * .004, -1.2, 1.2)
+        pitch = T.MathUtils.clamp(pitch + (e.clientY - lastY) * .004, -maxPitch, maxPitch)
         lastX = e.clientX; lastY = e.clientY; draw()
       }
       const key = (e: KeyboardEvent) => {

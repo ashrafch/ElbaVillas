@@ -8,7 +8,6 @@ import { useMotionPreference } from "@/components/motion/use-motion-preference"
 import { coastTiming, hasPortrait, panoramaFor, shot, visitFor } from "@/lib/seccheto"
 import { planHomeEvent } from "@/lib/seccheto-plans"
 import { SecchetoCanvas } from "./SecchetoCanvas"
-import { SecchetoCoast } from "./SecchetoCoast"
 import { SecchetoReel, useSecchetoReel } from "./SecchetoReel"
 import { SecchetoReturn } from "./SecchetoReturn"
 import { SecchetoLoader } from "./SecchetoLoader"
@@ -47,7 +46,7 @@ export function SecchetoVisit() {
   const index = Math.min(last, Math.round(position))
   const chapter = visit[index]
   const panorama = panoramaFor(building, index)
-  const place = index === 0 ? "Il masterplan" : chapter.file === "costa" ? "Il territorio"
+  const place = index === 0 ? "Il masterplan"
     : index === last ? `Le piante · Tipo ${building}`
     : index === 1 ? `Seccheto · Tipo ${building}`
     : index < 4 ? `Tipo ${building} · Piano terra` : index === 4 ? `Tipo ${building} · Dal piano terra al primo` : `Tipo ${building} · Primo piano`
@@ -58,13 +57,14 @@ export function SecchetoVisit() {
   const loading = cinematic && !filmReady
   const photographic = useSecchetoReel(building, position, stage)
   const timing = coastTiming[building]
-  const dissolve = Math.min(1, Math.max(0, (position - timing.dissolveStart) / (timing.videoStart - timing.dissolveStart)))
+  // The route stays until its last frame; the return flight, already opaque underneath, shows the same frame.
+  const dissolve = Math.min(1, Math.max(0, (position - timing.pose) / .04))
   const sceneOpacity = 1 - dissolve * dissolve * (3 - 2 * dissolve)
-  const coastProgress = Math.min(1, Math.max(0, (position - timing.dissolveStart) / (timing.end - timing.dissolveStart)))
-  // The last stop flies back from the sea to the dusk facade the plans open on.
-  const home = position - (last - 1)
-  const homeOpacity = Math.min(1, Math.max(0, home / .12)) ** 2
-  const homeProgress = Math.min(1, Math.max(0, (home - .06) / .94))
+  // The last stop flies back from the sea to the dusk facade the plans open on. The flight
+  // starts on the route's last frame, so it takes over where the route ends, without a dissolve.
+  const home = position - timing.pose
+  const homeOpacity = Math.min(1, Math.max(0, home / .04 + 1))
+  const homeProgress = Math.min(1, Math.max(0, home / (last - timing.pose)))
   const arriving = position > last - .5
   const toPlans = () => window.dispatchEvent(new CustomEvent(planHomeEvent, { detail: building }))
   useEffect(() => {
@@ -94,8 +94,7 @@ export function SecchetoVisit() {
           </picture>
         </div>
       })}
-      {live && position > timing.preload && <SecchetoCoast progress={coastProgress} />}
-      {live && position > last - 1.4 && <SecchetoReturn building={building} progress={homeProgress} opacity={homeOpacity} />}
+      {live && position > timing.pose - .6 && <SecchetoReturn building={building} progress={homeProgress} opacity={homeOpacity} />}
       {compare && cinematic && <SecchetoCanvas building={building} position={position} covered={!webgl}
         onReady={setReady} opacity={webgl ? sceneOpacity : 0} />}
       {cinematic && photographic && <SecchetoReel key={attempt} study={photographic}

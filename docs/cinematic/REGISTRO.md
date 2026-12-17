@@ -202,3 +202,71 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 - **Cosa resta Blender.** I panorami a 360°: l'AI non tiene coerente un'immagine equirettangolare, cucitura e orizzonte si rompono.
 - **Diritti.** I termini d'uso commerciale degli output VidoGrid (Kling, Nano Banana) non sono ancora verificati. Vanno controllati prima della produzione.
 - **Dove.** Sorgenti, ritocchi, clip e master stanno nel checkout principale, in `assets/ai-hero/` (non versionata). In pagina vanno solo pacchetti, poster e asset delle piante.
+
+### Rilascio in produzione della versione AI
+
+- **Prima.** In produzione c'era il percorso piante su render Blender (157af18).
+- **Cambia.** Su richiesta, `main` è stato portato al commit 9194ab1, quello con hero e piante AI. Vercel ha pubblicato il deployment `dpl_HCd9RF3a4yxUfkSa8mBvGpbHPABq` su https://elba-villas.vercel.app.
+- **Verifiche sulla produzione.** Tutte superate:
+  - `verify-seccheto-routes` in desktop e verticale, D ed E: pose, 360°, inversione, costa, ritorno;
+  - `assets/qa/plans.mjs`: PIANTE OK.
+- **Ritorno indietro.** Se serve, il deployment precedente è `dpl_8h7tyQUkYRQDAmorbDUJo3F5tswD` (157af18).
+- **Diritti.** Restano da verificare i termini d'uso commerciale degli output VidoGrid.
+
+### Via la ripresa della costa: dal mare si torna subito alla facciata
+
+- **Prima.**
+  - Dopo la loggia (D) o l'affaccio (E) c'era una tappa "Costa" ("Verso il mare"): una ripresa del territorio (`costa.mp4`, `costa-scroll.webp`) in dissolvenza sul percorso.
+  - Poi una seconda dissolvenza portava al volo AI di ritorno verso la facciata.
+- **Cambia.**
+  - La tappa è tolta da entrambe le visite in `lib/seccheto.ts`.
+  - Il volo di ritorno parte dallo stesso fotogramma su cui finisce il percorso (la vista sul mare), quindi il passaggio è uno stacco invisibile, non una dissolvenza: in `SecchetoVisit.tsx` il volo è già opaco sotto il percorso, che sparisce in 0,04 tappe.
+  - Il volo occupa lo scroll da `coastTiming.pose` (fine del percorso) fino all'ultima tappa.
+  - Rimossi `SecchetoCoast.tsx`, `costa.mp4`, `costa-scroll.webp` e le classi CSS relative. `costa-poster.webp` resta, perché fa da sfondo alla scena WebGL di confronto.
+  - `coastTiming` tiene solo i tempi che servono ancora.
+  - `verify-seccheto-routes` ora controlla il volo di ritorno: fotogramma per fotogramma, avanti e indietro, e che non ci sia più nessun video della costa.
+- **Perché.** La ripresa della costa era un'inquadratura di un altro mondo: interrompeva la visita. La visione è chiudere sul mare visto dalla casa e risalire in volo fino alla facciata.
+
+### Scala → camera (D) e scala → affaccio (E) in una sola ripresa
+
+- **Prima.** La salita era divisa in due tratti Kling da 3 s:
+  - scala → pianerottolo;
+  - pianerottolo → camera (D) o affaccio (E).
+
+  Ogni tratto era vincolato a una posa del pianerottolo che non continuava la salita, così dalle scale si saltava nella stanza.
+- **Cambia.**
+  - Un solo video Kling 3.0 pro 1080p da 6 s, 78 crediti l'uno, per edificio. Primo fotogramma: il piede della scala. Ultimo: la camera (D) o la finestra sul mare (E).
+  - La camera sale le rampe, gira al pianerottolo intermedio ed entra nella stanza senza stacchi.
+  - `monta-percorso-ai.mjs` accetta `<K>-<i>-<i+2>.mp4`: una clip che copre due tratti, 144 fotogrammi. La sosta di mezzo ("Il pianerottolo") è il fotogramma a metà clip, e anche il suo poster viene da lì.
+- **Dove.** Clip in `assets/ai-hero/clip/D-4-6.mp4` ed `E-4-6.mp4`. I vecchi tratti 4 e 5 restano nella stessa cartella, non più usati.
+
+### Panorami a 360° rifatti con l'AI
+
+- **Prima.** I 14 panorami (`public/seccheto/visita/{D,E}-{i}-360.jpg`) erano render Blender equirettangolari 2560 × 1280. Li usano:
+  - il "Guarda a 360°" di ogni tappa della hero;
+  - gli spot delle stanze nelle piante.
+
+  Erano gli ultimi elementi con l'aspetto da modello 3D.
+- **Prove scartate.** Tre ritagli quadrati sovrapposti, ritoccati uno per uno: la geometria regge, entro 1–1,5 px, ma i ritagli non concordano tra loro (una tenda compare in uno solo, un arco cambia forma) e la cucitura si vedrebbe.
+- **Cambia.**
+  - Ogni panorama è ritoccato in **una sola** immagine Nano Banana 2.1 4K, 3 crediti l'uno, 42 in tutto.
+  - `assets/ai-hero/360/script/pano.py pack` aggiunge 160 px di ripetizione ai lati, così il giro dei 360° continua nel foglio, e completa il 16:9 con bordi specchiati.
+  - `unpack` ritaglia il panorama e chiude la cucitura sfumando la ripetizione. Allineamento con mappa fissa: il SIFT non trova abbastanza punti dopo il cambio di materiali.
+  - Come riferimento di stile, ogni panorama usa il ritocco della sua stessa tappa.
+- **Limite.** Vicino ai poli, cioè guardando in verticale soffitto o pavimento, l'AI deforma la proiezione. Per questo l'inclinazione dello sguardo scende da ±69–74° a ±34° (`maxPitch = .6` in `PlanPanorama.tsx` e `SecchetoPov.tsx`). È la vista ad altezza d'occhio dei tour immobiliari.
+- **Cosa cambia nei contenuti.** Le stanze restano dove sono, ma l'AI interpreta alcuni dettagli: porte in legno in E-5, rivestimento in legno in E-3, paesaggio ricostruito nelle viste aeree. La didascalia "Paesaggio e arredi indicativi" resta.
+- **Dove.** Fogli, ritocchi e confronti in `assets/ai-hero/360/` (non versionata), con gli URL in `url-ai.tsv`.
+
+### Clic sulla hero mentre le piante sono nascoste
+
+- **Prima.** La sezione `#piante` è tirata su di uno schermo sopra l'ultima schermata della hero. Anche mentre il riquadro piante era nascosto ("waiting"), la sezione intercettava i clic nella parte bassa della hero.
+- **Perché ora conta.** Senza la costa, la loggia di D (tappa 7 di 8) e il volo di ritorno cadono proprio in quel tratto: i bottoni delle tappe e di tipo D/E in basso non avrebbero risposto.
+- **Cambia.** `plans.module.css`: finché il riquadro è nascosto, la sezione ha `pointer-events: none`. Quando le piante compaiono, tornano cliccabili come prima.
+- **Nota sul ritorno a ritroso.** Tornando su dalle piante, il riquadro resta sopra il volo finché la sezione non è scesa di mezzo schermo, cioè 0,56 tappe. Il volo di D occupa 0,6 tappe (da 7,4 a 8), quindi a ritroso si vede quasi solo il suo inizio. Andando avanti il volo si vede tutto e le piante compaiono solo all'atterraggio. `verify-seccheto-routes` campiona il volo prima di quella soglia e aspetta la dissolvenza di 0,35 s delle piante.
+- **Verifiche.** Superate:
+  - `verify-seccheto-routes` in desktop e verticale, D ed E: pose, 360°, inversione, ritorno senza costa;
+  - `plans.mjs`: PIANTE OK;
+  - `handoff-reduced`;
+  - build.
+
+  Lo stacco tra ultimo fotogramma del percorso e primo del volo non si vede, né su desktop né su verticale.

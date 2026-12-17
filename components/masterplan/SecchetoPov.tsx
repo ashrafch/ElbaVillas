@@ -5,6 +5,9 @@ import { useEffect, useRef, useState } from "react"
 
 import { filmHeightForAspect } from "./seccheto-route"
 
+// The AI panoramas hold up to about 35° above and below the horizon; past that the equirect poles smear.
+const maxPitch = .6
+
 /** Equirectangular Cycles render. Draw only when the view changes. */
 export function SecchetoPov({ src, poster, title, lens, onClose }: {
   src: string; poster: string; title: string; lens: number; onClose: () => void
@@ -59,14 +62,14 @@ export function SecchetoPov({ src, poster, title, lens, onClose }: {
       function move(e: PointerEvent) {
         if (!el?.hasPointerCapture(e.pointerId)) return
         yaw += (e.clientX-lastX)*.004
-        pitch = T.MathUtils.clamp(pitch+(e.clientY-lastY)*.004, -1.3, 1.3)
+        pitch = T.MathUtils.clamp(pitch+(e.clientY-lastY)*.004, -maxPitch, maxPitch)
         lastX=e.clientX; lastY=e.clientY; draw()
       }
       function key(e: KeyboardEvent) {
         if (!e.key.startsWith("Arrow")) return
         e.preventDefault()
         yaw += e.key === "ArrowLeft" ? .13 : e.key === "ArrowRight" ? -.13 : 0
-        pitch = T.MathUtils.clamp(pitch + (e.key === "ArrowUp" ? .13 : e.key === "ArrowDown" ? -.13 : 0), -1.3, 1.3)
+        pitch = T.MathUtils.clamp(pitch + (e.key === "ArrowUp" ? .13 : e.key === "ArrowDown" ? -.13 : 0), -maxPitch, maxPitch)
         draw()
       }
       el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move)

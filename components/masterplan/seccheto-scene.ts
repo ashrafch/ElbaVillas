@@ -82,7 +82,7 @@ export function createVisitScene(host: HTMLDivElement, status: (ready: boolean) 
   function draw() {
     if (!ready || disposed || !host.clientHeight) return
     const timing = coastTiming[building]
-    // The full-screen coastal plate covers WebGL after the transition.
+    // The return flight covers WebGL once the route has reached the sea.
     if (progress >= timing.videoStart) return
     const inside = MathUtils.smoothstep(progress, 1, 2)
     daylight.intensity = MathUtils.lerp(1.13, 1.67, inside)
