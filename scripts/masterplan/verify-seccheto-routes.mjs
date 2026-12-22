@@ -87,7 +87,7 @@ async function test(viewport) {
         if (!full && i!==3) continue
         const trigger = stage.getByRole("button",{name:/Guarda a 360/})
         await trigger.click()
-        const dialog = page.getByRole("dialog",{name:/Panorama a 360/})
+        const dialog = page.getByRole("dialog",{name:/Vista a 360/})
         await dialog.locator("canvas").waitFor({timeout:45000})
         await dialog.getByText(/Trascina o usa/).waitFor()
         const a = await dialog.screenshot({path:path.join(out,`${format}-pano-${kind}-${i}.jpg`),quality:90})
@@ -147,12 +147,12 @@ async function test(viewport) {
       }
       assert.equal(await handoff.getAttribute("data-handoff"),"waiting")
       await returnFrame(kind,from)
-      assert.equal(await stage.getByRole("link",{name:/Entra nelle piante/}).getAttribute("href"),"#piante")
+      assert.equal(await stage.getByRole("link",{name:/Vai alle piante/}).getAttribute("href"),"#piante")
       console.log("OK",format,kind,frames.size,"poses, 360°, Cycles, inversione, ritorno senza costa")
     }
     // The last stop leads to the plans, with the home of the visit already chosen.
     const building = await stage.evaluate(e=>e.dataset.building)
-    await stage.getByRole("link",{name:/Entra nelle piante/}).click()
+    await stage.getByRole("link",{name:/Vai alle piante/}).click()
     await page.waitForFunction(()=>Math.abs(document.querySelector("#piante").getBoundingClientRect().top)<160)
     const plans = page.locator("#piante")
     assert.equal(await plans.getByRole("button",{name:"Tipo "+building,exact:true}).getAttribute("aria-pressed"),"true")

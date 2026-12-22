@@ -1,32 +1,28 @@
-import { FadeIn } from "@/components/motion/FadeIn"
-import { Chapter } from "@/components/sections/Chapter"
+import { ExplorePlansLink } from "@/components/sections/ExplorePlansLink"
+import { FloorAreas } from "@/components/sections/FloorAreas"
 import { ResidenceCard } from "@/components/sections/ResidenceCard"
 import { residences } from "@/lib/residences"
 
 export function VillasOverviewSection() {
   return (
-    <section id="ville" aria-labelledby="titolo-ville" className="scroll-mt-18 bg-calce py-18 text-macchia sm:py-24 lg:py-28">
+    <section id="ville" aria-labelledby="titolo-ville" className="scroll-mt-18 bg-granito py-20 text-mare lg:py-32">
       <div className="container-premium">
-        <FadeIn className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div>
-            <Chapter id="ville" />
-            <h2 id="titolo-ville" className="mt-6 font-heading text-[clamp(3.2rem,6.4vw,6.8rem)] font-medium leading-[0.9] tracking-[-0.045em]">
-              Due modi <em className="font-normal text-coppo-scuro">di abitare</em>
-            </h2>
-          </div>
-          <p className="max-w-[34ch] text-sm leading-6 text-macchia/72 lg:pb-3">
-            Le stesse pietre e lo stesso affaccio, due distribuzioni diverse. Scegli una tipologia e riaprila nelle piante, piano per piano.
-          </p>
-        </FadeIn>
-        {/* Two framed cards side by side, sized to fit a laptop screen with their specs. */}
-        <div className="mt-12 grid gap-16 md:grid-cols-2 md:gap-10 lg:mt-16 lg:gap-16">
-          {residences.map((r, i) => (
-            <FadeIn key={r.home} delay={i * 0.12}>
+        <h2 id="titolo-ville" className="titolo">Due case, due modi di viverle</h2>
+        <div className="mt-12 grid gap-16 md:grid-cols-2 md:gap-8 lg:mt-16 lg:gap-12">
+          {residences.map((r) => (
+            <article key={r.home}>
               <ResidenceCard r={r} />
-            </FadeIn>
+              <h3 className="titolo-2 mt-6">{r.name}: {r.title.toLowerCase()}</h3>
+              <p className="mt-2 max-w-[52ch] text-pietra">{r.description}</p>
+              <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 font-medium">
+                {r.specs.map(spec => <li key={spec}>{spec}</li>)}
+              </ul>
+              <div className="mt-6"><FloorAreas r={r} /></div>
+              <ExplorePlansLink home={r.home} className="btn btn-linea mt-7">Apri le piante del tipo {r.home}</ExplorePlansLink>
+            </article>
           ))}
         </div>
-        <p className="mt-10 text-xs text-macchia/58">Superfici interne e destinazioni indicative, ricavate dal modello dello studio.</p>
+        <p className="mt-10 text-sm text-pietra">Superfici e destinazioni sono ricavate dal modello dello studio e restano indicative. I tratteggi sono spazi esterni.</p>
       </div>
     </section>
   )

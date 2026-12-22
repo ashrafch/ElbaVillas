@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { ArrowDown, ArrowLeft, ArrowRight, Maximize, Minimize, Rotate3D } from "lucide-react"
+import { ArrowLeft, Maximize, Minimize, Rotate3D } from "lucide-react"
 import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from "react"
 
 import { useMotionPreference } from "@/components/motion/use-motion-preference"
@@ -25,6 +25,8 @@ function watchFullscreen(update: () => void) {
   return () => document.removeEventListener("fullscreenchange", update)
 }
 
+const noChange = () => () => {}
+
 export function SecchetoVisit() {
   const reduced = useMotionPreference()
   const { track, stage, position, building, select, go } = useSecchetoJourney(reduced)
@@ -33,7 +35,9 @@ export function SecchetoVisit() {
   const [showBlender, setShowBlender] = useState(true)
   const [percent, setPercent] = useState(0)
   const [attempt, setAttempt] = useState(0)
-  const [staticTour, setStaticTour] = useState(false)
+  // With data saving on, the visit stays on its stills: the film weighs several megabytes.
+  const staticTour = useSyncExternalStore(noChange,
+    () => Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData), () => false)
   const compare = useSyncExternalStore(watchLocation,
     () => new URLSearchParams(location.search).get("confronto") === "1", () => false)
   const screen = useSyncExternalStore(watchFullscreen,
@@ -46,15 +50,10 @@ export function SecchetoVisit() {
   const index = Math.min(last, Math.round(position))
   const chapter = visit[index]
   const panorama = panoramaFor(building, index)
-  const place = index === 0 ? "Il masterplan"
-    : index === last ? `Le piante · Tipo ${building}`
-    : index === 1 ? `Seccheto · Tipo ${building}`
-    : index < 4 ? `Tipo ${building} · Piano terra` : index === 4 ? `Tipo ${building} · Dal piano terra al primo` : `Tipo ${building} · Primo piano`
   const cinematic = !staticTour && !reduced
   const filmReady = percent === 100 && cinematic
   const webgl = compare && ready && !showBlender && cinematic
   const live = filmReady || webgl
-  const loading = cinematic && !filmReady
   const photographic = useSecchetoReel(building, position, stage)
   const timing = coastTiming[building]
   // The route stays until its last frame; the return flight, already opaque underneath, shows the same frame.
@@ -100,7 +99,7 @@ export function SecchetoVisit() {
       {cinematic && photographic && <SecchetoReel key={attempt} study={photographic}
         opacity={filmReady && !webgl ? sceneOpacity : 0} progress={setPercent} />}
       <div className={styles.shade} />
-      {!loading && position < .36 && <div className={live ? styles.projectedPins : styles.pinPlane}>
+      {position < .36 && <div className={live ? styles.projectedPins : styles.pinPlane}>
         {(["D", "E"] as const).map(value => <button key={value} className={styles.pin}
           style={{left: `var(--roof-${value}-x)`, top: `var(--roof-${value}-y)`}}
           aria-label={`Visita l’edificio di tipo ${value}`} onClick={() => {
@@ -108,16 +107,17 @@ export function SecchetoVisit() {
             select(value)
           }}>{value}</button>)}
       </div>}
-      <div className={styles.frame} inert={loading}>
-        <div className={styles.meta}><span>Isola d’Elba · Toscana</span>
+      <div className={styles.frame}>
+        <div className={styles.meta}>
+          {cinematic && <SecchetoLoader percent={percent} retry={() => { setPercent(0); setAttempt(value => value + 1) }} />}
           {screen !== "off" && !denied && <button className={styles.fullscreen} onClick={expand} aria-pressed={fullscreen}>
             {fullscreen ? <Minimize size={15}/> : <Maximize size={15}/>} Schermo intero
           </button>}
         </div>
         <div className={styles.body}>
-          <div className={styles.caption}>
-            <p className={styles.eyebrow}>{place}</p>
-            <h1 className={styles.title}>{chapter.title}<span>.</span></h1>
+          {/* A new stop is a new caption: the lines above it do not slide. */}
+          <div key={chapter.file} className={styles.caption}>
+            <h1 className={styles.title}>{chapter.title}</h1>
             <p>{chapter.detail}</p>
             {compare && ready && filmReady && photographic && sceneOpacity > .25 && <button className={styles.filmToggle}
               onClick={() => setShowBlender(value => !value)} aria-pressed={showBlender} aria-busy={showBlender && !filmReady}>
@@ -130,16 +130,16 @@ export function SecchetoVisit() {
                 aria-pressed={building === value}>Tipo {value}</button>)}
             </div>
             {panorama && <button className={styles.panorama} onClick={() => setPano(panorama)}
-              aria-label={`Guarda a 360° · ${chapter.title}`}><Rotate3D size={18}/> <span>Guarda a</span>360°</button>}
+              aria-label={`Guarda a 360°: ${chapter.title}`}><Rotate3D size={18}/> <span>Guarda a</span> 360°</button>}
             {index >= last - 1 ? <a className={styles.cta} href="#piante" onClick={event => {
               toPlans()
               // Fly home along the scroll: the plans settle on its last frame.
               if (!reduced && index < last) { event.preventDefault(); go(last) }
             }}>
-              Entra nelle piante <ArrowDown size={16}/></a>
+              Vai alle piante</a>
               : <button className={styles.cta} onClick={() => go(index + 1)}>
-                <span className={index > 0 ? styles.nextInterior : undefined}>
-                {index === 0 ? "Inizia la visita" : index === 1 ? "Vai al terrazzo" : index === 2 ? "Entra in soggiorno" : "Continua"}</span> <ArrowRight size={16}/>
+                <span>
+                {index === 0 ? "Inizia la visita" : index === 1 ? "Vai al terrazzo" : index === 2 ? "Entra in casa" : "Continua"}</span>
               </button>}
           </div>
         </div>
@@ -153,11 +153,9 @@ export function SecchetoVisit() {
             onChange={event => go(Number(event.target.value))}>
             {visit.map((item, i) => <option key={item.label} value={i}>{item.label}</option>)}
           </select>
-          <a className={styles.map} href="#piante" onClick={toPlans}>Piante ↓</a>
+          <a className={styles.map} href="#piante" onClick={toPlans}>Salta alle piante</a>
         </div>
       </div>
-      {cinematic && <SecchetoLoader key={"loader-"+attempt} percent={percent} skip={() => setStaticTour(true)}
-        retry={() => { setPercent(0); setAttempt(value => value + 1) }} />}
     </div>
     {pano && <SecchetoPov {...pano} onClose={() => setPano(undefined)} />}
   </section>

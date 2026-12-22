@@ -11,7 +11,7 @@ export async function POST(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { success: false, message: "Controlla i campi e riprova." },
+        { success: false, message: "Alcuni campi non sono completi. Controllali e invia di nuovo." },
         { status: 400 }
       )
     }
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 
     if (!rateLimit.allowed) {
       return NextResponse.json(
-        { success: false, message: "Troppe richieste ravvicinate. Riprova tra qualche minuto." },
+        { success: false, message: "Hai già inviato più richieste. Aspetta qualche minuto e riprova." },
         { status: 429 }
       )
     }
@@ -43,12 +43,12 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: "Richiesta ricevuta. Ti ricontatteremo con materiali e disponibilita.",
+      message: "Richiesta ricevuta. Ti ricontatteremo con materiali e disponibilità.",
     })
   } catch (error) {
     console.error("[lead:error]", error)
     return NextResponse.json(
-      { success: false, message: "Non siamo riusciti a inviare la richiesta. Riprova tra poco." },
+      { success: false, message: "La richiesta non è partita per un problema del sito. Riprova tra poco o scrivici su WhatsApp." },
       { status: 500 }
     )
   }

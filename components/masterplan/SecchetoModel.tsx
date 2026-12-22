@@ -116,16 +116,16 @@ export function SecchetoModel({ initial, onClose }: { initial: Building; onClose
   return <dialog ref={dialog} onCancel={onClose} aria-label="Modello 3D di Seccheto"
     className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-[#cdd4c6]">
     <div tabIndex={0} role="group" aria-label="Vista 3D. Frecce per ruotare, più e meno per lo zoom." className="h-full w-full touch-none" ref={host} />
-    <button className="absolute right-4 top-4 rounded-full bg-[#172522] px-5 py-3 text-white" onClick={onClose}>Chiudi modello ×</button>
-    <div className="absolute inset-x-0 bottom-5 mx-auto w-fit max-w-[95vw] rounded bg-[#172522] p-3 text-center text-sm text-white">
-      {state === "ready" ? <><div className="mb-1">Trascina per ruotare · Pizzica o usa la rotella per lo zoom</div>
-        <label className="mb-2 flex items-center justify-center gap-3 text-xs">Vista aerea
+    <button className="btn btn-luce absolute top-4 right-4" onClick={onClose}>Chiudi</button>
+    <div className="absolute inset-x-0 bottom-5 mx-auto w-fit max-w-[95vw] rounded-xl bg-mare p-4 text-center text-sm text-granito">
+      {state === "ready" ? <><div className="mb-1">Trascina per ruotare. Pizzica o usa la rotella per avvicinarti.</div>
+        <label className="mb-2 flex items-center justify-center gap-3 text-sm">Vista aerea
           <input type="range" min="0" max="100" value={approach} disabled={openRoof} aria-label="Avvicinamento alla facciata"
             onChange={e=>{ const next=Number(e.target.value); setApproach(next); travel.current?.(next,selected) }} /> Facciata
         </label>
         {(["D","E"] as const).map(v=><button key={v} onClick={()=>{ select(v); setApproach(100); if(v===selected) update.current?.(v, openRoof) }} aria-pressed={selected === v}
-          className="border border-white/40 px-4 py-2 aria-pressed:bg-[#efe7d8] aria-pressed:text-[#172522]">Tipo {v}</button>)}
-        <button onClick={()=>{setApproach(100); setRoof(!openRoof)}} className="ml-2 border border-white/40 px-3 py-2">{openRoof ? "Rimetti il tetto" : "Apri il tetto"}</button></>
+          className="mr-1 min-h-11 rounded-lg border border-granito/40 px-4 aria-pressed:bg-granito aria-pressed:text-mare">Tipo {v}</button>)}
+        <button onClick={()=>{setApproach(100); setRoof(!openRoof)}} className="min-h-11 rounded-lg border border-granito/40 px-4">{openRoof ? "Rimetti il tetto" : "Apri il tetto"}</button></>
         : state === "loading" ? "Caricamento del modello…" : "Modello 3D non disponibile. Puoi proseguire con le viste della visita."}
     </div>
   </dialog>

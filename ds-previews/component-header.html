@@ -1,67 +1,20 @@
 <!-- @dsCard group="Navigation" -->
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=1200">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,sans-serif;background:#2a3d36;padding:0;min-width:1200px}
-  .label{font-size:10px;text-transform:uppercase;letter-spacing:.22em;color:rgba(255,255,255,.4);padding:20px 32px 12px;background:#1a2c26}
-  /* Progress bar */
-  /* Transparent header (on hero) */
-  .header{display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid transparent;transition:background-color .5s,border-color .5s,height .5s}
-  .header-transparent{background:transparent;height:80px}
-  .header-scrolled{background:rgba(23,37,34,.94);border-bottom-color:rgba(255,255,255,.1);height:72px}
-  .logo{font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;color:white;letter-spacing:.04em;text-decoration:none}
-  .nav{display:flex;align-items:center;gap:28px}
-  .nav-link{font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:rgba(255,255,255,.8);text-decoration:none;transition:color .2s}
-  .nav-link:hover{color:white}
-  .cta-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;font-size:10px;text-transform:uppercase;letter-spacing:.18em;color:white;border:1px solid rgba(255,255,255,.25);text-decoration:none;transition:all .2s;white-space:nowrap}
-  .cta-btn:hover{border-color:white;background:white;color:#172522}
-  .spacer{height:48px;background:linear-gradient(180deg,#1a2c26 0%,rgba(23,37,34,.4) 100%)}
-  .annotations{background:#0f1e1a;padding:24px 40px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-  .ann-label{font-size:9px;text-transform:uppercase;letter-spacing:.18em;color:rgba(255,255,255,.3);margin-bottom:6px}
-  .ann-val{font-size:11px;color:rgba(255,255,255,.75);line-height:1.6}
-  .divider{padding:12px 32px;background:#1a2c26}
-  .divider-text{font-size:10px;text-transform:uppercase;letter-spacing:.22em;color:rgba(255,255,255,.35)}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elba Luce Villas: testata</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@300;400;500&family=Marcellus&display=swap">
+  <style>
+*{box-sizing:border-box}body{margin:0;padding:40px;background:#e7e9e6;color:#0f2e38;font:16px/1.6 Commissioner,system-ui,sans-serif}
+h1,h2,h3,.t{font-family:Marcellus,Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.08;margin:0}h2{font-size:52px}h3{font-size:26px}p{margin:8px 0 0}
+.p{color:#4d5e62}.m{background:#0f2e38;color:#e7e9e6}.b{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:8px;font-weight:500;border:1px solid transparent}
+.luce{background:#f0b35c;color:#0f2e38}.linea{border-color:currentColor}.r{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+body{padding:0}header{display:flex;justify-content:space-between;align-items:center;height:72px;padding:0 56px}nav{display:flex;gap:28px;font-size:15px}
+  </style>
 </head>
 <body>
-
-<div class="label">Header — Stato trasparente (hero visibile)</div>
-
-<div class="header header-transparent">
-  <a class="logo" href="#">Elba Luce Villas</a>
-  <nav class="nav">
-    <a class="nav-link" href="#progetto">Progetto</a>
-    <a class="nav-link" href="#ville">Ville</a><a class="nav-link" href="#architettura">Architettura</a>
-    <a class="nav-link" href="#location">Seccheto</a><a class="nav-link" href="#disponibilita">Disponibilità</a><a class="nav-link" href="#investimento">Investimento</a>
-
-  </nav>
-  <a class="cta-btn" href="#">Contatti ↗</a>
-</div>
-
-<div class="spacer"></div>
-
-<div class="divider"><span class="divider-text">Header — Stato scrolled (bg dark attivato dopo 24px scroll)</span></div>
-<div class="header header-scrolled">
-  <a class="logo" href="#">Elba Luce Villas</a>
-  <nav class="nav">
-    <a class="nav-link" href="#progetto">Progetto</a>
-    <a class="nav-link" href="#ville">Ville</a><a class="nav-link" href="#architettura">Architettura</a>
-    <a class="nav-link" href="#location">Seccheto</a><a class="nav-link" href="#disponibilita">Disponibilità</a><a class="nav-link" href="#investimento">Investimento</a>
-
-  </nav>
-  <a class="cta-btn" href="#">Contatti ↗</a>
-</div>
-
-<div class="annotations">
-  <div><div class="ann-label">Comportamento</div><div class="ann-val">Trasparente su hero<br>Scrolled dopo 24px<br>bg-[#172522]/94<br>Transizione di colore e altezza</div></div>
-  <div><div class="ann-label">Logo</div><div class="ann-val">font-heading text-2xl<br>tracking-wide text-white<br>→ sostituire con Image<br>quando arriva logo SVG</div></div>
-  <div><div class="ann-label">Nav links</div><div class="ann-val">text-xs uppercase<br>tracking-[.2em]<br>text-white/80<br>hover:text-white</div></div>
-</div>
-
+<header class="m"><span class="t" style="font-size:23px">Elba Luce Villas</span><nav><span>Visita</span><span>Piante</span><span>Progetto</span><span style=color:#f0b35c>Ville</span><span>Interni</span><span>Seccheto</span><span>Disponibilità</span></nav><span class="b luce" style="min-height:42px">Richiedi il dossier</span></header>
 </body>
 </html>

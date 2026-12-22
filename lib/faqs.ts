@@ -1,37 +1,26 @@
 export const faqs = [
   {
-    question: "Dove si trova il complesso?",
-    answer:
-      "La posizione precisa viene condivisa su richiesta con il dossier riservato. Il progetto si trova in un contesto dell'Isola d'Elba pensato per privacy, natura e accesso comodo ai servizi.",
+    question: "Dove si trovano le residenze?",
+    answer: "A Seccheto, frazione di Campo nell’Elba, sulla costa sud-occidentale dell’isola. La posizione precisa è nel dossier.",
   },
   {
-    question: "Le ville sono personalizzabili?",
-    answer:
-      "Alcune finiture e configurazioni possono essere valutate in base allo stato di avanzamento della singola unita.",
+    question: "Quanto costano e quando saranno pronte?",
+    answer: "Prezzo, disponibilità e tempi di consegna cambiano da una residenza all’altra. Li trovi aggiornati nel dossier: scegli la residenza e scrivici.",
   },
   {
-    question: "E disponibile una brochure?",
-    answer:
-      "Si. La brochure digitale e il materiale tecnico possono essere inviati dopo una prima richiesta di informazioni.",
+    question: "Posso avere le planimetrie?",
+    answer: "Sì. Le piante di questa pagina sono ricavate dal modello dello studio e restano indicative; le planimetrie quotate arrivano con il dossier.",
   },
   {
-    question: "E possibile organizzare una visita?",
-    answer:
-      "Si, su appuntamento. Il team verifica disponibilita e modalita in base alla fase del progetto.",
+    question: "Posso cambiare finiture o distribuzione?",
+    answer: "Dipende da quanto è avanzata la singola residenza. Raccontaci che cosa vorresti cambiare e ti diciamo che cosa è possibile.",
   },
   {
-    question: "Il progetto e adatto anche come investimento?",
-    answer:
-      "Puo essere valutato per uso personale e potenziale locazione di qualita. Non vengono forniti rendimenti garantiti o consulenza finanziaria.",
+    question: "Gli arredi che vedo sono compresi?",
+    answer: "No. Gli arredi delle immagini e delle viste a 360° sono una proposta, per far capire le proporzioni delle stanze.",
   },
   {
-    question: "Quando saranno disponibili le unita?",
-    answer:
-      "Disponibilita e tempistiche vengono confermate nel dossier aggiornato, per evitare informazioni non allineate allo stato reale del progetto.",
-  },
-  {
-    question: "E possibile ricevere planimetrie e materiali tecnici?",
-    answer:
-      "Si. Planimetrie, superfici e schede materiali sono previste nella documentazione inviata ai contatti qualificati.",
+    question: "Posso venire a vedere?",
+    answer: "Sì, su appuntamento. Indica «Visitare Seccheto» nel modulo e concordiamo insieme giorno e ora.",
   },
 ]

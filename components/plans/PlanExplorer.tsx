@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowLeft, Box, Moon, Rotate3D, Sun } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { type CSSProperties, useEffect, useMemo, useState } from "react"
 
 import { SecchetoModel } from "@/components/masterplan/SecchetoModel"
 import { type Floor, type Home, type Room, floors, planHomeEvent, roomsOf } from "@/lib/seccheto-plans"
@@ -76,7 +76,7 @@ export function PlanExplorer() {
     <div className={styles.bar}>
       <div className={styles.crumb}>
         <h2 id="titolo-piante">Le piante</h2>
-        <p>Seccheto · Tipo {home} · {scene === "facade" || scene === "out" ? "Facciata" : floorLabel[floor]}</p>
+        <p>Tipo {home}, {(scene === "facade" || scene === "out" ? "Facciata" : floorLabel[floor]).toLowerCase()}</p>
       </div>
       <div className={styles.controls}>
         <div className={styles.segment} role="group" aria-label="Scegli la casa">
@@ -84,39 +84,38 @@ export function PlanExplorer() {
             onClick={() => chooseHome(h)}>Tipo {h}</button>)}
         </div>
         {scene === "facade" || scene === "out"
-          ? <p className={styles.hint}>Seleziona un piano sulla villa</p>
+          ? <p className={styles.hint}>Scegli un piano sulla villa</p>
           : <div className={styles.segment} role="group" aria-label="Scegli il piano">
             <button type="button" onClick={back} disabled={flying}><ArrowLeft size={14} aria-hidden="true" /> Facciata</button>
             {floors.map(f => <button key={f.id} type="button" aria-pressed={floor === f.id} disabled={flying}
               onClick={() => enter(f.id)}>{f.label}</button>)}
           </div>}
-        <button type="button" className={styles.pill} onClick={() => setModel(true)}><Box size={14} aria-hidden="true" /> 3D</button>
+        <button type="button" className={styles.pill} onClick={() => setModel(true)}><Box size={16} aria-hidden="true" /> Modello 3D</button>
       </div>
-      <a className={styles.book} href="#contatti">Prenota una visita</a>
     </div>
     {scene === "facade" && <PlanFacade home={home} hover={hover} onHover={setHover} onEnter={enter} />}
     {scene === "plan" && <>
       <button type="button" className={styles.back} onClick={back}><ArrowLeft size={16} aria-hidden="true" /> Torna alla facciata</button>
       <label className={styles.light}>
         <Sun size={16} aria-hidden="true" /><span className="sr-only">Luce dal giorno alla sera</span>
-        <input type="range" min={0} max={100} value={light} onChange={e => setLight(Number(e.target.value))}
+        <input type="range" className="cursore" style={{ "--pct": `${light}%` } as CSSProperties} min={0} max={100} value={light} onChange={e => setLight(Number(e.target.value))}
           aria-valuetext={light < 34 ? "Giorno" : light < 67 ? "Tramonto" : "Sera"} />
         <Moon size={16} aria-hidden="true" />
       </label>
       <aside className={styles.list} key={`${home}-${floor}`} aria-label={`Ambienti del ${floorLabel[floor].toLowerCase()}`}>
-        <p className={styles.overline}>{floorLabel[floor]} · {total.toFixed(0)} m² interni</p>
+        <p className={styles.overline}>{floorLabel[floor]}, {total.toFixed(0)} m² interni</p>
         <ol>
           {shown.map(r => <li key={r.id}>
             <button type="button" data-active={active === r.id} onPointerEnter={() => setActive(r.id)}
               onPointerLeave={() => setActive(undefined)} onFocus={() => setActive(r.id)} onClick={() => openRoom(r)}>
               <span className={styles.number}>{r.number}</span>
-              <span className={styles.name}>{r.name}{r.indicative && <small> · indicativa</small>}</span>
-              <span className={styles.area}>{r.area ? `${r.area} m²` : ""}</span>
+              <span className={styles.name}>{r.name}{r.indicative && <small> (indicativa)</small>}</span>
+              <span className={styles.area}>{r.area ? `${r.area.toLocaleString("it-IT")} m²` : ""}</span>
               {r.view && <Rotate3D size={15} aria-label="vista a 360°" />}
             </button>
           </li>)}
         </ol>
-        <p className={styles.note}>Superfici rilevate dal modello 3D dello studio, al netto dei muri. Negli ambienti «indicativa» arredo e destinazione sono una proposta, da confermare con lo studio.</p>
+        <p className={styles.note}>Superfici dal modello 3D dello studio, al netto dei muri. Dove leggi «indicativa», uso della stanza e arredo sono una proposta.</p>
       </aside>
     </>}
     {open && <PlanPanorama room={open} rooms={withViews} onClose={() => setOpen(undefined)} onMove={setOpen} />}

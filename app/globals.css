@@ -4,41 +4,25 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Palette Seccheto: drawn from the dusk facades, the coppi, the macchia and the sea of the visit.
-   macchia/notte: dark grounds · calce/sabbia: lime plaster and sandstone · granito: lines and fills
-   oro: dusk light, accent on dark · coppo: terracotta, the call to action · mare: the Seccheto chapter */
+/* Palette Seccheto: the granite of the quarries, the sea below them, the windows lit at dusk.
+   granito/granito-2: light grounds · pietra: secondary text on granite · mare/mare-2: ink and dark grounds
+   fondale: the deepest ground, over the film · luce: the one accent, every call to action */
 @theme {
-  --color-notte: #12150f;
-  --color-macchia: #1d2119;
-  --color-macchia-2: #2b3026;
-  --color-calce: #f6f0e5;
-  --color-sabbia: #ebe1cf;
-  --color-granito: #cfc6b6;
-  --color-oro: #ddbb8e;
-  --color-coppo: #a9552f;
-  --color-coppo-scuro: #8a4527;
-  --color-mare: #123c4c;
+  --color-granito: #e7e9e6;
+  --color-granito-2: #d8dcd9;
+  --color-pietra: #4d5e62;
+  --color-mare: #0f2e38;
+  --color-mare-2: #1b4551;
+  --color-fondale: #081f27;
+  --color-luce: #f0b35c;
+  --color-luce-2: #f7c983;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
-  --font-heading: "Cormorant Garamond", "Cormorant Garamond Fallback", ui-serif, Georgia, serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
+  --font-sans: var(--font-testo), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-titoli), ui-serif, Georgia, serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -65,72 +49,25 @@
 }
 
 :root {
-  --background: #f6f0e5;
-  --foreground: #1d2119;
-  --card: #efe7d9;
-  --card-foreground: #1d2119;
-  --popover: #f6f0e5;
-  --popover-foreground: #1d2119;
-  --primary: #1d2119;
-  --primary-foreground: #f6f0e5;
-  --secondary: #ebe1cf;
-  --secondary-foreground: #1d2119;
-  --muted: #ebe1cf;
-  --muted-foreground: #5f584c;
-  --accent: #a9552f;
-  --accent-foreground: #f6f0e5;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: #cfc6b6;
-  --input: #d9d0c1;
-  --ring: #a9552f;
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.45rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #e7e9e6;
+  --foreground: #0f2e38;
+  --card: #f1f3f0;
+  --card-foreground: #0f2e38;
+  --popover: #f1f3f0;
+  --popover-foreground: #0f2e38;
+  --primary: #0f2e38;
+  --primary-foreground: #e7e9e6;
+  --secondary: #d8dcd9;
+  --secondary-foreground: #0f2e38;
+  --muted: #d8dcd9;
+  --muted-foreground: #4d5e62;
+  --accent: #1b4551;
+  --accent-foreground: #e7e9e6;
+  --destructive: #a3261b;
+  --border: #b9c1be;
+  --input: #8b9896;
+  --ring: #1b4551;
+  --radius: 0.5rem;
 }
 
 @layer base {
@@ -157,125 +94,145 @@
   }
 }
 
-@layer utilities {
+@layer components {
   .font-heading {
     font-family: var(--font-heading);
+    font-weight: 400;
+    font-synthesis: none;
   }
-
-  .text-balance {
+  /* Section titles: inscriptional capitals set large, two sizes for the whole page. */
+  .titolo {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-synthesis: none;
+    font-size: clamp(2.5rem, 5.2vw, 5rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
+  .titolo-2 {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-synthesis: none;
+    font-size: clamp(1.6rem, 2.2vw, 2.1rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .testo {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+  .btn {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  .btn-luce {
+    background: var(--color-luce);
+    color: var(--color-mare);
+  }
+  .btn-luce:hover {
+    background: var(--color-luce-2);
+  }
+  .btn-luce:focus-visible {
+    outline-color: var(--color-luce);
+  }
+  .btn-linea {
+    border-color: color-mix(in srgb, currentColor 38%, transparent);
+  }
+  .btn-linea:hover {
+    border-color: currentColor;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+  .link {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 0.2s;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
 
+@layer utilities {
   .container-premium {
-    width: min(100% - 2rem, 1180px);
+    width: min(100% - 2.5rem, 1280px);
     margin-inline: auto;
   }
-}
-
-@media (max-height: 560px) and (min-width: 768px) {
-  .hero-details-short {
-    display: none !important;
+  @media (min-width: 1024px) {
+    .container-premium {
+      width: min(100% - 7rem, 1280px);
+    }
   }
 }
 
-/* Investment simulator range sliders */
-.simulator-slider {
-  -webkit-appearance: none;
+/* The contour lines of the real slope are drawn once, while the section enters the screen. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .curve-pendio {
+      animation: traccia linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 48%;
+    }
+  }
+}
+@keyframes traccia {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* Range inputs: one look for the simulator and the plans' light. */
+.cursore {
   appearance: none;
   width: 100%;
-  height: 2px;
-  background: linear-gradient(
-    to right,
-    rgba(255,255,255,.65) 0%,
-    rgba(255,255,255,.65) var(--slider-pct, 0%),
-    rgba(255,255,255,.1) var(--slider-pct, 0%),
-    rgba(255,255,255,.1) 100%
-  );
-  outline: none;
-  cursor: pointer;
-  border-radius: 0;
-  padding: 10px 0;
-  margin: 0;
-}
-.simulator-slider::-webkit-slider-runnable-track {
-  height: 2px;
+  height: 1.75rem;
   background: transparent;
+  cursor: pointer;
+  --pista: linear-gradient(to right, currentColor var(--pct, 0%), color-mix(in srgb, currentColor 24%, transparent) var(--pct, 0%));
 }
-.simulator-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
+.cursore::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: var(--pista); }
+.cursore::-moz-range-track { height: 3px; border-radius: 3px; background: var(--pista); }
+.cursore::-webkit-slider-thumb {
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
+  margin-top: -9.5px;
+  border: 5px solid var(--color-mare);
   border-radius: 50%;
-  background: white;
-  cursor: pointer;
-  margin-top: -8px;
-  box-shadow: 0 0 0 0 rgba(255,255,255,0);
-  transition: box-shadow .2s ease, transform .1s ease;
+  background: var(--color-luce);
 }
-.simulator-slider:hover::-webkit-slider-thumb {
-  box-shadow: 0 0 0 6px rgba(255,255,255,.1);
-}
-.simulator-slider:active::-webkit-slider-thumb {
-  box-shadow: 0 0 0 8px rgba(255,255,255,.12);
-  transform: scale(1.1);
-}
-.simulator-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+.cursore::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 5px solid var(--color-mare);
   border-radius: 50%;
-  border: none;
-  background: white;
-  cursor: pointer;
-  box-shadow: 0 0 0 0 rgba(255,255,255,0);
-  transition: box-shadow .2s ease;
+  background: var(--color-luce);
 }
-.simulator-slider::-moz-range-track {
-  height: 2px;
-  background: rgba(255,255,255,.1);
-  border-radius: 0;
-}
-.simulator-slider::-moz-range-progress {
-  height: 2px;
-  background: rgba(255,255,255,.65);
-}
+.cursore:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 6px; }
 
-/* Simulator panels — hide native scrollbar, keep scroll */
-.sim-scroll {
+/* A row that starts on the page's margin and runs off the right edge. */
+.rotaia {
+  --margine: max(1.25rem, calc((100vw - 1280px) / 2));
+  padding-inline: var(--margine);
+  scroll-padding-inline: var(--margine);
   scrollbar-width: none;
-  -ms-overflow-style: none;
 }
-.sim-scroll::-webkit-scrollbar {
-  display: none;
-}
-
-@keyframes timeline-pulse {
-  0%, 100% { transform: scale(1); opacity: 0.5; }
-  50%       { transform: scale(2.6); opacity: 0; }
-}
-.timeline-pulse {
-  animation: timeline-pulse 2.5s ease-in-out infinite;
-}
-
-@keyframes marquee-scroll {
-  from { transform: translateX(0) }
-  to { transform: translateX(-50%) }
-}
-
-@keyframes tour-kenburns {
-  from { transform: scale(1); }
-  to   { transform: scale(1.08); }
-}
-.tour-kenburns {
-  animation: tour-kenburns 16s ease-in-out infinite alternate;
-  transform-origin: center;
-}
-@media (prefers-reduced-motion: reduce) {
-  .tour-kenburns { animation: none !important; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none !important;
-  }
+.rotaia::-webkit-scrollbar { display: none; }
+@media (min-width: 1024px) {
+  .rotaia { --margine: max(3.5rem, calc((100vw - 1280px) / 2)); }
 }

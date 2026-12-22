@@ -1,33 +1,32 @@
 import { LeadForm } from "@/components/forms/LeadForm"
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton"
-import { Chapter } from "@/components/sections/Chapter"
 
-const dossier = ["Piante e superfici della residenza", "Disponibilità aggiornata", "Visita in loco a Seccheto"]
+const steps = [
+  { title: "Ci scrivi", text: "Bastano nome ed email." },
+  { title: "Ricevi il dossier", text: "Planimetrie, superfici, disponibilità e prezzi aggiornati." },
+  { title: "Vieni a Seccheto", text: "Se il progetto ti convince, fissiamo una visita." },
+]
 
 export function ContactLeadSection() {
   return (
-    <section id="contatti" aria-labelledby="titolo-contatti" className="scroll-mt-18 bg-calce py-16 text-macchia sm:py-22 lg:py-26">
-      <div className="container-premium grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+    <section id="contatti" aria-labelledby="titolo-contatti" className="scroll-mt-18 bg-mare py-20 text-granito lg:py-32">
+      <div className="container-premium grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-20">
         <div>
-          <Chapter id="contatti" />
-          <h2 id="titolo-contatti" className="mt-5 max-w-[12ch] font-heading text-[clamp(3.2rem,5.8vw,6rem)] font-medium leading-[0.93] tracking-[-0.045em]">
-            Parliamo <em className="font-normal text-coppo-scuro">del progetto</em>
-          </h2>
-          <p className="mt-5 max-w-[32ch] leading-7 text-macchia/74">Chiedi il dossier o concorda una visita a Seccheto.</p>
-          <ul className="mt-6 max-w-[34ch] border-t border-macchia/16 text-sm text-macchia/78">
-            {dossier.map(item => (
-              <li key={item} className="flex items-baseline gap-3 border-b border-macchia/16 py-3">
-                <span aria-hidden="true" className="size-1.5 shrink-0 translate-y-[-1px] rounded-full bg-coppo-scuro" />{item}
+          <h2 id="titolo-contatti" className="titolo">Richiedi il dossier</h2>
+          <ol className="mt-8 space-y-6 lg:mt-12">
+            {steps.map(({ title, text }, i) => (
+              <li key={title} className="flex gap-5">
+                <span aria-hidden="true" className="w-6 shrink-0 text-[1.75rem] leading-none font-light text-luce">{i + 1}</span>
+                <div>
+                  <h3 className="titolo-2">{title}</h3>
+                  <p className="mt-1 text-granito/80">{text}</p>
+                </div>
               </li>
             ))}
-          </ul>
-          <div className="mt-5">
-            <WhatsAppButton />
-          </div>
+          </ol>
+          <WhatsAppButton className="btn btn-linea mt-10" />
         </div>
-        <div className="border-t border-macchia/18 pt-7 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
-          <LeadForm />
-        </div>
+        <LeadForm />
       </div>
     </section>
   )

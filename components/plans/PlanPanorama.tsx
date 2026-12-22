@@ -84,7 +84,7 @@ export function PlanPanorama({ room, rooms, onClose, onMove }: Props) {
     return () => { active = false; cleanup() }
   }, [view.src, view.heading])
   const step = (by: number) => onMove(rooms[(index + by + rooms.length) % rooms.length])
-  return <dialog ref={dialog} className={styles.panorama} onCancel={onClose} aria-label={`Vista a 360° · ${room.name}`}
+  return <dialog ref={dialog} className={styles.panorama} onCancel={onClose} aria-label={`Vista a 360°: ${room.name}`}
     onClick={e => { if (e.target === e.currentTarget) onClose() }}>
     <div className={styles.panoramaCard}>
       <div ref={host} tabIndex={0} className={styles.panoramaView}
@@ -97,9 +97,9 @@ export function PlanPanorama({ room, rooms, onClose, onMove }: Props) {
       </div>
       <button type="button" className={styles.close} onClick={onClose} aria-label="Chiudi la vista a 360°"><X size={18} /></button>
       <div className={styles.panoramaFoot}>
-        <div><small>{room.number} · {room.floor === "terra" ? "Piano terra" : "Primo piano"}</small>
-          <strong>{room.name}</strong>{room.area > 0 && <span>{room.area} m²</span>}</div>
-        <p>{state === "failed" ? "Vista fissa dell’ambiente" : state === "loading" ? "Caricamento…" : "Trascina per guardarti intorno · arredi indicativi"}</p>
+        <div><small>{room.floor === "terra" ? "Piano terra" : "Primo piano"}</small>
+          <strong>{room.name}</strong>{room.area > 0 && <span>{room.area.toLocaleString("it-IT")} m²</span>}</div>
+        <p>{state === "failed" ? "Vista fissa dell’ambiente" : state === "loading" ? "Caricamento…" : "Trascina per guardarti intorno. Gli arredi sono indicativi."}</p>
         {rooms.length > 1 && <div className={styles.steps}>
           <button type="button" onClick={() => step(-1)} aria-label="Ambiente precedente"><ArrowLeft size={16} /></button>
           <button type="button" onClick={() => step(1)} aria-label="Ambiente successivo"><ArrowRight size={16} /></button>

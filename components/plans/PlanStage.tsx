@@ -31,7 +31,7 @@ export function PlanStage({ home, floor, rooms, active, onActive, onOpen }: Prop
     </svg>
     {rooms.map(r => <button key={r.id} type="button" className={styles.spot} data-view={Boolean(r.view)}
       data-active={active === r.id} style={{ left: `${r.x * 100}%`, top: `${r.y * 100}%` }}
-      aria-label={`${r.number} · ${r.name}${r.area ? `, ${r.area} metri quadri` : ""}${r.view ? ", apri la vista a 360°" : ""}`}
+      aria-label={`${r.number}, ${r.name}${r.area ? `, ${r.area.toLocaleString("it-IT")} metri quadri` : ""}${r.view ? ", apri la vista a 360°" : ""}`}
       onPointerEnter={() => onActive(r.id)} onPointerLeave={() => onActive(undefined)}
       onFocus={() => onActive(r.id)} onBlur={() => onActive(undefined)} onClick={() => onOpen(r)}>
       {r.view ? <Rotate3D size={14} aria-hidden="true" /> : null}<span>{r.number}</span>
@@ -40,9 +40,9 @@ export function PlanStage({ home, floor, rooms, active, onActive, onOpen }: Prop
       style={{ left: `${current.x * 100}%`, top: `${current.y * 100}%` }} data-side={current.y < .35 ? "below" : "above"}>
       {current.view && <span className={styles.thumb}><Image src={current.view.poster} alt="" fill unoptimized sizes="180px" /></span>}
       <span className={styles.previewText}>
-        <strong>{current.number} · {current.name}</strong>
-        <small>{current.area ? `${current.area} m²` : "Punto di vista"}{current.indicative ? " · destinazione indicativa" : ""}</small>
-        <em>{current.view ? "360° · trascina per esplorare" : "Vista immersiva in preparazione"}</em>
+        <strong>{current.name}</strong>
+        <small>{current.area ? `${current.area.toLocaleString("it-IT")} m²` : "Punto di vista"}{current.indicative ? ", destinazione indicativa" : ""}</small>
+        <em>{current.view ? "Aprila a 360°" : "Senza vista a 360°"}</em>
       </span>
     </div>}
   </div>

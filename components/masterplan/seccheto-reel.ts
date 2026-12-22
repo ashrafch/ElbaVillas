@@ -9,7 +9,7 @@ export type Cursor = { plate: string; frame: number }
 // are expanded into bitmaps. Never mount a different renderer while decoding.
 // The visit opens once the first three sheets of the current path, the first of
 // the other and the sheet under the current position are in; the rest arrive
-// behind it, nearest first.
+// behind it, nearest first. The rest of the other path waits until it is chosen.
 export function createReel(format: Format) {
   const sheets = Object.values(cycleRoutes).flatMap(plate =>
     Array.from({ length: Math.ceil(plate.last / plate.chunkSize) }, (_, i) => ({
@@ -24,6 +24,7 @@ export function createReel(format: Format) {
   const urgent: Sheet[] = []
   const controller = new AbortController()
   const { signal } = controller
+  let wake = () => {}
   let wanted = new Set<string>()
   const decoders = 4
   let cursor: Cursor = { plate: sheets[0].plate.name, frame: 0 }
@@ -50,9 +51,9 @@ export function createReel(format: Format) {
     if (urgent.length) return urgent.shift()
     let best: Sheet | undefined, cost = Infinity
     for (const sheet of sheets) {
-      if (started.has(sheet)) continue
+      if (started.has(sheet) || sheet.plate.name !== cursor.plate) continue
       const ahead = sheet.start + sheet.plate.chunkSize / 2 - cursor.frame
-      const value = (sheet.plate.name === cursor.plate ? 0 : 1e4) + (ahead >= 0 ? ahead : -2 * ahead)
+      const value = ahead >= 0 ? ahead : -2 * ahead
       if (value < cost) { best = sheet; cost = value }
     }
     return best
@@ -101,15 +102,26 @@ export function createReel(format: Format) {
     if (here) opening.add(here)
     urgent.push(...opening)
     let complete = 0
-    async function worker() {
+    let running = 0
+    async function worker(busy: () => void) {
       for (let sheet = nextSheet(); sheet && !signal.aborted; sheet = nextSheet()) {
+        busy()
         started.add(sheet)
         await fetchSheet(sheet)
         if (signal.aborted) return
         if (opening.has(sheet)) progress(Math.floor(99 * ++complete / opening.size))
       }
     }
-    Promise.all(Array.from({ length: 5 }, worker)).catch(failed)
+    // Workers stop when the path is in; choosing the other home starts them again.
+    wake = () => {
+      while (running < 5 && !signal.aborted) {
+        running++
+        let idle = true
+        worker(() => { idle = false }).then(() => { running-- }, failed)
+        if (idle) break
+      }
+    }
+    wake()
     return Promise.all([...opening].map(sheet => arrival(sheet).promise))
   }
 
@@ -132,7 +144,9 @@ export function createReel(format: Format) {
 
   function focus(names: string[]) {
     const [plate, frame] = names[0].split("/")
+    const switched = plate !== cursor.plate
     cursor = { plate, frame: Number(frame) }
+    if (switched) wake()
     wanted = new Set(names)
     for (const [name, bitmap] of decoded) {
       if (!wanted.has(name)) {
@@ -143,7 +157,7 @@ export function createReel(format: Format) {
     if (!files.has(names[0])) {
       // Not downloaded yet: fetch its sheet next and keep showing the last pose.
       const sheet = sheetOf(cursor)!
-      if (!started.has(sheet)) urgent.unshift(sheet)
+      if (!started.has(sheet)) { urgent.unshift(sheet); wake() }
       return arrival(sheet).promise.then(() => undefined)
     }
     // A long fling can cross dozens of frames in a second. Avoid a backlog.

@@ -1,21 +1,18 @@
 "use client"
 
-import { ArrowUpRight } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { MobileMenu } from "@/components/layout/MobileMenu"
-import { useChapter } from "@/components/layout/use-chapter"
-import { journey, siteConfig } from "@/lib/site"
+import { useAnchor, useSection } from "@/components/layout/use-section"
+import { siteConfig } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
-export function Header() {
+/** Transparent over the opening film, solid as soon as the page moves. `solid` for pages without a film. */
+export function Header({ solid = false }: { solid?: boolean }) {
   const [scrolled, setScrolled] = useState(false)
-  const [hovered, setHovered] = useState(false)
-  const active = scrolled || hovered
-  const chapter = useChapter()
-  const current = journey[chapter]?.id
-  // The route bar starts after the immersive opening (visit and plans).
-  const route = chapter >= 2
+  const active = solid || scrolled
+  const current = useSection()
+  const to = useAnchor()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -26,56 +23,27 @@ export function Header() {
 
   return (
     <>
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:text-macchia focus:shadow-xl"
-      >
+      <a href="#main-content" className="btn btn-luce sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100]">
         Salta al contenuto
       </a>
-      <header
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        className={cn(
-          "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500",
-          active
-            ? "border-white/10 bg-macchia/94 shadow-sm"
-            : "border-transparent bg-transparent"
-        )}
-      >
-        <div
-          className={cn(
-            "container-premium flex items-center justify-between text-white transition-[height] duration-500",
-            active ? "h-18" : "h-20"
-          )}
-        >
-          <a href="#home" className="font-heading text-[1.65rem] font-semibold leading-none tracking-tight">
+      <header className={cn("fixed inset-x-0 top-0 z-50 text-granito transition-colors duration-300", active ? "bg-mare" : "bg-transparent")}>
+        <div className="container-premium flex h-18 items-center justify-between gap-6">
+          <a href={to("#home")} className="rounded-sm font-heading text-[1.45rem] leading-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-luce">
             {siteConfig.name}
           </a>
-          <nav className="hidden items-center gap-5 lg:flex xl:gap-7" aria-label="Navigazione principale">
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigazione principale">
             {siteConfig.navItems.map((item) => (
-              <a key={item.href} href={item.href} aria-current={item.href === `#${current}` ? "location" : undefined}
-                className="relative py-2 text-xs uppercase tracking-[0.2em] text-white/70 transition hover:text-white aria-[current]:text-oro after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-oro after:transition-transform after:duration-500 aria-[current]:after:scale-x-100">
+              <a key={item.href} href={to(item.href)} aria-current={item.href === current ? "location" : undefined}
+                className="rounded-md px-3 py-2 text-[0.9375rem] text-granito/80 transition-colors hover:text-granito focus-visible:outline-2 focus-visible:outline-luce aria-[current]:text-luce">
                 {item.label}
               </a>
             ))}
           </nav>
-          <a
-            href="#contatti"
-            className="hidden h-10 items-center gap-2 border border-white/30 px-4 text-xs uppercase tracking-[0.14em] text-white transition hover:border-calce hover:bg-calce hover:text-macchia lg:inline-flex"
-          >
-            Contatti
-            <ArrowUpRight className="size-4" />
+          <a href={to("#contatti")} className={cn("btn hidden min-h-10 py-2 lg:inline-flex", active ? "btn-luce" : "btn-linea")}>
+            Richiedi il dossier
           </a>
-          {route && (
-            <span className="ml-auto mr-3 hidden text-[0.68rem] uppercase tracking-[0.2em] text-oro sm:inline lg:hidden">
-              {String(chapter + 1).padStart(2, "0")} · {journey[chapter].label}
-            </span>
-          )}
-          <MobileMenu />
+          <MobileMenu current={current} />
         </div>
-        {/* Where you are on the page's route, chapter by chapter. */}
-        <div aria-hidden="true" className={cn("absolute inset-x-0 bottom-0 h-px bg-oro origin-left transition-[transform,opacity] duration-700",
-          route ? "opacity-70" : "opacity-0")} style={{ transform: `scaleX(${Math.max(chapter + 1, 0) / journey.length})` }} />
       </header>
     </>
   )

@@ -37,21 +37,25 @@ app/
   globals.css         ← design tokens CSS, keyframe animations
   api/lead/route.ts   ← POST endpoint form lead
 components/
-  layout/             ← Header, Footer, MobileMenu
-  motion/             ← FadeIn, RevealText, ParallaxImage, MagneticButton,
-                         ScrollProgress, VideoBackground, MarqueeText
-  sections/           ← tutte le sezioni della homepage
-  forms/              ← LeadForm
-  ui/                 ← shadcn/ui components
+  layout/             ← Header, MobileMenu, Footer, SectionLinks, TextPage (pagine di testo)
+  masterplan/         ← visita cinematografica della hero, viste a 360°, modello 3D
+  plans/              ← esploratore delle piante
+  sections/           ← le altre sezioni della homepage
+  simulator/          ← simulatore di costi e rendita (inline nella pagina)
+  forms/              ← LeadForm, Field
+  motion/             ← use-motion-preference
+  ui/                 ← accordion, button, dialog
 lib/
-  site.ts             ← config globale sito (nome, nav, contatti)
-  villas.ts           ← dati delle 4 ville
-  gallery.ts          ← dati galleria
-  faqs.ts             ← domande frequenti
-  validations.ts      ← schema Zod per lead form
-  email.ts            ← invio email via Resend
-  rate-limit.ts       ← rate limiting in-memory
-  utils.ts            ← cn() helper
+  site.ts             ← nome, navigazione, contatti, siteUrl
+  fonts.ts            ← Marcellus e Commissioner
+  villas.ts           ← le 9 residenze
+  residences.ts       ← i tipi D ed E con le superfici per piano
+  gallery.ts          ← ambienti e materiali della sezione Interni
+  places.ts           ← luoghi e distanze (sezione Seccheto e /tour)
+  simulator.ts        ← ipotesi e calcoli del simulatore
+  pendio.json         ← curve di livello reali (scripts/masterplan/curve_pendio.py)
+  structured-data.ts  ← JSON-LD
+  faqs.ts, validations.ts, email.ts, rate-limit.ts, utils.ts
 types/
   villa.ts, lead.ts, site.ts
 public/
@@ -65,62 +69,59 @@ assets/               ← (gitignored) file originali del cliente
 ## Ordine Sezioni Pagina
 
 ```
-HeroSection              ← video background, headline, CTA
-MarqueeText strip        ← keyword brand in scorrimento
-ProjectIntroSection      ← descrizione progetto
-KeyFiguresSection        ← 4 numeri chiave
-VillasOverviewSection    ← griglia 4 ville
-DroneVideoSection        ← video drone full-bleed
-ImmersiveGallerySection  ← galleria con lightbox
-ArchitectureSection      ← materiali e design
-LocationSection          ← mappa e POI
-LifestyleSection         ← mosaico immagini + tag lifestyle
-InvestmentSection        ← stats + motivazioni investimento
-ContactLeadSection       ← form lead
-FaqSection               ← accordion domande
+HeroSection              ← visita: complesso, facciata, interni, piante
+PlansSection             ← esploratore delle piante
+ProjectSection           ← idea del progetto sulle curve di livello
+VillasOverviewSection    ← card D/E che girano sulla pianta, superfici in scala
+InteriorsSection         ← ambienti in fila con viste a 360°, materiali
+LocationSection          ← Seccheto e scala delle distanze
+AvailabilitySection      ← le nove residenze, aprono il modulo già compilato
+InvestmentSection        ← simulatore
+FaqSection               ← domande
+ContactLeadSection       ← modulo e WhatsApp
 ```
 
 ---
 
 ## Sistema di Stile
 
-### Palette colori — «Palette Seccheto»
+### Palette colori: granito e mare
 
-Token Tailwind in `app/globals.css` (`bg-macchia`, `text-oro`, `border-granito`…): usare i token, non valori hex.
+Token Tailwind in `app/globals.css` (`bg-mare`, `text-luce`…): usare i token, non valori hex.
 
 | Token | Valore | Utilizzo |
 |---|---|---|
-| `notte` | `#12150f` | Footer, fondi più profondi |
-| `macchia` | `#1d2119` | Bg scuro, header, testo su chiaro |
-| `macchia-2` | `#2b3026` | Riempimenti e hover su scuro |
-| `calce` | `#f6f0e5` | Bg chiaro, testo su scuro |
-| `sabbia` | `#ebe1cf` | Bg sezioni alternate chiare |
-| `granito` | `#cfc6b6` | Linee e bordi su chiaro |
-| `oro` | `#ddbb8e` | Accenti e corsivi su scuro |
-| `coppo` | `#a9552f` | Call to action (pillole, invio form, simulatore) |
-| `coppo-scuro` | `#8a4527` | Accenti, numeri capitolo e corsivi su chiaro |
-| `mare` | `#123c4c` | Capitolo Seccheto |
+| `granito` | `#e7e9e6` | Bg chiaro, testo su scuro |
+| `granito-2` | `#d8dcd9` | Bg chiaro alternato, riempimenti |
+| `pietra` | `#4d5e62` | Testo secondario su chiaro |
+| `mare` | `#0f2e38` | Testo su chiaro, bg scuro |
+| `mare-2` | `#1b4551` | Riempimenti su scuro |
+| `fondale` | `#081f27` | Footer, veli sulle immagini |
+| `luce` | `#f0b35c` | Unico accento: azioni principali e stato attivo su scuro |
+| `luce-2` | `#f7c983` | Hover di `luce` |
 
-Geometrie: curve di livello (`components/motion/ContourLines.tsx`), card delle ville in riquadri 16:10 che si inclinano al mouse e ruotano sulla pianta (`ResidenceCard.tsx`), cornice oro sfalsata, pillole `rounded-full` per le call to action.
+`luce` non va usato per il testo su fondo chiaro: il contrasto non basta.
 
 ### Font
 
-| Variabile CSS | Font | Classe Tailwind | Utilizzo |
+| Variabile CSS | Font | Classe | Utilizzo |
 |---|---|---|---|
-| `--font-heading` | Cormorant Garamond | `.font-heading` | H1–H3, numeri grandi, nomi ville |
-| `--font-sans` | Geist | default | Corpo testo, UI, label |
+| `--font-heading` | Marcellus (solo 400) | `.font-heading`, `.titolo`, `.titolo-2` | Titoli e nomi |
+| `--font-sans` | Commissioner | default, `.testo` | Testo, interfaccia, numeri |
 
-### Tipografia — Scale
+Mai grassetto o corsivo su Marcellus. I numeri da leggere (prezzi, distanze) vanno in Commissioner.
 
-- **Titoli sezione:** `font-heading text-4xl md:text-6xl font-medium`
-- **Overline (label piccola sopra titolo):** `text-xs uppercase tracking-[0.28em] text-accent`
-- **Corpo:** `text-base sm:text-lg leading-7 sm:leading-8 text-muted-foreground`
-- **Label UI:** `text-xs uppercase tracking-[0.14em–0.22em]`
+### Regole di stile
+
+- Classi pronte: `.titolo`, `.titolo-2`, `.testo`, `.btn` con `.btn-luce` o `.btn-linea`, `.link`, `.cursore`.
+- Niente occhielli maiuscoli sopra i titoli, capitoli numerati, parole in corsivo o colorate nei titoli, frecce nei pulsanti, dati uniti da puntini. Si scrive in minuscolo normale.
+- Un solo effetto non richiesto dall’utente: le curve di livello che si disegnano. Il resto si muove solo in risposta a un’azione.
+- Raggi: 8 px i controlli, 12 px immagini e pannelli.
 
 ### Container e Spaziatura
 
-- **Container:** `.container-premium` → `width: min(100% - 2rem, 1180px); margin-inline: auto`
-- **Padding sezioni standard:** `py-20 sm:py-24 md:py-32`
+- **Container:** `.container-premium`, massimo 1280 px
+- **Padding sezioni standard:** `py-20 lg:py-32`
 - **Gap griglie:** `gap-10 lg:gap-16`
 
 ### Ritmo Visivo Sezioni
@@ -128,19 +129,15 @@ Geometrie: curve di livello (`components/motion/ContourLines.tsx`), card delle v
 Le sezioni si alternano tra background scuro e chiaro per creare respiro:
 
 ```
-Hero            → scuro (#172522)
-MarqueeStrip    → sabbia (#efe7d8)
-ProjectIntro    → chiaro (background)
-KeyFigures      → sabbia (#efe7d8)
-VillasOverview  → sabbia (#efe7d8)
-DroneVideo      → scuro (#0d1e1a / #172522)
-Gallery         → chiaro (background)
-Architecture    → caldo (#f7f1e7)
-Location        → chiaro (background)
-Lifestyle       → scuro (#172522)
-Investment      → scuro (#172522)
-Contact         → chiaro (background)
-FAQ             → chiaro (background)
+Hero, Piante     → immagini su fondale
+Progetto, Ville  → granito
+Interni          → granito-2
+Seccheto         → mare
+Disponibilità    → granito
+Investimento     → granito-2
+Domande          → granito
+Contatti         → mare
+Footer           → fondale
 ```
 
 Non mettere due sezioni chiare o due sezioni scure consecutive senza motivazione visiva.
@@ -151,13 +148,13 @@ Non mettere due sezioni chiare o due sezioni scure consecutive senza motivazione
 
 | Componente | File asset | Config data |
 |---|---|---|
-| `HeroSection` | `public/videos/elba-hero.mp4` (video) + `public/images/hero/elba-villas-hero.svg` (poster) | — |
-| `VillaCard` | `villa.image` per ogni villa | `lib/villas.ts` |
-| `DroneVideoSection` | `public/videos/elba-drone.mp4` | — |
-| `ImmersiveGallerySection` | `item.src` per ogni item | `lib/gallery.ts` |
-| `ArchitectureSection` | `public/images/architecture/*.svg` | hardcoded nel componente |
-| `LifestyleSection` | `public/images/gallery/elba-coastline.svg` + `living-light.svg` + `private-pool.svg` | hardcoded nel componente |
-| `ProjectIntroSection` | `public/images/architecture/architecture-elba.svg` + `stone-detail.svg` | hardcoded nel componente |
+| `HeroSection` | `public/seccheto/visita/`, `public/seccheto/studio/` | `lib/seccheto.ts` |
+| `PlansSection` | `public/seccheto/piante/` | `lib/seccheto-plans.ts` |
+| `ProjectSection` | `public/seccheto/visita/aerea.jpg` | `lib/pendio.json` |
+| `ResidenceCard` | facciate e piante di D ed E | `lib/residences.ts` |
+| `InteriorsSection` | `public/seccheto/visita/`, `public/images/materiali/` | `lib/gallery.ts` |
+| `LocationSection`, `/tour` | `public/images/progetto/costa-elba.webp`, `public/images/tour/` | `lib/places.ts` |
+| Anteprima dei link | `app/opengraph-image.jpg` | `node scripts/og-image.mjs` |
 
 Per aggiornare le immagini hardcodate nei componenti usare `ASSET_GUIDE.md`.
 
@@ -167,10 +164,11 @@ Per aggiornare le immagini hardcodate nei componenti usare `ASSET_GUIDE.md`.
 
 I contenuti in v1 sono in TypeScript, non in un CMS:
 
-- `lib/site.ts` — nome sito, nav, contatti, social
-- `lib/villas.ts` — 4 ville con specs, immagini, highlights, stato
-- `lib/gallery.ts` — 5 item galleria con categoria
-- `lib/faqs.ts` — 7 FAQ
+- `lib/site.ts`: nome, navigazione, contatti
+- `lib/villas.ts`: le 9 residenze; lo stato si mostra solo se c’è `confirmedStatus`
+- `lib/places.ts`: luoghi, distanze in linea d’aria, crediti delle foto
+- `lib/simulator.ts`: ipotesi del simulatore, prudenti e dichiarate in pagina
+- `lib/faqs.ts`: domande frequenti (anche nel JSON-LD)
 
 Non hardcodare contenuto ripetuto nei componenti quando appartiene a questi file.
 
@@ -191,7 +189,7 @@ Se il honeypot è compilato: restituire success silenzioso. Se le env var Resend
 - Server components by default — aggiungere `"use client"` solo per: animazioni Framer Motion, stato form, mobile menu, lightbox, browser API.
 - Non rendere l'intera homepage un client component.
 - Componenti piccoli, tipati, leggibili.
-- I motion primitives in `components/motion/` sono wrapper riusabili — usarli invece di copiare logica di animazione.
+- Le animazioni rispettano `useMotionPreference` e `prefers-reduced-motion`.
 
 ---
 
@@ -199,8 +197,8 @@ Se il honeypot è compilato: restituire success silenzioso. Se le env var Resend
 
 Due video reali in `public/videos/`:
 
-- `elba-hero.mp4` — sfondo ambient dell'HeroSection (autoplay, muted, loop).
-- `elba-drone.mp4` — video cinematico full-bleed nella DroneVideoSection (autoplay muted, utente può togliere mute).
+- `elba-hero.mp4`: video del progetto. Non più in pagina; ne vengono i fotogrammi in `public/images/progetto/`.
+- `elba-drone.mp4`: animazione assonometrica del primo piano. Non più in pagina.
 
 Entrambi usano `preload="metadata"`. Non cambiarlo in `preload="auto"`.
 
@@ -214,7 +212,7 @@ Se arrivano versioni HD, ottimizzare prima con FFmpeg (vedi `ASSET_GUIDE.md`) po
 
 - HTML semantico, `alt` text significativo su tutte le immagini.
 - Focus states visibili, interazioni keyboard-friendly.
-- Reduced-motion support: `VideoBackground` e `MarqueeText` rispettano `prefers-reduced-motion`.
+- Con «riduci movimento» la visita usa le immagini fisse, la card dissolve e le curve di livello sono già disegnate. Con il risparmio dati attivo il filmato non si scarica.
 - `next/image` per tutte le immagini (non `<img>` raw salvo eccezioni giustificate).
 - No layout shift: aspect ratio espliciti su contenitori immagini/video.
 - Non aggiungere scroll effect pesanti (parallasse fine su immagini è OK).
@@ -227,7 +225,8 @@ Se arrivano versioni HD, ottimizzare prima con FFmpeg (vedi `ASSET_GUIDE.md`) po
 - Un solo `<h1>` nella pagina (in HeroSection).
 - Heading hierarchy: H1 → H2 per sezioni → H3 per feature/card.
 - `sitemap.xml` e `robots.txt` già generati via `app/sitemap.ts` e `app/robots.ts`.
-- OG image generata da `app/opengraph-image.tsx` — aggiornare se cambia l'identità visiva.
+- Anteprima dei link: `app/opengraph-image.jpg`, da rigenerare con `node scripts/og-image.mjs`. Tenerla sotto i 300 KB, altrimenti WhatsApp può non mostrarla.
+- Ogni pagina dichiara il proprio `canonical`; il layout non ne imposta uno.
 
 ---
 
@@ -265,14 +264,16 @@ Il Design System è pubblicato su `claude.ai/design` — progetto ID `0b01fb47-f
 | File | Gruppo | Aggiornare quando... |
 |---|---|---|
 | `foundation-colors.html` | Foundation | Cambiano i token colore in `globals.css` |
-| `foundation-typography.html` | Foundation | Cambia la scala tipografica o i font |
-| `section-visual-rhythm.html` | Foundation | Cambia l'ordine o i bg delle sezioni |
-| `ui-buttons-badges.html` | UI Components | Cambiano bottoni, badge, tag, CTA |
-| `component-villa-card.html` | Cards | Cambia `VillaCard.tsx` |
+| `foundation-typography.html` | Foundation | Cambiano i font o le classi di testo |
+| `section-visual-rhythm.html` | Foundation | Cambia l’ordine o il fondo delle sezioni |
+| `ui-buttons-badges.html` | UI Components | Cambiano pulsanti, cursori, scelte |
+| `component-villa-card.html` | Cards | Cambia `ResidenceCard.tsx` o `FloorAreas.tsx` |
 | `component-header.html` | Navigation | Cambia `Header.tsx` |
-| `section-hero.html` | Sections | Cambia `HeroSection.tsx` |
-| `section-key-figures.html` | Sections | Cambia `KeyFiguresSection.tsx` o `MarqueeText.tsx` |
-| `section-investment.html` | Sections | Cambia `InvestmentSection.tsx` o `InvestmentSimulatorModal.tsx` |
+| `component-whatsapp.html` | Navigation | Cambia `WhatsAppButton.tsx` |
+| `section-hero.html` | Sections | Cambia la visita |
+| `section-plans.html` | Sections | Cambia l’esploratore delle piante |
+| `section-availability.html` | Sections | Cambia `AvailabilitySection.tsx` |
+| `section-investment.html` | Sections | Cambia il simulatore |
 
 ### Procedura di sync
 

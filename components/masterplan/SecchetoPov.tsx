@@ -89,14 +89,14 @@ export function SecchetoPov({ src, poster, title, lens, onClose }: {
     }
   }, [src, lens])
   return <dialog ref={dialog}
-    onCancel={onClose} aria-label={`Panorama a 360° · ${title}`} className="fixed inset-0 m-0 touch-none overscroll-none h-dvh max-h-none w-screen max-w-none bg-[#172522] text-white">
+    onCancel={onClose} aria-label={`Vista a 360°: ${title}`} className="fixed inset-0 m-0 touch-none overscroll-none h-dvh max-h-none w-screen max-w-none bg-fondale text-granito">
     <div ref={host} className="h-full w-full cursor-grab touch-none" />
     {(!loaded || failed) && <picture><source media="(orientation: portrait)" srcSet={poster.replace(".jpg", "-verticale.jpg")} />
       <Image src={poster} fill unoptimized sizes="100vw" className="object-cover" alt={title} /></picture>}
-    <p className="pointer-events-none absolute bottom-8 left-1/2 w-max max-w-[90%] -translate-x-1/2 rounded bg-black/70 px-4 py-2 text-center text-sm">
+    <p className="pointer-events-none absolute bottom-8 left-1/2 w-max max-w-[90%] -translate-x-1/2 rounded-lg bg-fondale/85 px-5 py-3 text-center">
       {failed ? "Vista fissa dell’ambiente" : !loaded ? "Caricamento panorama…" : "Trascina o usa le frecce per guardarti intorno"}
-      {loaded && !failed && <span className="block text-xs text-white/80">Paesaggio e arredi indicativi</span>}
+      {loaded && !failed && <span className="block text-sm text-granito/80">Paesaggio e arredi indicativi</span>}
     </p>
-    <button ref={close} type="button" onClick={onClose} className="absolute right-5 top-5 rounded-full bg-[#172522] px-5 py-3">Chiudi panorama ×</button>
+    <button ref={close} type="button" onClick={onClose} className="btn btn-luce absolute top-5 right-5">Chiudi</button>
   </dialog>
 }

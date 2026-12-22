@@ -1,7 +1,6 @@
 "use client"
 
 import Image from "next/image"
-import { ArrowRight } from "lucide-react"
 
 import { type Floor, type Home, band, floors, flight, planImage, summary } from "@/lib/seccheto-plans"
 import styles from "./plans.module.css"
@@ -38,13 +37,12 @@ export function PlanFacade({ home, hover, onHover, onEnter }: Props) {
   const shown = all.find(f => f.id === hover)
   return <>
     <div className={styles.caption}>
-      <p className={styles.overline}>Seccheto · Isola d’Elba</p>
-      <p className={styles.captionTitle}>Esplora la villa <em>tipo {home}</em></p>
-      <p className={styles.captionMeta}>{all.length} piani · circa {total} m² interni</p>
+      <p className={styles.captionTitle}>Esplora la villa di tipo{"\u00a0"}{home}</p>
+      <p className={styles.captionMeta}>Tocca un piano per entrare: sono {total} m² interni in tutto.</p>
       <div className={styles.floorKeys} role="group" aria-label="Scegli il piano">
         {all.map(f => <button key={f.id} type="button" data-on={hover === f.id}
           onPointerEnter={() => { onHover(f.id); warm(flight(home, f.id)) }} onPointerLeave={() => onHover(undefined)}
-          onClick={() => onEnter(f.id)}>{f.label} <ArrowRight size={13} aria-hidden="true" /></button>)}
+          onClick={() => onEnter(f.id)}>{f.label}</button>)}
       </div>
     </div>
     {shown && <button type="button" className={styles.card} key={shown.id} onClick={() => onEnter(shown.id)}
@@ -54,9 +52,8 @@ export function PlanFacade({ home, hover, onHover, onEnter }: Props) {
       </span>
       <span className={styles.cardText}>
         <strong>{shown.label}</strong>
-        <small>{shown.names.slice(0, 4).join(" · ")} · {shown.area} m²</small>
+        <small>{shown.names.slice(0, 4).join(", ")}. {shown.area} m² interni</small>
       </span>
-      <ArrowRight size={16} aria-hidden="true" />
     </button>}
   </>
 }

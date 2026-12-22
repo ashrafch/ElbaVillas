@@ -23,25 +23,27 @@ async function coldStart() {
   let release
   const pause = new Promise(resolve=>{ release=resolve })
   await page.route(sheet,async route=>{
-    if (route.request().url().includes("-d-") && route.request().url().endsWith("-9.bin")) await pause
+    if (route.request().url().includes("-d-") && route.request().url().endsWith("-1.bin")) await pause
     else await new Promise(resolve=>setTimeout(resolve,80))
     await route.continue()
   })
   await page.goto(url,{waitUntil:"domcontentloaded",timeout:90000})
   await page.getByRole("progressbar",{name:/Caricamento/}).waitFor()
   await page.waitForFunction(()=>Number(document.querySelector("[data-visit-loading] [aria-valuenow]")?.getAttribute("aria-valuenow"))>8)
-  await page.keyboard.press("PageDown")
-  if (!safari) await page.mouse.wheel(0,1700)
+  // The film no longer holds the page: the visit moves on its stills while it loads.
+  await page.evaluate(()=>scrollTo({top:1700,behavior:"instant"}))
   await page.waitForTimeout(250)
-  assert.equal(await page.evaluate(()=>scrollY),0)
+  assert.equal(await page.evaluate(()=>scrollY),1700)
+  assert.equal(await page.locator("#home h1").isVisible(),true)
   await page.screenshot({path:path.join(dir,"loader.png")})
   const pct=Number(await page.locator(gate+" [aria-valuenow]").getAttribute("aria-valuenow"))
   assert(pct>0 && pct<100)
   release()
   await page.locator(ready).waitFor({timeout:90000})
   await page.locator(gate).waitFor({state:"hidden"})
-  assert.equal(await page.evaluate(()=>scrollY),0)
-  assert.equal(await page.locator(ready).getAttribute("data-study-frame"),"0")
+  // The film takes over where the visitor is, without moving the page.
+  assert.equal(await page.evaluate(()=>scrollY),1700)
+  await page.waitForFunction(()=>Number(document.querySelector("#home canvas")?.dataset.studyFrame)>0)
   const result=await page.evaluate(async () => {
     const stage=document.querySelector("#home [data-building]")
     const range=stage.parentElement.clientHeight-stage.clientHeight
@@ -61,7 +63,7 @@ async function coldStart() {
   await page.waitForFunction(()=>document.querySelector("#home canvas")?.dataset.studyFrame==="0")
   assert.equal(glb,0)
   assert.deepEqual(errors,[])
-  console.log("Cold scroll locked at",pct+"%, rewind successful, no GLBs",result)
+  console.log("Scroll free at",pct+"%, film picked up in place, rewind successful, no GLBs",result)
   await page.close()
 }
 

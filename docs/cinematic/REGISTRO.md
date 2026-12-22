@@ -396,3 +396,29 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
   - `verify-seccheto-routes.mjs`: D 15 pose, E 12, desktop e verticale.
 - **Rollback.** Possibile su `dpl_4LrLTqZhLqph6UnuZ37ufVxkEP21`.
 
+
+## 22 dicembre 2026
+
+### Tutto il sito: nuova veste «granito e mare», struttura e testi
+
+- **Prima.** Produzione a `38e262a`. Fondo crema, titoli in Cormorant con parole in corsivo, accento terracotta, capitoli numerati con occhielli maiuscoli, molte sezioni sottili. La visita era coperta da un velo sfocato e lo scroll restava bloccato fino al caricamento. `/tour` aveva un altro stile e distanze sbagliate (Sansone «a pochi minuti», mentre è a 11,5 km). Privacy e cookie erano segnaposto. Simulatore in una finestra a parte.
+- **Cambia.**
+  - **Identità.** Titoli in Marcellus, dal carattere delle iscrizioni romane: a Seccheto i Romani cavavano il granito. Testo e numeri in Commissioner. Palette granito, mare e un solo accento, `luce`, per le azioni. Via occhielli, numeri di capitolo, corsivi, frecce, dati uniti da puntini, comparse in dissolvenza a ogni sezione.
+  - **Curve di livello vere.** `scripts/masterplan/curve_pendio.py` le ricava dal terreno della scena (una ogni 2 m) e scrive `lib/pendio.json`. Si disegnano entrando nel Progetto.
+  - **Hero.** Il caricamento non blocca più nulla: si scorre subito sulle immagini fisse e il filmato subentra dove si trova il visitatore. Con il risparmio dati attivo restano le immagini. Si scarica solo il filmato della villa scelta, l’altro quando la si sceglie (`seccheto-reel.ts`).
+  - **Piante, 360°, modello 3D.** Stesse funzioni, nuova veste e testi leggibili (minimo 12 px).
+  - **Ville.** Restano il giro sulla pianta e l’invito al centro. Sotto, le stanze di ogni piano in barre alla stessa scala per D ed E.
+  - **Interni.** Cinque ambienti in una fila che scorre, ognuno apre la sua vista a 360°. Quattro dettagli di materiali ritagliati dalle immagini di progetto.
+  - **Seccheto.** Scala delle distanze in linea d’aria con sette luoghi (`lib/places.ts`, condiviso con `/tour`).
+  - **Disponibilità.** Nove nomi grandi: ognuno porta al modulo con la residenza già scelta. Assorbe la vecchia sezione dei tempi.
+  - **Simulatore.** Dentro la pagina, con la barra che mostra dove vanno i ricavi. **Ipotesi iniziali cambiate:** da 20 notti ogni mese a 850 € (circa 11% netto) a 110 notti l’anno a 600 € (2,0% netto).
+  - **Modulo.** Meno campi obbligatori in vista, risposte a scelta, errori che dicono come rimediare, dati conservati se la rete cade.
+  - **Pagine.** `/tour`, privacy, cookie riscritte; nuova pagina 404.
+  - **SEO.** Canonical per pagina, JSON-LD, `/tour` nella sitemap, anteprima dei link in JPG da 145 KB (`scripts/og-image.mjs`; la versione PNG generata pesava 1,8 MB).
+  - **Pulizia.** Tolti i componenti, i font e le anteprime del design system non più usati. `AGENTS.md` e `ds-previews/` aggiornati; il caricamento su Claude Design non è disponibile da questa sessione.
+- **Perché.** Richiesta dell’utente: migliorare tutto il sito, visivo, UI, UX, grafica e struttura, il più possibile. Gli strumenti principali restano.
+- **Verifiche** (build di produzione in locale). tsc, eslint, `npm run build`.
+  - `verify-seccheto-routes.mjs`: D 15 pose, E 12, desktop e verticale. `verify-seccheto-loading.mjs` riscritto: scroll libero durante il caricamento, filmato che riprende sul posto, «Riprova», riduci movimento. `plans.mjs`, `sosta-piante.mjs`, `percorso.mjs`, `ville-card.mjs`, `validate-assets.mjs`.
+  - `assets/qa/funzioni.mjs` (nuovo, gli invii sono simulati): modulo, simulatore, cinque viste a 360°, distanze, menu da tastiera. axe WCAG 2.1 AA su sei pagine e formati: nessun problema.
+  - Spostamenti di layout scorrendo tutta la home: da 0,034 a circa 0,002 su desktop e da 0,101 a circa 0,003 su telefono. Peso in locale, a parità di misura: da 72 a 41 MB su desktop, da 33 a 20 MB su telefono, grazie al filmato singolo.
+- **Da confermare con lo studio.** Numero di residenze e nomi, bagni, testo privacy, numero di telefono, didascalia della foto della costa (fotogramma del video di progetto, con le ville simulate sul pendio).

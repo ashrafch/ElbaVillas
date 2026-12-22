@@ -1,102 +1,42 @@
 "use client"
 
 import { Menu, X } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
-import { createPortal } from "react-dom"
+import { useState } from "react"
 
-import { Button } from "@/components/ui/button"
+import { useAnchor } from "@/components/layout/use-section"
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton"
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { siteConfig } from "@/lib/site"
 
-export function MobileMenu() {
+const icon = "grid size-11 place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-luce"
+
+/** Full-screen menu. The dialog holds the focus, closes with Esc and gives the focus back. */
+export function MobileMenu({ current }: { current?: string }) {
   const [open, setOpen] = useState(false)
-  const closeButtonRef = useRef<HTMLButtonElement>(null)
-  const menuButtonRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-
-    const originalOverflow = document.body.style.overflow
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false)
-        menuButtonRef.current?.focus({ preventScroll: true })
-      }
-    }
-
-    document.body.style.overflow = "hidden"
-    document.addEventListener("keydown", onKeyDown)
-    closeButtonRef.current?.focus()
-
-    return () => {
-      document.body.style.overflow = originalOverflow
-      document.removeEventListener("keydown", onKeyDown)
-    }
-  }, [open])
-
-  const menuPanel =
-    open && typeof document !== "undefined"
-      ? createPortal(
-          <div
-            id="mobile-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu principale"
-            className="fixed inset-0 z-[90] min-h-dvh overflow-y-auto bg-notte px-5 py-5 text-white shadow-2xl"
-          >
-            <div className="flex items-center justify-between border-b border-white/12 pb-5">
-              <span className="font-heading text-2xl leading-none">{siteConfig.name}</span>
-              <Button
-                ref={closeButtonRef}
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="border border-white/15 bg-white/8 text-white hover:bg-white hover:text-notte"
-                aria-label="Chiudi menu"
-                onClick={() => setOpen(false)}
-              >
-                <X className="size-5" />
-              </Button>
-            </div>
-            <nav className="mt-10 flex flex-col divide-y divide-white/10">
-              {siteConfig.navItems.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="flex min-h-16 items-center justify-between font-heading text-3xl leading-none text-white transition hover:text-granito focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/35"
-                  onClick={() => setOpen(false)}
-                >
-                  <span>{item.label}</span>
-                </a>
-              ))}
-            </nav>
-            <a
-              href="#contatti"
-              className="mt-10 inline-flex min-h-12 w-full items-center justify-center bg-granito px-5 py-3 text-center text-xs font-medium uppercase tracking-[0.16em] text-notte transition hover:bg-white focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/35"
-              onClick={() => setOpen(false)}
-            >
-              Richiedi informazioni
-            </a>
-          </div>,
-          document.body
-        )
-      : null
-
+  const to = useAnchor()
+  const close = () => setOpen(false)
   return (
-    <div className="lg:hidden">
-      <Button
-        ref={menuButtonRef}
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="text-white hover:bg-white/10"
-        aria-label="Apri menu"
-        aria-controls="mobile-menu"
-        aria-expanded={open}
-        onClick={() => setOpen(true)}
-      >
-        <Menu className="size-5" />
-      </Button>
-      {menuPanel}
-    </div>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger aria-label="Apri il menu" className={`${icon} -mr-2.5 lg:hidden`}>
+        <Menu aria-hidden="true" className="size-6" />
+      </DialogTrigger>
+      <DialogContent showCloseButton={false}
+        className="inset-0 top-0 left-0 z-[90] flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-y-auto rounded-none bg-mare px-5 pb-8 text-granito ring-0 data-open:zoom-in-100 sm:max-w-none">
+        <div className="flex h-18 shrink-0 items-center justify-between">
+          <DialogTitle className="font-heading text-[1.45rem]">{siteConfig.name}</DialogTitle>
+          <DialogClose aria-label="Chiudi il menu" className={`${icon} -mr-2.5`}><X aria-hidden="true" className="size-6" /></DialogClose>
+        </div>
+        <nav aria-label="Menu" className="my-auto flex flex-col py-6">
+          {siteConfig.navItems.map((item) => (
+            <a key={item.href} href={to(item.href)} onClick={close} aria-current={item.href === current ? "location" : undefined}
+              className="py-2.5 font-heading text-[2rem] leading-tight aria-[current]:text-luce">
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <a href={to("#contatti")} onClick={close} className="btn btn-luce">Richiedi il dossier</a>
+        <WhatsAppButton className="btn btn-linea mt-3" />
+      </DialogContent>
+    </Dialog>
   )
 }

@@ -1,47 +1,48 @@
+import type { Building } from "@/components/masterplan/seccheto-route"
+
 export type GalleryItem = {
-  id: string
   src: string
   alt: string
   title: string
-  caption: string
-  fit?: "contain"
+  place: string
+  // The stop of the visit this picture comes from: it opens the same room at 360°.
+  home: Building
+  stop: number
 }
 
 // The interiors of the visit: the stop poses of the hero, retouched and furnished as a proposal.
 export const galleryItems: GalleryItem[] = [
   {
-    id: "soggiorno-d",
-    src: "/seccheto/visita/living.jpg",
-    alt: "Soggiorno del tipo D con divano in lino, tende chiare e la vetrata aperta sul portico e sul mare",
-    title: "Il soggiorno sul portico",
-    caption: "Tipo D · Piano terra · Proposta di arredo",
+    src: "/seccheto/visita/living.jpg", home: "D", stop: 3,
+    alt: "Soggiorno con divano in lino, tende chiare e la vetrata aperta sul portico e sul mare",
+    title: "Il soggiorno sul portico", place: "Tipo D, piano terra",
   },
   {
-    id: "seconda-camera",
-    src: "/seccheto/visita/seconda-camera.jpg",
-    alt: "Seconda camera del tipo D con letto, comodino in legno e porta-finestra verso il mare",
-    title: "La seconda camera",
-    caption: "Tipo D · Primo piano · Proposta di arredo",
+    src: "/seccheto/visita/living-e.jpg", home: "E", stop: 3,
+    alt: "Zona giorno con divano, tavolino in pietra e affaccio sul mare",
+    title: "La zona giorno", place: "Tipo E, piano terra",
   },
   {
-    id: "camera",
-    src: "/seccheto/visita/camera.jpg",
-    alt: "Camera principale del tipo D con letto in lino verde, tende chiare e pavimento in legno",
-    title: "La camera principale",
-    caption: "Tipo D · Primo piano · Proposta di arredo",
+    src: "/seccheto/visita/camera.jpg", home: "D", stop: 7,
+    alt: "Camera principale con letto in lino verde, tende chiare e pavimento in legno",
+    title: "La camera principale", place: "Tipo D, primo piano",
   },
   {
-    id: "soggiorno-e",
-    src: "/seccheto/visita/living-e.jpg",
-    alt: "Zona giorno del tipo E con divano, tavolino in pietra e affaccio sul mare",
-    title: "La zona giorno del tipo E",
-    caption: "Tipo E · Piano terra · Proposta di arredo",
+    src: "/seccheto/visita/seconda-camera.jpg", home: "D", stop: 6,
+    alt: "Seconda camera con letto, comodino in legno e porta-finestra verso il mare",
+    title: "La seconda camera", place: "Tipo D, primo piano",
   },
   {
-    id: "loggia",
-    src: "/seccheto/visita/loggia.jpg",
-    alt: "Il mare al tramonto visto dalla loggia del tipo D, oltre gli alberi e le coperture in coppi",
-    title: "Dalla loggia",
-    caption: "Tipo D · Primo piano · La vista verso il mare",
+    src: "/seccheto/visita/loggia.jpg", home: "D", stop: 8,
+    alt: "Il mare al tramonto visto dalla loggia, oltre gli alberi e le coperture in coppi",
+    title: "La vista dalla loggia", place: "Tipo D, primo piano",
   },
+]
+
+// Details cut from the pictures of the project.
+export const materials = [
+  { title: "Pietra", src: "/images/materiali/pietra.webp", text: "Nei basamenti e nei muri che reggono portici e terrazze." },
+  { title: "Coppi", src: "/images/materiali/coppi.webp", text: "Sui tetti, come nei borghi della costa." },
+  { title: "Legno", src: "/images/materiali/legno.webp", text: "Nei pavimenti e nei pergolati che filtrano la luce." },
+  { title: "Lino", src: "/images/materiali/lino.webp", text: "Alle finestre: tende leggere, il mare resta in vista." },
 ]

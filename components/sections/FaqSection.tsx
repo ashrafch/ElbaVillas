@@ -3,21 +3,14 @@ import { faqs } from "@/lib/faqs"
 
 export function FaqSection() {
   return (
-    <section className="bg-calce py-20">
-      <div className="container-premium grid gap-10 lg:grid-cols-[0.7fr_1.3fr]">
-        <div className="text-center lg:text-left">
-          <p className="text-xs uppercase tracking-[0.28em] text-accent">FAQ</p>
-          <h2 className="mt-5 font-heading text-4xl font-medium">Domande frequenti</h2>
-        </div>
-        <Accordion className="divide-y divide-border">
-          {faqs.map((faq, index) => (
-            <AccordionItem key={faq.question} value={`item-${index}`}>
-              <AccordionTrigger className="py-5 font-heading text-xl font-normal leading-tight hover:no-underline sm:text-2xl">
-                {faq.question}
-              </AccordionTrigger>
-              <AccordionContent className="pb-5 text-base leading-7 text-muted-foreground">
-                {faq.answer}
-              </AccordionContent>
+    <section id="domande" aria-labelledby="titolo-domande" className="scroll-mt-18 bg-granito py-20 text-mare lg:py-32">
+      <div className="container-premium grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-20">
+        <h2 id="titolo-domande" className="titolo">Domande frequenti</h2>
+        <Accordion>
+          {faqs.map(({ question, answer }) => (
+            <AccordionItem key={question} value={question} className="border-pietra/30">
+              <AccordionTrigger className="items-center font-heading text-xl font-normal leading-snug sm:text-[1.6rem] gap-6 py-5 hover:no-underline **:data-[slot=accordion-trigger-icon]:size-5">{question}</AccordionTrigger>
+              <AccordionContent className="testo max-w-[62ch] pb-6 text-pietra">{answer}</AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>

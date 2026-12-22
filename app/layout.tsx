@@ -1,77 +1,28 @@
-import type { Metadata } from "next";
-import localFont from "next/font/local";
-import "./globals.css";
+import type { Metadata, Viewport } from "next"
 
-const geistSans = localFont({
-  src: "./fonts/geist-latin.woff2",
-  variable: "--font-geist-sans",
-  weight: "100 900",
-});
+import { testo, titoli } from "@/lib/fonts"
+import { siteConfig, siteUrl } from "@/lib/site"
+import "./globals.css"
 
-const geistMono = localFont({
-  src: "./fonts/geist-mono-latin.woff2",
-  variable: "--font-geist-mono",
-  weight: "100 900",
-});
+const title = "Elba Luce Villas | Ville a Seccheto, Isola d’Elba"
 
-const cormorant = localFont({
-  src: "./fonts/cormorant-garamond-latin.woff2",
-  variable: "--font-heading",
-  weight: "400 700",
-  adjustFontFallback: "Times New Roman",
-});
-
+// Canonical addresses are set page by page.
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://elba-villas.vercel.app"),
-  applicationName: "Elba Luce Villas",
-  title: {
-    default: "Elba Luce Villas | Ville contemporanee all'Isola d'Elba",
-    template: "%s | Elba Luce Villas",
-  },
-  description:
-    "Un progetto residenziale esclusivo all'Isola d'Elba: ville contemporanee tra mare, pietra e macchia mediterranea.",
-  openGraph: {
-    title: "Elba Luce Villas",
-    description:
-      "Residenze contemporanee tra mare, pietra e macchia mediterranea.",
-    type: "website",
-    locale: "it_IT",
-    siteName: "Elba Luce Villas",
-    images: [
-      {
-        url: "/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: "Elba Luce Villas - residenze contemporanee all'Isola d'Elba",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Elba Luce Villas",
-    description: "Ville contemporanee tra mare, pietra e macchia mediterranea.",
-    images: ["/opengraph-image"],
-  },
-  alternates: {
-    canonical: "/",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+  metadataBase: new URL(siteUrl),
+  applicationName: siteConfig.name,
+  title: { default: title, template: "%s | Elba Luce Villas" },
+  description: siteConfig.description,
+  openGraph: { title, description: siteConfig.description, type: "website", locale: "it_IT", siteName: siteConfig.name },
+  twitter: { card: "summary_large_image", title, description: siteConfig.description },
+  robots: { index: true, follow: true },
+}
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#0f2e38" }
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="it"
-      className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} h-full antialiased`}
-    >
+    <html lang="it" className={`${titoli.variable} ${testo.variable} h-full antialiased`}>
       <body className="min-h-full bg-background text-foreground">{children}</body>
     </html>
-  );
+  )
 }

@@ -1,47 +1,20 @@
 <!-- @dsCard group="Foundation" -->
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elba Luce Villas · Palette Seccheto</title>
-<style>
-  *{box-sizing:border-box;margin:0}body{font:14px/1.5 system-ui,sans-serif;background:#f6f0e5;color:#1d2119;padding:clamp(24px,5vw,56px)}
-  h1{font:500 clamp(36px,5vw,64px)/1 Georgia,serif}h1 em{color:#8a4527;font-weight:400}
-  .sub{margin:10px 0 36px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8a4527}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
-  .sw{border:1px solid #1d211914}.sw b{display:block;height:96px}.sw div{padding:10px 12px;background:#fff}
-  .n{font:600 18px Georgia,serif}.v{font:11px Consolas,monospace;color:#5f584c}.r{font-size:11px;color:#5f584c;margin-top:4px}
-  h2{font:500 28px Georgia,serif;margin:40px 0 14px}
-  table{border-collapse:collapse;width:100%;max-width:720px}td{padding:8px 10px;border-bottom:1px solid #cfc6b6;font-size:13px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elba Luce Villas: colori</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@300;400;500&family=Marcellus&display=swap">
+  <style>
+*{box-sizing:border-box}body{margin:0;padding:40px;background:#e7e9e6;color:#0f2e38;font:16px/1.6 Commissioner,system-ui,sans-serif}
+h1,h2,h3,.t{font-family:Marcellus,Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.08;margin:0}h2{font-size:52px}h3{font-size:26px}p{margin:8px 0 0}
+.p{color:#4d5e62}.m{background:#0f2e38;color:#e7e9e6}.b{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:8px;font-weight:500;border:1px solid transparent}
+.luce{background:#f0b35c;color:#0f2e38}.linea{border-color:currentColor}.r{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:36px}i{display:block;height:130px;border-radius:12px;border:1px solid #4d5e6240;margin-bottom:14px}
+  </style>
 </head>
 <body>
-<h1>Palette <em>Seccheto</em></h1>
-<p class="sub">Tratta dalle facciate al tramonto, dai coppi, dalla macchia e dal mare della visita · token in app/globals.css</p>
-<div class="grid">
-  <div class="sw"><b style="background:#12150f"></b><div><p class="n">notte</p><p class="v">#12150f</p><p class="r">Footer, fondi più profondi</p></div></div>
-  <div class="sw"><b style="background:#1d2119"></b><div><p class="n">macchia</p><p class="v">#1d2119</p><p class="r">Fondo scuro, testo su chiaro</p></div></div>
-  <div class="sw"><b style="background:#2b3026"></b><div><p class="n">macchia-2</p><p class="v">#2b3026</p><p class="r">Riempimenti e hover su scuro</p></div></div>
-  <div class="sw"><b style="background:#f6f0e5"></b><div><p class="n">calce</p><p class="v">#f6f0e5</p><p class="r">Fondo chiaro, testo su scuro</p></div></div>
-  <div class="sw"><b style="background:#ebe1cf"></b><div><p class="n">sabbia</p><p class="v">#ebe1cf</p><p class="r">Fondo chiaro alternato</p></div></div>
-  <div class="sw"><b style="background:#cfc6b6"></b><div><p class="n">granito</p><p class="v">#cfc6b6</p><p class="r">Linee e bordi su chiaro</p></div></div>
-  <div class="sw"><b style="background:#ddbb8e"></b><div><p class="n">oro</p><p class="v">#ddbb8e</p><p class="r">Luce del tramonto: accenti su scuro</p></div></div>
-  <div class="sw"><b style="background:#a9552f"></b><div><p class="n">coppo</p><p class="v">#a9552f</p><p class="r">Call to action (testo calce 4,6:1)</p></div></div>
-  <div class="sw"><b style="background:#8a4527"></b><div><p class="n">coppo-scuro</p><p class="v">#8a4527</p><p class="r">Accenti e corsivi su chiaro (6,3:1)</p></div></div>
-  <div class="sw"><b style="background:#123c4c"></b><div><p class="n">mare</p><p class="v">#123c4c</p><p class="r">Capitolo Seccheto</p></div></div>
-</div>
-<h2>Abbinamenti verificati (WCAG AA)</h2>
-<table>
-  <tr><td>calce su macchia</td><td>14,4:1</td></tr><tr><td>oro su macchia</td><td>9,0:1</td></tr>
-  <tr><td>oro su mare</td><td>6,5:1</td></tr><tr><td>calce su mare</td><td>10,4:1</td></tr>
-  <tr><td>coppo-scuro su calce</td><td>6,3:1</td></tr><tr><td>coppo-scuro su sabbia</td><td>5,5:1</td></tr>
-  <tr><td>calce su coppo</td><td>4,6:1</td></tr>
-</table>
-<h2>Geometrie</h2>
-<table>
-  <tr><td>Curve di livello</td><td>ContourLines in oro, 6–12 % di opacità, su Progetto, Disponibilità e footer</td></tr>
-  <tr><td>Card ruotabile</td><td>Ville in riquadri 16:10 con filo coppo sfalsato: si inclinano al mouse (max 5°) e ruotano di 180° su «Pianta»</td></tr>
-  <tr><td>Cornice sfalsata</td><td>Filo oro spostato di 12–20 px dietro l'immagine del Progetto</td></tr>
-  <tr><td>Pillole</td><td>Call to action con rounded-full, piene in coppo o filo che si riempie al passaggio</td></tr>
-</table>
-</body></html>
+<h2>Granito e mare</h2><div class="g"><div><i style="background:#e7e9e6"></i><h3>granito</h3><p class="p">#e7e9e6<br>Fondo chiaro, testo su scuro</p></div><div><i style="background:#d8dcd9"></i><h3>granito-2</h3><p class="p">#d8dcd9<br>Fondo chiaro alternato</p></div><div><i style="background:#4d5e62"></i><h3>pietra</h3><p class="p">#4d5e62<br>Testo secondario</p></div><div><i style="background:#0f2e38"></i><h3>mare</h3><p class="p">#0f2e38<br>Testo, fondo scuro</p></div><div><i style="background:#1b4551"></i><h3>mare-2</h3><p class="p">#1b4551<br>Riempimenti su scuro</p></div><div><i style="background:#081f27"></i><h3>fondale</h3><p class="p">#081f27<br>Footer, veli</p></div><div><i style="background:#f0b35c"></i><h3>luce</h3><p class="p">#f0b35c<br>Unico accento: azioni</p></div><div><i style="background:#f7c983"></i><h3>luce-2</h3><p class="p">#f7c983<br>Hover dell’accento</p></div></div>
+</body>
+</html>

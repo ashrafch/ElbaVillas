@@ -16,21 +16,21 @@ const plans = { title: "Le piante", label: "Piante", detail: "Al tramonto, scegl
 
 const dVisit = [
   ...exterior,
-  { title: "Sul terrazzo", label: "Accesso", file: "soglia-d", detail: "Piano terra · Accesso al soggiorno ipotizzato dal terrazzo." },
-  { title: "Il soggiorno", label: "Living", file: "living", detail: "Piano terra · Proposta di arredo" },
+  { title: "Sul terrazzo", label: "Accesso", file: "soglia-d", detail: "Dal terrazzo si entra in soggiorno. L’accesso è un’ipotesi." },
+  { title: "Il soggiorno", label: "Soggiorno", file: "living", detail: "Piano terra, aperto sul portico. L’arredo è una proposta." },
   { title: "La scala", label: "Scala", file: "scala", detail: "Dal soggiorno al primo piano." },
   { title: "Il pianerottolo", label: "Primo piano", file: "piano-d", detail: "In cima alla scala, la porta della seconda camera." },
-  { title: "La seconda camera", label: "Camera 2", file: "seconda-camera", detail: "Primo piano · Proposta di arredo" },
-  { title: "La camera", label: "Camera", file: "camera", detail: "Primo piano · Proposta di arredo" },
-  { title: "La loggia", label: "Loggia", file: "loggia", detail: "Primo piano · Affaccio indicativo" },
+  { title: "La seconda camera", label: "Camera 2", file: "seconda-camera", detail: "Primo piano. L’arredo è una proposta." },
+  { title: "La camera", label: "Camera", file: "camera", detail: "Primo piano, accanto alla loggia. L’arredo è una proposta." },
+  { title: "La loggia", label: "Loggia", file: "loggia", detail: "Primo piano, verso il mare. L’affaccio è indicativo." },
   { ...plans, file: "ritorno-d" },
 ] as const
 
 const eVisit = [
   exterior[0],
   { ...exterior[1], file: "facciata-e" },
-  { title: "La soglia", label: "Terrazzo", file: "soglia-e", detail: "Piano terra · Accesso ipotizzato dal terrazzo." },
-  { title: "Il soggiorno", label: "Living", file: "living-e", detail: "Piano terra · Proposta di soggiorno e arredo." },
+  { title: "La soglia", label: "Terrazzo", file: "soglia-e", detail: "Dal terrazzo si entra in casa. L’accesso è un’ipotesi." },
+  { title: "Il soggiorno", label: "Soggiorno", file: "living-e", detail: "Piano terra. Soggiorno e arredo sono una proposta." },
   { title: "La scala", label: "Scala", file: "scala-e", detail: "Le tre rampe tra i due livelli." },
   { title: "Il pianerottolo", label: "Primo piano", file: "piano-e", detail: "Lo sbarco della scala al primo piano." },
   { title: "L’affaccio", label: "Affaccio", file: "affaccio-e", detail: "Vista dal vano al primo piano verso il terrazzo." },
