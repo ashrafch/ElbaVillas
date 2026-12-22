@@ -97,7 +97,7 @@ export function SecchetoVisit() {
       {compare && cinematic && <SecchetoCanvas building={building} position={position} covered={!webgl}
         onReady={setReady} opacity={webgl ? sceneOpacity : 0} />}
       {cinematic && photographic && <SecchetoReel key={attempt} study={photographic}
-        opacity={filmReady && !webgl ? sceneOpacity : 0} progress={setPercent} />}
+        opacity={filmReady && !webgl ? sceneOpacity : 0} idle={sceneOpacity === 0} progress={setPercent} />}
       <div className={styles.shade} />
       {position < .36 && <div className={live ? styles.projectedPins : styles.pinPlane}>
         {(["D", "E"] as const).map(value => <button key={value} className={styles.pin}

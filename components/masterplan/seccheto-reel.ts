@@ -25,6 +25,7 @@ export function createReel(format: Format) {
   const controller = new AbortController()
   const { signal } = controller
   let wake = () => {}
+  let paused = false
   let wanted = new Set<string>()
   const decoders = 4
   let cursor: Cursor = { plate: sheets[0].plate.name, frame: 0 }
@@ -49,6 +50,7 @@ export function createReel(format: Format) {
   function nextSheet() {
     while (urgent.length && started.has(urgent[0])) urgent.shift()
     if (urgent.length) return urgent.shift()
+    if (paused) return
     let best: Sheet | undefined, cost = Infinity
     for (const sheet of sheets) {
       if (started.has(sheet) || sheet.plate.name !== cursor.plate) continue
@@ -157,7 +159,8 @@ export function createReel(format: Format) {
     if (!files.has(names[0])) {
       // Not downloaded yet: fetch its sheet next and keep showing the last pose.
       const sheet = sheetOf(cursor)!
-      if (!started.has(sheet)) { urgent.unshift(sheet); wake() }
+      // Poses a fast scroll has already passed lose their turn.
+      if (!started.has(sheet)) { urgent.splice(0, urgent.length, sheet); wake() }
       return arrival(sheet).promise.then(() => undefined)
     }
     // A long fling can cross dozens of frames in a second. Avoid a backlog.
@@ -177,5 +180,10 @@ export function createReel(format: Format) {
     decoded.forEach(bitmap => bitmap.close())
     decoded.clear()
   }
-  return { load, focus, dispose, get: (name: string) => decoded.get(name) }
+  // Once covered, the visit leaves the line to the plans; it picks up again when it comes back.
+  function pause(value: boolean) {
+    paused = value
+    if (!value) wake()
+  }
+  return { load, focus, pause, dispose, get: (name: string) => decoded.get(name) }
 }

@@ -55,12 +55,19 @@ function projectPins(canvas: HTMLCanvasElement, study: Study) {
   }
 }
 
-export function SecchetoReel({ study, opacity, progress }: {
-  study: Study; opacity: number; progress: (value: number) => void
+export function SecchetoReel({ study, opacity, idle, progress }: {
+  study: Study; opacity: number; idle: boolean; progress: (value: number) => void
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const draw = useRef<() => void>(undefined)
   const latest = useRef(study)
+  const pause = useRef<(value: boolean) => void>(undefined)
+  const latestIdle = useRef(idle)
+  // Past the last pose the film is covered by the flight home and by the plans.
+  useLayoutEffect(() => {
+    latestIdle.current = idle
+    pause.current?.(idle)
+  }, [idle])
   const { format, width, height, heightScale, pixels } = study
   useLayoutEffect(() => {
     latest.current = study
@@ -118,6 +125,8 @@ export function SecchetoReel({ study, opacity, progress }: {
       projectPins(canvas, pose)
       if (first) { first = false; progress(100) }
     }
+    pause.current = reel.pause
+    reel.pause(latestIdle.current)
     const { plate, frame } = latest.current
     reel.load({ plate: plate.name, frame }, progress, fail).then(() => {
       if (disposed) return
@@ -127,6 +136,7 @@ export function SecchetoReel({ study, opacity, progress }: {
     return () => {
       disposed = true
       draw.current = undefined
+      pause.current = undefined
       reel.dispose()
     }
   }, [format, pixels.height, pixels.width, progress])
