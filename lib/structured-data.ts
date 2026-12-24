@@ -18,7 +18,7 @@ export const landingData = {
       address: { "@type": "PostalAddress", addressLocality: "Seccheto, Campo nell’Elba", addressRegion: "LI", addressCountry: "IT" },
       numberOfAccommodationUnits: villas.length,
       accommodationFloorPlan: residences.map(({ name, inside }) => ({
-        "@type": "FloorPlan", name, numberOfBedrooms: 2, floorSize: { "@type": "QuantitativeValue", value: inside, unitCode: "MTK" },
+        "@type": "FloorPlan", name, floorSize: { "@type": "QuantitativeValue", value: inside, unitCode: "MTK" },
       })),
     },
     {

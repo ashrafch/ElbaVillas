@@ -8,7 +8,7 @@ export const coastTiming = {
 } as const
 
 const exterior = [
-  { title: "Seccheto", label: "Il complesso", file: "aerea", detail: "Scegli un edificio per avvicinarti alla facciata." },
+  { title: "Seccheto", label: "Il complesso", file: "aerea", detail: "Nove ville sul pendio, davanti al mare dell’Elba. Scegli un edificio per avvicinarti." },
   { title: "La facciata", label: "Facciata", file: "facciata-d", detail: "Coppi, pergole e logge su due livelli." },
 ] as const
 // The route ends on the sea; from that very frame the camera flies back to the facade at dusk, where the plans begin.

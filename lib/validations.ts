@@ -16,7 +16,7 @@ export const leadSchema = z.object({
     message: "Scegli una delle quattro risposte",
   }),
   villaId: z.string().refine((value) => value === "" || villas.some(({ id }) => id === value), "Seleziona una residenza").optional(),
-  message: z.string().trim().max(1200, "Il messaggio può avere al massimo 1200 caratteri").optional(),
+  message: z.string().trim().max(2500, "Il messaggio può avere al massimo 2500 caratteri").optional(),
   privacyAccepted: z.boolean().refine((value) => value, "Serve il consenso per poterti rispondere"),
   website: z.string().optional(),
 })

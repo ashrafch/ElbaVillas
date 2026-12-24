@@ -15,7 +15,7 @@ type Props = {
 export function PlanStage({ home, floor, rooms, active, onActive, onOpen }: Props) {
   const current = rooms.find(r => r.id === active)
   const mask = `piano-${home}-${floor}`
-  return <div className={styles.plan} key={`${home}-${floor}`} data-floor={floor}>
+  return <div className={styles.plan} tabIndex={-1} role="group" data-arrivo aria-label={`Ambienti del ${floor === "terra" ? "piano terra" : "primo piano"}`} key={`${home}-${floor}`} data-floor={floor}>
     <svg className={styles.rooms} viewBox="0 0 1000 1000" aria-hidden="true">
       <defs>
         <mask id={mask}>

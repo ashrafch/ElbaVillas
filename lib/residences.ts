@@ -27,17 +27,6 @@ export function residence(home: Home) {
     ...copy[home],
     inside,
     specs: [`${inside} m² interni`, `${count("Camera")} camere`, `${count("Bagno")} bagni`, `${floors.length} piani`],
-    // Rooms floor by floor, the widest first: the areas drawn to scale under each card.
-    floors: floors.map(({ id, label }) => {
-      const own = rooms.filter(r => r.floor === id && r.area > 0)
-      const indoor = own.filter(r => !r.terrace)
-      return {
-        id, label,
-        area: indoor.reduce((sum, r) => sum + r.area, 0),
-        rooms: own.map(({ id: room, name, area, terrace }) => ({ id: room, name, area, terrace }))
-          .sort((a, b) => Number(a.terrace) - Number(b.terrace) || b.area - a.area),
-      }
-    }),
   }
 }
 

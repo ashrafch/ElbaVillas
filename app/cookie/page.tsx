@@ -1,12 +1,8 @@
-import type { Metadata } from "next"
 
 import { TextPage } from "@/components/layout/TextPage"
+import { pageMetadata } from "@/lib/site"
 
-export const metadata: Metadata = {
-  title: "Cookie",
-  description: "Elba Luce Villas non usa cookie di profilazione né strumenti di statistica.",
-  alternates: { canonical: "/cookie" },
-}
+export const metadata = pageMetadata("Cookie", "Elba Luce Villas non usa cookie di profilazione né strumenti di statistica.", "/cookie")
 
 export default function CookiePage() {
   return (

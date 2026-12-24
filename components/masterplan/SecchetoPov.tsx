@@ -3,6 +3,7 @@
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 
+import { useOverlay } from "@/components/motion/use-overlay"
 import { filmHeightForAspect } from "./seccheto-route"
 
 // The AI panoramas hold up to about 35° above and below the horizon; past that the equirect poles smear.
@@ -17,13 +18,12 @@ export function SecchetoPov({ src, poster, title, lens, onClose }: {
   const close = useRef<HTMLButtonElement>(null)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
+  useOverlay(dialog, onClose)
   useEffect(() => {
     const el = host.current
     const modal = dialog.current
     if (!el || !modal) return
     const previous = document.activeElement as HTMLElement | null
-    const preventScroll = (event: Event) => event.preventDefault()
-    modal.addEventListener("wheel", preventScroll, { passive: false })
     modal.showModal()
     close.current?.focus()
     let active = true
@@ -82,7 +82,6 @@ export function SecchetoPov({ src, poster, title, lens, onClose }: {
     }).catch(() => { if (active) setFailed(true) })
     return () => {
       active = false
-      modal.removeEventListener("wheel", preventScroll)
       cleanup()
       modal.close()
       previous?.focus({ preventScroll: true })

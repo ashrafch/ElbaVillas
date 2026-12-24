@@ -1,6 +1,7 @@
 export type Place = {
   id: string
   name: string
+  heading?: string
   text: string
   image: string
   alt: string
@@ -19,13 +20,13 @@ function distance(lat: number, lng: number) {
   return Math.round(2 * 6371 * Math.asin(Math.sqrt(a)) * 10) / 10
 }
 
-// From the nearest to the farthest. The first picture is a frame of the project's film, where the villas are
-// simulated on the slope; the others are photographs from Wikimedia Commons, credited under each one.
+// From the nearest to the farthest. The first picture is the view from the project's own
+// visit; the others are photographs from Wikimedia Commons, credited under each one.
 export const places: Place[] = [
   {
-    id: "seccheto", name: "Seccheto", km: 0,
-    text: "Una spiaggia di sabbia chiara chiusa tra gli scogli di granito, con il borgo subito dietro.",
-    image: "/images/progetto/costa-elba.webp", alt: "La baia vista dall’alto nel video del progetto: acqua chiara, spiaggia e ville simulate sul pendio",
+    id: "seccheto", name: "Seccheto", heading: "Davanti, il mare aperto", km: 0,
+    text: "Dalle ville si guarda a sud, oltre la macchia. Sotto ci sono il borgo e la spiaggia di sabbia chiara, chiusa tra gli scogli di granito.",
+    image: "/seccheto/visita/affaccio-e.jpg", alt: "Il mare aperto oltre gli alberi e il pergolato, visto dal primo piano di una villa",
   },
   {
     id: "fetovaia", name: "Fetovaia", km: distance(42.735, 10.15),
@@ -65,6 +66,6 @@ export const places: Place[] = [
   },
 ]
 
-export const frameNote = "Fotogramma del video del progetto, con le ville simulate sul pendio."
+export const frameNote = "Immagine di progetto: la vista dal primo piano del tipo E."
 
 export const kilometres = (km: number) => (km ? `${km.toLocaleString("it-IT")} km` : "Qui")

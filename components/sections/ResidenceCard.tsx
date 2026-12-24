@@ -56,30 +56,29 @@ export function ResidenceCard({ r }: { r: Residence }) {
   }
   const rest = () => { px.set(0); py.set(0) }
 
-  const face = "absolute inset-0 overflow-hidden rounded-xl bg-mare [backface-visibility:hidden]"
+  const face = "absolute inset-0 overflow-hidden rounded-xl bg-fondale [backface-visibility:hidden]"
   const fade = (shown: boolean) => ({ opacity: shown ? 1 : 0, transition: "opacity .4s" })
   return (
     <div data-turning={turning} className="group/card relative [perspective:1600px]" onPointerMove={lean} onPointerLeave={rest}>
       <motion.div style={calm ? undefined : { rotateX: tiltX, rotateY: tiltY }} className="[transform-style:preserve-3d]">
         <motion.div animate={calm ? { opacity: 1 } : { rotateY: plan ? 180 : 0 }} transition={{ duration: turn, ease }}
-          className="relative aspect-[16/10] [transform-style:preserve-3d]">
+          className="relative aspect-[3/2] sm:aspect-video [transform-style:preserve-3d]">
           <div className={face} style={calm ? fade(!plan) : undefined}>
             <Image src={r.facade} alt={r.alt} fill className="object-cover" sizes={sizes} />
             <Invite>Gira la villa</Invite>
           </div>
           <div className={face} style={calm ? fade(plan) : { transform: "rotateY(180deg)" }}>
-            <Image src={planImage(r.home, "terra", "giorno")} alt={`Pianta del piano terra del ${r.name}, vista dall’alto con l’arredo`} fill className="object-cover" sizes={sizes} />
-            <Invite>Torna alla facciata</Invite>
+            <Image src={planImage(r.home, "terra", "giorno")} alt={`Pianta del piano terra del ${r.name}, vista dall’alto con l’arredo`} fill className="object-cover mix-blend-lighten" sizes={sizes} />
           </div>
         </motion.div>
       </motion.div>
       {/* The whole card turns it. With a mouse the invitation appears on the photo; on touch a label stays visible. */}
       <button type="button" onClick={flip} aria-pressed={plan}
         aria-label={plan ? `Torna alla facciata del ${r.name}` : `Gira la villa: pianta del piano terra del ${r.name}`}
-        className="absolute inset-0 z-10 cursor-pointer rounded-xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-mare">
-        <span aria-hidden="true" className="absolute top-3 right-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-luce px-3.5 text-sm font-medium text-mare [@media(hover:hover)]:hidden">
+        className="absolute inset-0 z-10 cursor-pointer rounded-xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-luce">
+        <span aria-hidden="true" className={`absolute top-3 right-3 inline-flex min-h-10 items-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-opacity duration-300 ${plan ? "bg-mare-2 text-granito" : "bg-luce text-mare [@media(hover:hover)]:hidden"} ${turning ? "opacity-0" : ""}`}>
           <RotateCw className={`size-4 transition-transform duration-700 ${plan ? "rotate-180" : ""}`} />
-          {plan ? "Facciata" : "Gira la villa"}
+          {plan ? "Torna alla facciata" : "Gira la villa"}
         </span>
       </button>
     </div>

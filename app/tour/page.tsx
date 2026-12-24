@@ -1,16 +1,12 @@
-import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 
 import { Footer } from "@/components/layout/Footer"
 import { Header } from "@/components/layout/Header"
 import { frameNote, kilometres, places } from "@/lib/places"
+import { pageMetadata } from "@/lib/site"
 
-export const metadata: Metadata = {
-  title: "I dintorni di Seccheto",
-  description: "Fetovaia, il Monte Capanne, Portoferraio, Capoliveri: sette luoghi dell’Elba e la loro distanza da Seccheto.",
-  alternates: { canonical: "/tour" },
-}
+export const metadata = pageMetadata("I dintorni di Seccheto", "Fetovaia, il Monte Capanne, Portoferraio, Capoliveri: sette luoghi dell’Elba e la loro distanza da Seccheto.", "/tour")
 
 export default function TourPage() {
   return (

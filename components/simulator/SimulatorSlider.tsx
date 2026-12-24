@@ -15,7 +15,7 @@ export function SimulatorSlider({ label, value, min, max, step, format, onChange
       </div>
       <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={format(value)}
         onChange={event => onChange(Number(event.target.value))}
-        className="cursore mt-2" style={{ "--pct": `${((value - min) / (max - min)) * 100}%` } as CSSProperties} />
+        className="cursore mt-0.5" style={{ "--pct": `${((value - min) / (max - min)) * 100}%` } as CSSProperties} />
     </div>
   )
 }

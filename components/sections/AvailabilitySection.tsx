@@ -1,49 +1,26 @@
-"use client"
+import Image from "next/image"
 
-import { villaInquiryEvent, villas } from "@/lib/villas"
-import type { VillaStatus } from "@/types/villa"
+import { VillaLines } from "@/components/sections/VillaLines"
 
-const statusLabel: Record<VillaStatus, string> = {
-  available: "Disponibile",
-  reserved: "Riservata",
-  "coming-soon": "In arrivo",
-  sold: "Venduta",
-}
-
+/** The slope from above dissolves into its own contour lines, and every line carries a villa. */
 export function AvailabilitySection() {
   return (
-    <section id="disponibilita" aria-labelledby="titolo-disponibilita" className="scroll-mt-18 bg-granito py-20 text-mare lg:py-32">
-      <div className="container-premium grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-20">
-        <div>
-          <h2 id="titolo-disponibilita" className="titolo">Nove ville, scegli la tua</h2>
-          <p className="testo mt-5 max-w-[42ch] text-pietra">
-            Tocca un nome per chiedere disponibilità, prezzo e tempi di consegna: li confermiamo uno per uno nel dossier. Le visite a
-            Seccheto sono su appuntamento.
+    <section id="disponibilita" aria-labelledby="titolo-disponibilita" className="scroll-mt-18 overflow-hidden bg-mare pb-16 text-granito lg:pb-24">
+      <div className="relative isolate flex h-[60svh] min-h-[27rem] items-end lg:h-[58svh]">
+        <div className="absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_45%,transparent_100%)]">
+          <Image src="/seccheto/visita/aerea-verticale.jpg" alt="Le ville viste dall’alto, in fila sul pendio tra la macchia mediterranea" fill sizes="100vw" className="object-cover sm:hidden" />
+          <Image src="/seccheto/visita/aerea.jpg" alt="Le ville viste dall’alto, in fila sul pendio tra la macchia mediterranea" fill sizes="100vw" className="hidden object-cover sm:block" />
+        </div>
+        <div className="container-premium grid items-end gap-6 lg:grid-cols-12 lg:gap-8">
+          <h2 id="titolo-disponibilita" className="titolo-scena max-w-[11ch] lg:col-span-7">Scegli la tua villa</h2>
+          <p className="testo max-w-[46ch] lg:col-span-4 lg:col-start-9">
+            Nove residenze sullo stesso pendio. Ogni nome porta al modulo: chiedi disponibilità, prezzo e tempi di consegna.
           </p>
-          <a href="#contatti" className="btn btn-luce mt-7">Richiedi il dossier</a>
         </div>
-        <div>
-          {/* The nine names, set large: each one opens the form with that residence chosen. */}
-          <ul className="flex flex-wrap gap-x-8 gap-y-3 font-heading text-[clamp(2rem,4vw,3.5rem)] leading-[1.2] tracking-[-0.02em] lg:gap-x-12 lg:gap-y-5">
-            {villas.map(({ id, name, confirmedStatus }) => {
-              const status = confirmedStatus && <span className="ml-3 font-sans text-base tracking-normal text-pietra">{statusLabel[confirmedStatus]}</span>
-              const short = name.replace("Villa ", "")
-              return (
-                <li key={id}>
-                  {confirmedStatus === "sold" ? <span className="text-pietra line-through decoration-1">{short}</span> : (
-                    <a href="#contatti" aria-label={`Chiedi informazioni su ${name}`}
-                      onClick={() => window.dispatchEvent(new CustomEvent(villaInquiryEvent, { detail: id }))}
-                      className="rounded-md underline decoration-pietra/40 decoration-1 underline-offset-[0.2em] transition-colors hover:bg-luce hover:decoration-transparent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-mare">
-                      {short}
-                    </a>
-                  )}
-                  {status}
-                </li>
-              )
-            })}
-          </ul>
-          <p className="mt-8 text-sm text-pietra">I nomi delle residenze sono provvisori.</p>
-        </div>
+      </div>
+      <div className="container-premium mt-8 lg:mt-12">
+        <VillaLines />
+        <p className="mt-10 max-w-[70ch] text-sm text-granito/70">Le linee seguono le quote del pendio nel modello dello studio. I nomi sono provvisori e il loro posto sul disegno non indica quello delle ville.</p>
       </div>
     </section>
   )

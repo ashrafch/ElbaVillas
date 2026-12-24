@@ -4,6 +4,7 @@ import Image from "next/image"
 import { ArrowLeft, ArrowRight, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
+import { useOverlay } from "@/components/motion/use-overlay"
 import type { Room } from "@/lib/seccheto-plans"
 import styles from "./plans.module.css"
 
@@ -20,6 +21,7 @@ export function PlanPanorama({ room, rooms, onClose, onMove }: Props) {
   const degrees = useRef<HTMLSpanElement>(null)
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading")
   const view = room.view!
+  useOverlay(dialog, onClose)
   const index = rooms.findIndex(r => r.id === room.id)
   useEffect(() => {
     const modal = dialog.current
@@ -98,7 +100,7 @@ export function PlanPanorama({ room, rooms, onClose, onMove }: Props) {
       <button type="button" className={styles.close} onClick={onClose} aria-label="Chiudi la vista a 360°"><X size={18} /></button>
       <div className={styles.panoramaFoot}>
         <div><small>{room.floor === "terra" ? "Piano terra" : "Primo piano"}</small>
-          <strong>{room.name}</strong>{room.area > 0 && <span>{room.area.toLocaleString("it-IT")} m²</span>}</div>
+          <strong>{room.name}</strong>{room.area > 0 && <span>{room.area.toLocaleString("it-IT")} m²{room.indicative && ", uso indicativo"}</span>}</div>
         <p>{state === "failed" ? "Vista fissa dell’ambiente" : state === "loading" ? "Caricamento…" : "Trascina per guardarti intorno. Gli arredi sono indicativi."}</p>
         {rooms.length > 1 && <div className={styles.steps}>
           <button type="button" onClick={() => step(-1)} aria-label="Ambiente precedente"><ArrowLeft size={16} /></button>

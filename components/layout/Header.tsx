@@ -27,11 +27,11 @@ export function Header({ solid = false }: { solid?: boolean }) {
         Salta al contenuto
       </a>
       <header className={cn("fixed inset-x-0 top-0 z-50 text-granito transition-colors duration-300", active ? "bg-mare" : "bg-transparent")}>
-        <div className="container-premium flex h-18 items-center justify-between gap-6">
-          <a href={to("#home")} className="rounded-sm font-heading text-[1.45rem] leading-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-luce">
+        <div className="container-premium flex h-18 items-center justify-between gap-3 sm:gap-6">
+          <a href={to("#home")} className="rounded-sm whitespace-nowrap font-heading text-[1.45rem] leading-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-luce">
             {siteConfig.name}
           </a>
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigazione principale">
+          <nav className="hidden items-center gap-1 xl:flex" aria-label="Navigazione principale">
             {siteConfig.navItems.map((item) => (
               <a key={item.href} href={to(item.href)} aria-current={item.href === current ? "location" : undefined}
                 className="rounded-md px-3 py-2 text-[0.9375rem] text-granito/80 transition-colors hover:text-granito focus-visible:outline-2 focus-visible:outline-luce aria-[current]:text-luce">
@@ -39,8 +39,8 @@ export function Header({ solid = false }: { solid?: boolean }) {
               </a>
             ))}
           </nav>
-          <a href={to("#contatti")} className={cn("btn hidden min-h-10 py-2 lg:inline-flex", active ? "btn-luce" : "btn-linea")}>
-            Richiedi il dossier
+          <a href={to("#contatti")} className={cn("btn min-h-10 py-2 whitespace-nowrap max-xl:ml-auto max-sm:px-3.5", active ? "btn-luce" : "btn-linea")}>
+            <span className="sm:hidden" aria-hidden="true">Dossier</span><span className="max-sm:sr-only">Richiedi il dossier</span>
           </a>
           <MobileMenu current={current} />
         </div>

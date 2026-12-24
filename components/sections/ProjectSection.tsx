@@ -1,5 +1,6 @@
 import Image from "next/image"
 
+import { PanoramaButton } from "@/components/masterplan/PanoramaButton"
 import { SlopeDrawing } from "@/components/sections/SlopeDrawing"
 import { residences } from "@/lib/residences"
 
@@ -12,36 +13,36 @@ const facts = [
 
 export function ProjectSection() {
   return (
-    <section id="manifesto" tabIndex={-1} aria-labelledby="titolo-progetto" className="relative isolate scroll-mt-18 overflow-hidden bg-granito text-mare outline-none">
+    <section id="manifesto" tabIndex={-1} aria-labelledby="titolo-progetto" className="scroll-mt-18 bg-granito text-mare outline-none">
       <div id="progetto" className="scroll-mt-18">
-        <SlopeDrawing className="absolute inset-0 -z-10 h-full w-full [mask-image:linear-gradient(to_bottom,transparent_58%,black_74%)] lg:[mask-image:linear-gradient(to_right,transparent_22%,black_52%)]" />
-        <div className="container-premium pt-20 pb-24 lg:pt-32 lg:pb-44">
-          <h2 id="titolo-progetto" className="titolo max-w-[17ch]">Nove residenze posate sul pendio, rivolte al mare</h2>
-          <div className="mt-12 grid items-end gap-10 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
-            <div>
-              <p className="testo">
-                A Seccheto, sulla costa sud-occidentale dell’Elba, le ville seguono le quote del terreno. I basamenti sono in pietra, i muri in
-                intonaco, i tetti in coppi.
-              </p>
-              <dl className="mt-8 space-y-5">
+        {/* The view from the loggia, with the title in its sky. */}
+        <div className="relative isolate h-[min(78svh,44rem)] min-h-[32rem] overflow-hidden lg:h-[calc(100svh-4.5rem)] lg:max-h-[58rem]">
+          <Image src="/seccheto/visita/loggia-verticale.jpg" alt="Il mare al tramonto visto dalla loggia, oltre gli alberi e le coperture in coppi" fill sizes="100vw" className="-z-10 object-cover object-top sm:hidden" />
+          <Image src="/seccheto/visita/loggia.jpg" alt="Il mare al tramonto visto dalla loggia, oltre gli alberi e le coperture in coppi" fill sizes="100vw" className="-z-10 hidden object-cover object-[50%_30%] sm:block" />
+          <div className="container-premium flex h-full flex-col items-start justify-between pt-10 pb-8 lg:pt-16 lg:pb-12">
+            <h2 id="titolo-progetto" className="titolo-scena max-w-[12ch]">Nove residenze rivolte al mare</h2>
+            <PanoramaButton home="D" stop={8} label="la vista dalla loggia" />
+          </div>
+        </div>
+        <div className="relative isolate overflow-hidden">
+          <SlopeDrawing className="absolute inset-0 -z-10 h-full w-full opacity-40 [mask-image:linear-gradient(to_bottom,black_30%,transparent_92%)]" />
+          <div className="container-premium grid gap-10 py-16 lg:grid-cols-12 lg:gap-8 lg:py-24">
+            <p className="font-heading text-[clamp(1.5rem,2.3vw,2.125rem)] leading-[1.3] text-pretty lg:col-span-6">
+              A Seccheto, sulla costa sud-occidentale dell’Elba, le ville seguono le quote del terreno. I basamenti sono in pietra, i muri in
+              intonaco, i tetti in coppi.
+            </p>
+            <div className="lg:col-span-5 lg:col-start-8">
+              <dl className="divide-y divide-pietra/30 border-y border-pietra/30">
                 {facts.map(({ term, text }) => (
-                  <div key={term}>
+                  <div key={term} className="grid gap-1 py-4 sm:grid-cols-[8.5rem_1fr] sm:gap-4">
                     <dt className="font-heading text-xl">{term}</dt>
-                    <dd className="mt-0.5 text-pietra">{text}</dd>
+                    <dd className="text-pietra">{text}</dd>
                   </div>
                 ))}
               </dl>
+              <p className="mt-4 text-sm text-pietra">Superfici, ambienti e curve di livello vengono dal modello dello studio e restano indicativi.</p>
             </div>
-            <figure>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-granito-2 sm:aspect-[16/9.2]">
-                <Image src="/seccheto/visita/aerea.jpg" alt="Le ville viste dall’alto, in fila sul pendio tra la macchia mediterranea" fill className="object-cover"
-                  sizes="(min-width: 1400px) 820px, (min-width: 1024px) 60vw, 100vw" />
-              </div>
-            </figure>
           </div>
-          <p className="mt-6 max-w-[62ch] text-sm text-pietra lg:max-w-[34ch]">
-            Immagine di progetto. Superfici e curve di livello sono ricavate dal modello dello studio e restano indicative.
-          </p>
         </div>
       </div>
     </section>

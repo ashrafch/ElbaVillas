@@ -1,3 +1,45 @@
+# Calcolo dell’investimento: come funziona
+
+Aggiornato al 24 dicembre 2026. Il conto sta in `lib/simulator.ts`, la sezione in `components/simulator/`.
+Prezzi, tariffe e costi sono ipotesi dichiarate in pagina: nessuna è un’offerta o una previsione di rendimento.
+
+## Che cosa si sceglie
+
+- Prezzo senza IVA, con o senza mutuo (acconto, tasso, anni), IVA 10% o 22%, cedolare 21% o 26%.
+- Settimane affittate, settimane per sé e affitto a settimana in tre stagioni: alta 9 settimane (luglio, agosto), media 8 (giugno, settembre), bassa 13 (aprile, maggio, ottobre).
+
+## Formule
+
+```
+affitti          = somma di settimane affittate × affitto a settimana
+restano          = affitti × (1 − 27% gestione − cedolare)
+spese dell’anno  = prezzo × (1,2% manutenzione + 0,4% assicurazione + 0,3% IMU) + 8.000 €
+con mutuo        = spese dell’anno + 12 rate (ammortamento alla francese)
+resta ogni anno  = restano − spese
+capitale         = prezzo − prestito + IVA + 600 € imposte fisse + 6.000 € notaio
+                   + con mutuo: 2% del prestito + 4.000 € banca e atto
+```
+
+«Coperte dopo N settimane» conta le settimane affittate sul calendario, da aprile in poi, fino a quella che supera le spese: è il punto sul grafico.
+
+## Valori di controllo
+
+| Caso | Affitti | Restano | Spese | Capitale | Resta |
+|---|---|---|---|---|---|
+| Iniziale, senza mutuo | 60.900 € | 31.668 € | 24.150 € | 941.600 € | 7.518 € |
+| Iniziale, con mutuo 40%, 4%, 20 anni (rata 3.090 €) | 60.900 € | 31.668 € | 61.236 € | 445.800 € | −29.568 € |
+| Iniziale, IVA 22% | 60.900 € | 31.668 € | 24.150 € | 1.043.600 € | 7.518 € |
+| Iniziale, cedolare 26% | 60.900 € | 28.623 € | 24.150 € | 941.600 € | 4.473 € |
+
+## Da confermare
+
+- **Con lo studio:** prezzo, IVA compresa o no, chi vende e quando consegna, categoria e rendita catastale, quota di gestione, costi fissi, affitti a settimana.
+- **Ogni gennaio:** aliquote. Fonti: Agenzia delle Entrate (cedolare e massimo due case dal 2026), informazionefiscale.it (IVA dal costruttore), cosedicasa.com (2% sul mutuo seconda casa), idealista.it (IMU).
+
+---
+
+> **Da qui in poi: versione precedente.** Descrive il simulatore tolto dal sito, con notti al mese e tariffa media. Resta come storia, non vale per quello attuale.
+
 # Simulatore di Investimento — Metodologia e Calcoli
 
 Documento tecnico per la verifica dei calcoli del simulatore integrato nella landing page Elba Luce Villas.

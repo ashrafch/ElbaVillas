@@ -1,54 +1,47 @@
-import { type Mode, euro, percent, type scenario } from "@/lib/simulator"
+import { RentChart } from "@/components/simulator/RentChart"
+import { type Inputs, type Purchase, type Simulation, euro, scenarioEvent, scenarioMessage, verdict } from "@/lib/simulator"
 
-type Result = ReturnType<typeof scenario>
+const rows: { label: string; show: (buy: Purchase) => string }[] = [
+  { label: "Capitale per l’acquisto", show: buy => euro(buy.cash) },
+  { label: "Rata del mutuo al mese", show: buy => (buy.monthly ? euro(buy.monthly) : "Nessuna") },
+  { label: "Spese coperte dagli affitti", show: buy => `${buy.coverage}%` },
+]
 
-/** Where the rent goes: one bar for the whole year, and what is left at the end of it. */
-export function SimulatorResult({ result, mode }: { result: Result; mode: Mode }) {
-  const loan = result.monthly * 12
-  const left = mode === "mutuo" ? result.left : result.net
-  const spent = result.total + loan
-  const whole = Math.max(result.income, spent)
-  const share = (value: number) => ({ width: `${(Math.max(0, value) / whole) * 100}%` })
+export const outcome = (left: number) => (left < 0 ? "Da aggiungere ogni anno" : "Resta ogni anno")
+
+export function SimulatorResult({ inputs, result }: { inputs: Inputs; result: Simulation }) {
+  const buy = inputs.mortgage ? result.loan : result.cash
+  const send = () => window.dispatchEvent(new CustomEvent(scenarioEvent, { detail: scenarioMessage(inputs, result) }))
+  const shade = (own: Purchase) => (own.mortgage === inputs.mortgage ? "text-granito" : "text-granito/65")
   return (
-    <div className="rounded-xl bg-mare p-6 text-granito sm:p-9">
-      <div aria-live="polite">
-        <p className="text-granito/80">{mode === "mutuo" ? "Resta ogni anno, dopo costi e rata" : "Resta ogni anno, dopo i costi"}</p>
-        <p className="mt-2 text-[clamp(2.75rem,5vw,4.25rem)] leading-none font-light tracking-[-0.03em] whitespace-nowrap tabular-nums text-luce">{euro(left)}</p>
-        <p className="mt-3 min-h-12 text-granito/80">
-          {left < 0 ? "In questo scenario gli affitti non coprono le spese dell’anno."
-            : mode === "mutuo" ? `La rata è di ${euro(result.monthly)} al mese, con ${euro(result.own)} di acconto.`
-            : `Pari al ${percent(result.netYield)} del prezzo ipotizzato.`}
-        </p>
+    <div className="flex flex-col gap-6 bg-mare p-5 pt-3 text-granito sm:p-8 sm:pt-4 xl:pt-8 xl:gap-5 basso:gap-3 basso:py-6">
+      <div className="grid gap-x-10 xl:grid-cols-[auto_1fr] xl:items-end">
+        <div className="max-xl:hidden">
+          <p className="text-granito/80">{outcome(buy.left)}</p>
+          <p className="mt-1 text-[clamp(3rem,5.4vw,4.75rem)] leading-none font-light tracking-[-0.035em] whitespace-nowrap tabular-nums text-luce">{euro(Math.abs(buy.left))}</p>
+        </div>
+        <p aria-live="polite" className="max-w-[40ch] text-pretty xl:pb-1.5">{verdict(buy, result.letWeeks)}</p>
       </div>
-      <div aria-hidden="true" className="mt-6 flex h-4 gap-0.5 overflow-hidden rounded-md bg-mare-2">
-        <span className="bg-granito/45 transition-[width] duration-300" style={share(result.total)} />
-        {loan > 0 && <span className="bg-granito/75 transition-[width] duration-300" style={share(loan)} />}
-        <span className="bg-luce transition-[width] duration-300" style={share(left)} />
-      </div>
-      <dl className="mt-6 space-y-2.5">
-        <Row label="Affitti dell’anno" value={result.income} />
-        <Row label="Costi stimati" value={-result.total} swatch="bg-granito/45" />
-        {loan > 0 && <Row label="Rate del mutuo" value={-loan} swatch="bg-granito/75" />}
-      </dl>
-      <details className="group mt-5">
-        <summary className="link w-fit cursor-pointer">Vedi i costi uno per uno</summary>
-        <dl className="mt-4 space-y-2.5 text-sm">
-          {result.costs.map(({ label, note, value }) => (
-            <div key={label} className="flex justify-between gap-4">
-              <dt>{label} <span className="text-granito/65">({note})</span></dt><dd className="tabular-nums">{euro(value)}</dd>
-            </div>
+      <RentChart result={result} buy={buy} />
+      <table className="w-full text-left max-[24rem]:text-sm">
+        <thead className="text-sm">
+          <tr className="border-b border-granito/25 *:pb-2 *:font-normal">
+            <th scope="col"><span className="sr-only">Voce</span></th>
+            <th scope="col" className={`text-right ${shade(result.cash)}`}>Senza mutuo</th>
+            <th scope="col" className={`text-right ${shade(result.loan)}`}>Con mutuo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ label, show }) => (
+            <tr key={label} className="border-b border-granito/25 *:py-2 basso:*:py-1">
+              <th scope="row" className="pr-3 font-normal text-granito/80">{label}</th>
+              <td className={`pl-3 max-[24rem]:pl-2 text-right tabular-nums ${shade(result.cash)}`}>{show(result.cash)}</td>
+              <td className={`pl-3 max-[24rem]:pl-2 text-right tabular-nums ${shade(result.loan)}`}>{show(result.loan)}</td>
+            </tr>
           ))}
-        </dl>
-      </details>
-    </div>
-  )
-}
-
-function Row({ label, value, swatch }: { label: string; value: number; swatch?: string }) {
-  return (
-    <div className="flex items-center justify-between gap-4">
-      <dt className="flex items-center gap-2.5">{swatch && <span aria-hidden="true" className={`size-3 rounded-sm ${swatch}`} />}{label}</dt>
-      <dd className="tabular-nums">{euro(value)}</dd>
+        </tbody>
+      </table>
+      <a href="#modulo" onClick={send} className="btn btn-luce mt-auto w-full text-center sm:w-fit">Chiedi il dossier con questi numeri</a>
     </div>
   )
 }

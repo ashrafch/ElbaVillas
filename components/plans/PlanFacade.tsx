@@ -39,7 +39,7 @@ export function PlanFacade({ home, hover, onHover, onEnter }: Props) {
     <div className={styles.caption}>
       <p className={styles.captionTitle}>Esplora la villa di tipo{"\u00a0"}{home}</p>
       <p className={styles.captionMeta}>Tocca un piano per entrare: sono {total} m² interni in tutto.</p>
-      <div className={styles.floorKeys} role="group" aria-label="Scegli il piano">
+      <div className={styles.floorKeys} tabIndex={-1} data-arrivo role="group" aria-label="Scegli il piano">
         {all.map(f => <button key={f.id} type="button" data-on={hover === f.id}
           onPointerEnter={() => { onHover(f.id); warm(flight(home, f.id)) }} onPointerLeave={() => onHover(undefined)}
           onClick={() => onEnter(f.id)}>{f.label}</button>)}

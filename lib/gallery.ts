@@ -10,7 +10,8 @@ export type GalleryItem = {
   stop: number
 }
 
-// The interiors of the visit: the stop poses of the hero, retouched and furnished as a proposal.
+// The rooms of the visit: the stop poses of the hero, retouched and furnished as a proposal.
+// The loggia opens the project section instead (ProjectSection).
 export const galleryItems: GalleryItem[] = [
   {
     src: "/seccheto/visita/living.jpg", home: "D", stop: 3,
@@ -32,17 +33,11 @@ export const galleryItems: GalleryItem[] = [
     alt: "Seconda camera con letto, comodino in legno e porta-finestra verso il mare",
     title: "La seconda camera", place: "Tipo D, primo piano",
   },
-  {
-    src: "/seccheto/visita/loggia.jpg", home: "D", stop: 8,
-    alt: "Il mare al tramonto visto dalla loggia, oltre gli alberi e le coperture in coppi",
-    title: "La vista dalla loggia", place: "Tipo D, primo piano",
-  },
 ]
 
-// Details cut from the pictures of the project.
 export const materials = [
-  { title: "Pietra", src: "/images/materiali/pietra.webp", text: "Nei basamenti e nei muri che reggono portici e terrazze." },
-  { title: "Coppi", src: "/images/materiali/coppi.webp", text: "Sui tetti, come nei borghi della costa." },
-  { title: "Legno", src: "/images/materiali/legno.webp", text: "Nei pavimenti e nei pergolati che filtrano la luce." },
-  { title: "Lino", src: "/images/materiali/lino.webp", text: "Alle finestre: tende leggere, il mare resta in vista." },
+  { title: "Pietra", text: "Nei basamenti e nei muri che reggono portici e terrazze." },
+  { title: "Coppi", text: "Sui tetti, come nei borghi della costa." },
+  { title: "Legno", text: "Nei pavimenti e nei pergolati che filtrano la luce." },
+  { title: "Lino", text: "Alle finestre: tende leggere, il mare resta in vista." },
 ]

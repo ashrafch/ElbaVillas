@@ -5,7 +5,8 @@ import { useEffect, useState } from "react"
 
 import { secondaryNav, siteConfig } from "@/lib/site"
 
-const anchors = [...siteConfig.navItems, ...secondaryNav].map(({ href }) => href)
+// The nine villas belong to "Ville" in the header, so their own anchor never lights a different entry.
+const anchors = [...siteConfig.navItems, ...secondaryNav].map(({ href }) => href).filter(href => href !== "#disponibilita")
 
 /** The anchor of the section that crosses the upper part of the screen, if any. */
 export function useSection() {

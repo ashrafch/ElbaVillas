@@ -423,3 +423,39 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
   - Spostamenti di layout scorrendo tutta la home: da 0,034 a circa 0,002 su desktop e da 0,101 a circa 0,003 su telefono. Peso in locale, a parità di misura: da 72 a 41 MB su desktop, da 33 a 20 MB su telefono, grazie al filmato singolo.
 - **Rete, dopo la prima Preview.** Chi apriva una pianta si contendeva la linea con il filmato della visita. Ora il filmato si ferma quando è coperto dalle piante e riprende tornando indietro; le pose già superate da uno scroll veloce non si scaricano più. A 20 Mbit/s (`assets/qa/precedenza.mjs`), andando subito alle piante: pezzi scaricati nel frattempo da 17 a 0, pianta aperta da 4,7 s a 2,9 s.
 - **Da confermare con lo studio.** Numero di residenze e nomi, bagni, testo privacy, numero di telefono, didascalia della foto della costa (fotogramma del video di progetto, con le ville simulate sul pendio).
+
+## 24 dicembre 2026
+
+### Tutta la pagina: continuità, nove ville sulle linee del pendio, calcolo dell’investimento
+
+- **Prima.** Preview a `1444980`, produzione a `38e262a`. I nove nomi delle ville in corpo grande, uno dopo l’altro. Sezioni quasi tutte su grigi simili, con titoli e margini diversi fra visita, piante e resto. Il simulatore era una sezione minore, «Se la affitti quando non ci sei», con notti e prezzo medio e una percentuale del prezzo.
+- **Cambia.**
+  - **Metodo.** Due giri di agenti in sola lettura: prima direzione artistica, uso e investimento; poi, sulla build finita, due revisori che non conoscevano le scelte fatte.
+  - **Ritmo.** Scene fotografiche a tutta larghezza alternate a blocchi calmi. Nuovo ordine: Visita, Piante, Progetto, Interni, Ville, Nove ville, Seccheto, Investimento, Domande, Contatti. `.titolo-scena` solo sopra una foto. Le curve del pendio tornano come motivo.
+  - **Nove ville.** Foto aerea che sfuma nel blu; nomi piccoli, ognuno su una linea del pendio (`lib/slope-lines.ts`). Passando sopra, la linea si accende. Come sulle carte, le linee si interrompono attorno ai nomi. La nota dice che i nomi sono provvisori e che la posizione non indica quella delle ville.
+  - **Progetto.** Foto della loggia con il titolo nel cielo e la vista a 360°.
+  - **Ville.** Facciate sul blu, rapporto 16:9 come le piante, che prima erano tagliate. Sul retro la pianta resta scoperta: prima il velo la copriva finché il mouse era sopra. Tolte le barre delle superfici, che ripetevano le piante.
+  - **Seccheto.** Foto a tutto schermo e scala delle distanze sopra.
+  - **Calcola il tuo investimento.** Settimane affittate e per sé in tre stagioni, affitto a settimana, prezzo, mutuo, IVA, cedolare. Grafico degli affitti settimana per settimana contro le spese dell’anno. Confronto con e senza mutuo. Ipotesi dichiarate sotto. Nessuna percentuale di rendimento. «Chiedi il dossier con questi numeri» scrive lo scenario nel messaggio.
+  - **Modulo.** In testa la villa scelta, con «Togli la scelta»; i link portano al modulo, non al titolo.
+  - **Viste a tutto schermo.** Indietro del browser le chiude invece di lasciare la pagina, e la pagina dietro non scorre (`use-overlay.ts`).
+  - **Allineamenti.** Testata, visita, piante e sezioni hanno lo stesso margine sinistro a ogni larghezza. Bersagli di almeno 40 px. Sul telefono «Dossier» sta nella testata.
+  - **Correzione.** Le linee vengono dal terreno del modello dello studio, non da un rilievo: un testo di lavoro diceva «quote reali» e «ogni otto metri».
+- **Perché.** Richiesta dell’utente: nomi delle ville brutti in fila, continuità e tono premium in tutta la grafica, sezione dedicata al calcolo dell’investimento, agenti dedicati, niente al caso.
+- **Fonti fiscali del calcolo** (da ricontrollare a gennaio con la legge di bilancio): cedolare 21% e 26% e massimo due case dal 2026 (agenziaentrate.gov.it, «Le locazioni brevi e la cedolare secca»), IVA 10% o 22% dal costruttore (informazionefiscale.it), imposta sul mutuo 2% (cosedicasa.com), IMU (idealista.it). Tariffe a settimana, gestione e costi fissi sono ipotesi: non ho trovato dati affidabili sull’Elba.
+- **Dalla seconda revisione.** Calcolo: niente tagli sotto i 360 px, frasi corrette in ogni caso («l’8%», «l’80%»), mai «100%» se manca qualcosa, settimane contate come nel grafico. Messaggio del dossier con IVA, cedolare e tariffe; lo scenario ritoccato a mano viene sostituito, non duplicato; il limite passa a 2500 caratteri. Il fuoco da tastiera entra nella pianta dopo il volo e torna al suo posto dopo Indietro. Camere e bagni dichiarati indicativi. Anteprime dei link proprie per `/tour`, privacy e cookie. `CALCOLI_SIMULATORE.md` descrive il conto attuale.
+
+### Corretto un errore che poteva sostituire l’intera pagina
+
+- **Prima.** Saltando in basso appena aperta la pagina, a volte il sito mostrava «This page couldn’t load». Un fotogramma può portare un tempo precedente allo scroll che lo ha chiesto: la posizione della visita diventava negativa e la tappa non esisteva. Presente da `d9150fc`, quindi **anche nella produzione attuale** `38e262a`.
+- **Cambia.** `use-seccheto-journey.ts` non torna mai indietro nel tempo; `SecchetoVisit.tsx` limita la tappa anche verso il basso.
+- **Verifica.** `assets/qa/orologio.mjs` forza il ritardo: la produzione si rompe, la nuova build regge. `assets/qa/caccia.mjs`, aperture con processore rallentato e salti casuali: prima della correzione l’errore è comparso, dopo 0 su 38.
+
+### Verifiche del 24 dicembre (build di produzione in locale)
+
+- `conto.mjs` (nuovo): 20.000 scenari casuali ricalcolati a parte, nessuna differenza.
+- `funzioni.mjs`: modulo, calcolo, Indietro, margini a sei larghezze, viste a 360°, menu; axe WCAG 2.1 AA senza problemi su sei pagine e formati.
+- `seconda.mjs` (nuovo): una prova per ogni difetto della seconda revisione. `fuoco-menu.mjs`, `scena-uso.mjs`, `plans.mjs`, `sosta-piante.mjs`, `percorso.mjs`, `ville-card.mjs`, `errori.mjs`, `validate-assets.mjs`.
+- `verify-seccheto-routes.mjs`: D 15 pose, E 12, desktop e verticale. `verify-seccheto-loading.mjs`.
+- **Non provato.** Safari e iPhone reali, consegna effettiva delle email.
+- **Da confermare con lo studio.** Oltre ai punti del 22 dicembre: titolare e tempi di conservazione per la privacy, ipotesi del calcolo.

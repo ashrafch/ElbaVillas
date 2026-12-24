@@ -1,13 +1,8 @@
-import type { Metadata } from "next"
 
 import { TextPage } from "@/components/layout/TextPage"
-import { siteConfig } from "@/lib/site"
+import { pageMetadata, siteConfig } from "@/lib/site"
 
-export const metadata: Metadata = {
-  title: "Privacy",
-  description: "Quali dati raccoglie il modulo di Elba Luce Villas, a che cosa servono e come chiederne la cancellazione.",
-  alternates: { canonical: "/privacy" },
-}
+export const metadata = pageMetadata("Privacy", "Quali dati raccoglie il modulo di Elba Luce Villas, a che cosa servono e come chiederne la cancellazione.", "/privacy")
 
 export default function PrivacyPage() {
   const mail = <a href={`mailto:${siteConfig.email}`} className="link text-mare">{siteConfig.email}</a>

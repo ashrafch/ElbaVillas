@@ -1,12 +1,14 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { type CSSProperties, useEffect, useRef, useState } from "react"
+import { useOverlay } from "@/components/motion/use-overlay"
 
 type Building = "D" | "E"
 
 export function SecchetoModel({ initial, onClose }: { initial: Building; onClose: () => void }) {
   const host = useRef<HTMLDivElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
+  useOverlay(dialog, onClose)
   const [selected, select] = useState(initial)
   const [openRoof, setRoof] = useState(false)
   const [state, setState] = useState("loading")
@@ -114,13 +116,13 @@ export function SecchetoModel({ initial, onClose }: { initial: Building; onClose
     return () => { active=false; dispose(); update.current=undefined; travel.current=undefined; modal.close(); previous?.focus({preventScroll:true}) }
   }, [initial])
   return <dialog ref={dialog} onCancel={onClose} aria-label="Modello 3D di Seccheto"
-    className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-[#cdd4c6]">
+    className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-granito-2">
     <div tabIndex={0} role="group" aria-label="Vista 3D. Frecce per ruotare, più e meno per lo zoom." className="h-full w-full touch-none" ref={host} />
     <button className="btn btn-luce absolute top-4 right-4" onClick={onClose}>Chiudi</button>
     <div className="absolute inset-x-0 bottom-5 mx-auto w-fit max-w-[95vw] rounded-xl bg-mare p-4 text-center text-sm text-granito">
       {state === "ready" ? <><div className="mb-1">Trascina per ruotare. Pizzica o usa la rotella per avvicinarti.</div>
         <label className="mb-2 flex items-center justify-center gap-3 text-sm">Vista aerea
-          <input type="range" min="0" max="100" value={approach} disabled={openRoof} aria-label="Avvicinamento alla facciata"
+          <input type="range" className="cursore" style={{ "--pct": `${approach}%` } as CSSProperties} min="0" max="100" value={approach} disabled={openRoof} aria-label="Avvicinamento alla facciata"
             onChange={e=>{ const next=Number(e.target.value); setApproach(next); travel.current?.(next,selected) }} /> Facciata
         </label>
         {(["D","E"] as const).map(v=><button key={v} onClick={()=>{ select(v); setApproach(100); if(v===selected) update.current?.(v, openRoof) }} aria-pressed={selected === v}

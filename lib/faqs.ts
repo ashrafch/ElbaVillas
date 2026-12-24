@@ -21,6 +21,6 @@ export const faqs = [
   },
   {
     question: "Posso venire a vedere?",
-    answer: "Sì, su appuntamento. Indica «Visitare Seccheto» nel modulo e concordiamo insieme giorno e ora.",
+    answer: "Sì, su appuntamento. Indica «Visitare» nel modulo e concordiamo insieme giorno e ora.",
   },
 ]

@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowLeft, Box, Moon, Rotate3D, Sun } from "lucide-react"
-import { type CSSProperties, useEffect, useMemo, useState } from "react"
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react"
 
 import { SecchetoModel } from "@/components/masterplan/SecchetoModel"
 import { type Floor, type Home, type Room, floors, planHomeEvent, roomsOf } from "@/lib/seccheto-plans"
@@ -44,15 +44,24 @@ export function PlanExplorer() {
     window.addEventListener(planHomeEvent, choose)
     return () => window.removeEventListener(planHomeEvent, choose)
   }, [home])
+  // The control that starts a flight goes away with it: on landing the focus moves to what replaced it.
+  const travelled = useRef(false)
+  useEffect(() => {
+    if (!travelled.current || (scene !== "plan" && scene !== "facade")) return
+    travelled.current = false
+    if (document.activeElement === document.body) ref.current?.querySelector<HTMLElement>("[data-arrivo]")?.focus({ preventScroll: true })
+  }, [scene, ref])
   function enter(next: Floor) {
     setActive(undefined); setHover(undefined)
     setFloor(next)
     if (scene === "plan") return  // the other floor of the same top view fades in
     setLight(100)  // the flight lands at dusk, like the facade
+    travelled.current = true
     setScene(calm() ? "plan" : "in")
   }
   function back() {
     setActive(undefined)
+    travelled.current = true
     setScene(calm() ? "facade" : "out")
   }
   function chooseHome(next: Home) {
@@ -76,16 +85,15 @@ export function PlanExplorer() {
     <div className={styles.bar}>
       <div className={styles.crumb}>
         <h2 id="titolo-piante">Le piante</h2>
-        <p>Tipo {home}, {(scene === "facade" || scene === "out" ? "Facciata" : floorLabel[floor]).toLowerCase()}</p>
+        <p>Tipo {home}, {(scene === "facade" || scene === "out" ? "Facciata" : floorLabel[floor]).toLowerCase()}
+          {scene === "plan" && <span className={styles.onlySmall}>, {total.toFixed(0)} m² interni. Superfici dal modello dello studio</span>}</p>
       </div>
       <div className={styles.controls}>
         <div className={styles.segment} role="group" aria-label="Scegli la casa">
           {(["D", "E"] as const).map(h => <button key={h} type="button" aria-pressed={home === h} disabled={flying}
             onClick={() => chooseHome(h)}>Tipo {h}</button>)}
         </div>
-        {scene === "facade" || scene === "out"
-          ? <p className={styles.hint}>Scegli un piano sulla villa</p>
-          : <div className={styles.segment} role="group" aria-label="Scegli il piano">
+        {scene !== "facade" && scene !== "out" && <div className={styles.segment} role="group" aria-label="Scegli il piano">
             <button type="button" onClick={back} disabled={flying}><ArrowLeft size={14} aria-hidden="true" /> Facciata</button>
             {floors.map(f => <button key={f.id} type="button" aria-pressed={floor === f.id} disabled={flying}
               onClick={() => enter(f.id)}>{f.label}</button>)}

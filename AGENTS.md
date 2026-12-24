@@ -41,16 +41,17 @@ components/
   masterplan/         ← visita cinematografica della hero, viste a 360°, modello 3D
   plans/              ← esploratore delle piante
   sections/           ← le altre sezioni della homepage
-  simulator/          ← simulatore di costi e rendita (inline nella pagina)
+  simulator/          ← calcolo dell’investimento: scelte, stagioni, grafico, confronto con mutuo, ipotesi
   forms/              ← LeadForm, Field
-  motion/             ← use-motion-preference
+  motion/             ← use-motion-preference, use-overlay (Indietro chiude le viste a tutto schermo)
   ui/                 ← accordion, button, dialog
 lib/
   site.ts             ← nome, navigazione, contatti, siteUrl
   fonts.ts            ← Marcellus e Commissioner
   villas.ts           ← le 9 residenze
-  residences.ts       ← i tipi D ed E con le superfici per piano
+  residences.ts       ← i tipi D ed E
   gallery.ts          ← ambienti e materiali della sezione Interni
+  slope-lines.ts      ← le nove linee del pendio e il posto di ogni nome
   places.ts           ← luoghi e distanze (sezione Seccheto e /tour)
   simulator.ts        ← ipotesi e calcoli del simulatore
   pendio.json         ← curve di livello reali (scripts/masterplan/curve_pendio.py)
@@ -71,12 +72,12 @@ assets/               ← (gitignored) file originali del cliente
 ```
 HeroSection              ← visita: complesso, facciata, interni, piante
 PlansSection             ← esploratore delle piante
-ProjectSection           ← idea del progetto sulle curve di livello
-VillasOverviewSection    ← card D/E che girano sulla pianta, superfici in scala
+ProjectSection           ← foto della loggia con il titolo nel cielo, poi il progetto sulle curve di livello
 InteriorsSection         ← ambienti in fila con viste a 360°, materiali
-LocationSection          ← Seccheto e scala delle distanze
-AvailabilitySection      ← le nove residenze, aprono il modulo già compilato
-InvestmentSection        ← simulatore
+VillasOverviewSection    ← card D/E che girano sulla pianta
+AvailabilitySection      ← i nove nomi sulle linee del pendio, aprono il modulo già compilato
+LocationSection          ← Seccheto a tutto schermo e scala delle distanze
+InvestmentSection        ← «Calcola il tuo investimento»: settimane, affitti, mutuo, ipotesi dichiarate
 FaqSection               ← domande
 ContactLeadSection       ← modulo e WhatsApp
 ```
@@ -106,14 +107,17 @@ Token Tailwind in `app/globals.css` (`bg-mare`, `text-luce`…): usare i token, 
 
 | Variabile CSS | Font | Classe | Utilizzo |
 |---|---|---|---|
-| `--font-heading` | Marcellus (solo 400) | `.font-heading`, `.titolo`, `.titolo-2` | Titoli e nomi |
+| `--font-heading` | Marcellus (solo 400) | `.font-heading`, `.titolo-scena`, `.titolo`, `.titolo-2` | Titoli e nomi |
 | `--font-sans` | Commissioner | default, `.testo` | Testo, interfaccia, numeri |
 
 Mai grassetto o corsivo su Marcellus. I numeri da leggere (prezzi, distanze) vanno in Commissioner.
 
 ### Regole di stile
 
-- Classi pronte: `.titolo`, `.titolo-2`, `.testo`, `.btn` con `.btn-luce` o `.btn-linea`, `.link`, `.cursore`.
+- Classi pronte: `.titolo`, `.titolo-2`, `.testo`, `.btn` con `.btn-luce`, `.btn-linea` o `.btn-foto` (sulle foto), `.link`, `.cursore`, `.nome-carta`.
+- `.titolo-scena` solo sopra una fotografia a tutta larghezza.
+- `luce` pieno solo per dossier, invio del modulo e passo principale della visita.
+- Variante `basso:` per gli schermi larghi ma bassi (portatili 1366×768).
 - Niente occhielli maiuscoli sopra i titoli, capitoli numerati, parole in corsivo o colorate nei titoli, frecce nei pulsanti, dati uniti da puntini. Si scrive in minuscolo normale.
 - Un solo effetto non richiesto dall’utente: le curve di livello che si disegnano. Il resto si muove solo in risposta a un’azione.
 - Raggi: 8 px i controlli, 12 px immagini e pannelli.
@@ -126,21 +130,22 @@ Mai grassetto o corsivo su Marcellus. I numeri da leggere (prezzi, distanze) van
 
 ### Ritmo Visivo Sezioni
 
-Le sezioni si alternano tra background scuro e chiaro per creare respiro:
+Scene fotografiche a tutta larghezza si alternano a blocchi calmi da leggere:
 
 ```
 Hero, Piante     → immagini su fondale
-Progetto, Ville  → granito
-Interni          → granito-2
-Seccheto         → mare
-Disponibilità    → granito
-Investimento     → granito-2
+Progetto         → foto della loggia, poi granito
+Interni          → granito
+Ville            → mare
+Nove ville       → foto aerea che sfuma in mare
+Seccheto         → foto a tutto schermo, poi mare
+Investimento     → granito
 Domande          → granito
-Contatti         → mare
+Contatti         → facciata al tramonto che sfuma in fondale
 Footer           → fondale
 ```
 
-Non mettere due sezioni chiare o due sezioni scure consecutive senza motivazione visiva.
+Due fondi uguali di seguito vanno bene se si leggono come un solo blocco: lo stacco lo fa una foto, non un cambio di grigio.
 
 ---
 
@@ -150,10 +155,11 @@ Non mettere due sezioni chiare o due sezioni scure consecutive senza motivazione
 |---|---|---|
 | `HeroSection` | `public/seccheto/visita/`, `public/seccheto/studio/` | `lib/seccheto.ts` |
 | `PlansSection` | `public/seccheto/piante/` | `lib/seccheto-plans.ts` |
-| `ProjectSection` | `public/seccheto/visita/aerea.jpg` | `lib/pendio.json` |
+| `ProjectSection` | `public/seccheto/visita/loggia.jpg`, `loggia-verticale.jpg` | `lib/pendio.json` |
+| `AvailabilitySection` | foto aerea in `public/seccheto/visita/` | `lib/villas.ts`, `lib/slope-lines.ts` |
 | `ResidenceCard` | facciate e piante di D ed E | `lib/residences.ts` |
-| `InteriorsSection` | `public/seccheto/visita/`, `public/images/materiali/` | `lib/gallery.ts` |
-| `LocationSection`, `/tour` | `public/images/progetto/costa-elba.webp`, `public/images/tour/` | `lib/places.ts` |
+| `InteriorsSection` | `public/seccheto/visita/` | `lib/gallery.ts` |
+| `LocationSection`, `/tour` | `public/seccheto/visita/affaccio-e.jpg`, `public/images/tour/` | `lib/places.ts` |
 | Anteprima dei link | `app/opengraph-image.jpg` | `node scripts/og-image.mjs` |
 
 Per aggiornare le immagini hardcodate nei componenti usare `ASSET_GUIDE.md`.
@@ -167,7 +173,7 @@ I contenuti in v1 sono in TypeScript, non in un CMS:
 - `lib/site.ts`: nome, navigazione, contatti
 - `lib/villas.ts`: le 9 residenze; lo stato si mostra solo se c’è `confirmedStatus`
 - `lib/places.ts`: luoghi, distanze in linea d’aria, crediti delle foto
-- `lib/simulator.ts`: ipotesi del simulatore, prudenti e dichiarate in pagina
+- `lib/simulator.ts`: ipotesi del calcolo, dichiarate in pagina. Mai una percentuale di rendimento. Aliquote da ricontrollare ogni gennaio
 - `lib/faqs.ts`: domande frequenti (anche nel JSON-LD)
 
 Non hardcodare contenuto ripetuto nei componenti quando appartiene a questi file.
@@ -267,12 +273,12 @@ Il Design System è pubblicato su `claude.ai/design` — progetto ID `0b01fb47-f
 | `foundation-typography.html` | Foundation | Cambiano i font o le classi di testo |
 | `section-visual-rhythm.html` | Foundation | Cambia l’ordine o il fondo delle sezioni |
 | `ui-buttons-badges.html` | UI Components | Cambiano pulsanti, cursori, scelte |
-| `component-villa-card.html` | Cards | Cambia `ResidenceCard.tsx` o `FloorAreas.tsx` |
+| `component-villa-card.html` | Cards | Cambia `ResidenceCard.tsx` |
 | `component-header.html` | Navigation | Cambia `Header.tsx` |
 | `component-whatsapp.html` | Navigation | Cambia `WhatsAppButton.tsx` |
 | `section-hero.html` | Sections | Cambia la visita |
 | `section-plans.html` | Sections | Cambia l’esploratore delle piante |
-| `section-availability.html` | Sections | Cambia `AvailabilitySection.tsx` |
+| `section-availability.html` | Sections | Cambia `AvailabilitySection.tsx` o `VillaLines.tsx` |
 | `section-investment.html` | Sections | Cambia il simulatore |
 
 ### Procedura di sync

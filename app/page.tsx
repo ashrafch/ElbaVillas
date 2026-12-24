@@ -25,10 +25,10 @@ export default function Home() {
         <HeroSection />
         <PlansSection />
         <ProjectSection />
-        <VillasOverviewSection />
         <InteriorsSection />
-        <LocationSection />
+        <VillasOverviewSection />
         <AvailabilitySection />
+        <LocationSection />
         <InvestmentSection />
         <FaqSection />
         <ContactLeadSection />

@@ -3,6 +3,12 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Laptops with a short screen: the simulator gives up some air to stay in one view. */
+@custom-variant basso {
+  @media (max-height: 800px) and (min-width: 80rem) {
+    @slot;
+  }
+}
 
 /* Palette Seccheto: the granite of the quarries, the sea below them, the windows lit at dusk.
    granito/granito-2: light grounds · pietra: secondary text on granite · mare/mare-2: ink and dark grounds
@@ -100,7 +106,7 @@
     font-weight: 400;
     font-synthesis: none;
   }
-  /* Section titles: inscriptional capitals set large, two sizes for the whole page. */
+  /* Section titles: two sizes for the whole page, plus the one for the scenes. */
   .titolo {
     font-family: var(--font-heading);
     font-weight: 400;
@@ -108,6 +114,16 @@
     font-size: clamp(2.5rem, 5.2vw, 5rem);
     line-height: 1.04;
     letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  /* Titles set on a full-width photograph, and only there. */
+  .titolo-scena {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-synthesis: none;
+    font-size: clamp(2.75rem, 6.6vw, 6.25rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
   .titolo-2 {
@@ -158,6 +174,17 @@
     border-color: currentColor;
     background: color-mix(in srgb, currentColor 8%, transparent);
   }
+  /* On photographs: a dark ground, so the picture stays the brightest thing. */
+  .btn-foto {
+    background: color-mix(in srgb, var(--color-fondale) 82%, transparent);
+    color: var(--color-granito);
+  }
+  .btn-foto:hover {
+    background: var(--color-fondale);
+  }
+  .btn-foto:focus-visible {
+    outline-color: var(--color-luce);
+  }
   .link {
     text-decoration: underline;
     text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
@@ -200,7 +227,7 @@
 .cursore {
   appearance: none;
   width: 100%;
-  height: 1.75rem;
+  height: 2.5rem;
   background: transparent;
   cursor: pointer;
   --pista: linear-gradient(to right, currentColor var(--pct, 0%), color-mix(in srgb, currentColor 24%, transparent) var(--pct, 0%));
@@ -235,4 +262,13 @@
 .rotaia::-webkit-scrollbar { display: none; }
 @media (min-width: 1024px) {
   .rotaia { --margine: max(3.5rem, calc((100vw - 1280px) / 2)); }
+}
+
+.luoghi { scrollbar-width: none; }
+.luoghi::-webkit-scrollbar { display: none; }
+
+/* A name on a map: the lines of the slope stop short of its letters. */
+.nome-carta {
+  --alone: 0 0 5px var(--color-mare);
+  text-shadow: var(--alone), var(--alone), var(--alone), var(--alone), var(--alone), var(--alone), var(--alone), var(--alone), var(--alone), var(--alone);
 }

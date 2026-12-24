@@ -1,3 +1,5 @@
+import type { Metadata } from "next"
+
 import type { SiteConfig } from "@/types/site"
 
 export const siteConfig: SiteConfig = {
@@ -12,18 +14,28 @@ export const siteConfig: SiteConfig = {
     { label: "Visita", href: "#home" },
     { label: "Piante", href: "#piante" },
     { label: "Progetto", href: "#progetto" },
-    { label: "Ville", href: "#ville" },
     { label: "Interni", href: "#architettura" },
+    { label: "Ville", href: "#ville" },
     { label: "Seccheto", href: "#location" },
-    { label: "Disponibilità", href: "#disponibilita" },
+    { label: "Investimento", href: "#investimento" },
   ],
 }
 
 /** Sections reachable from the footer only: the header keeps the main route. */
 export const secondaryNav = [
-  { label: "Costi e rendita", href: "#investimento" },
+  { label: "Le nove ville", href: "#disponibilita" },
   { label: "Domande frequenti", href: "#domande" },
   { label: "Contatti", href: "#contatti" },
 ]
 
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://elba-villas.vercel.app"
+
+/** Title, address and link preview of an inner page. The picture is the one of the home page. */
+export function pageMetadata(title: string, description: string, path: string): Metadata {
+  const preview = { title: `${title} | ${siteConfig.name}`, description, images: ["/opengraph-image.jpg"] }
+  return {
+    title, description, alternates: { canonical: path },
+    openGraph: { ...preview, url: path, type: "website", locale: "it_IT", siteName: siteConfig.name },
+    twitter: { ...preview, card: "summary_large_image" },
+  }
+}

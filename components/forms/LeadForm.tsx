@@ -3,9 +3,10 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 
 import { Field, control, described } from "@/components/forms/Field"
+import { scenarioEvent, scenarioOpening, withoutScenario } from "@/lib/simulator"
 import { leadSchema } from "@/lib/validations"
 import { villaInquiryEvent, villas } from "@/lib/villas"
 import type { LeadFormValues } from "@/types/lead"
@@ -13,7 +14,7 @@ import type { LeadFormValues } from "@/types/lead"
 const interests = [
   { value: "acquisto", label: "Comprare casa" },
   { value: "investimento", label: "Investire" },
-  { value: "visita", label: "Visitare Seccheto" },
+  { value: "visita", label: "Visitare" },
   { value: "informazioni", label: "Informazioni" },
 ] as const
 
@@ -24,19 +25,40 @@ export function LeadForm() {
   const [failure, setFailure] = useState("")
   const [sentTo, setSentTo] = useState("")
   const done = useRef<HTMLDivElement>(null)
-  const { register, handleSubmit, reset, setValue, formState: { errors, isSubmitting } } = useForm<LeadFormValues>({
+  const { register, handleSubmit, reset, setValue, setFocus, getValues, control: fields, formState: { errors, isSubmitting } } = useForm<LeadFormValues>({
     resolver: zodResolver(leadSchema), defaultValues: blank,
   })
+  const villaId = useWatch({ control: fields, name: "villaId" })
+  const withScenario = Boolean(useWatch({ control: fields, name: "message" })?.includes(scenarioOpening))
+  const chosen = villas.find(({ id }) => id === villaId)
 
   useEffect(() => {
     function choose(event: Event) {
       const id = (event as CustomEvent<string>).detail
       if (villas.some(villa => villa.id === id)) { setSentTo(""); setValue("villaId", id, { shouldDirty: true }) }
     }
+    // The numbers of the simulator land in the message: they replace an earlier scenario and never the visitor's own words.
+    function describe(event: Event) {
+      const text = (event as CustomEvent<string>).detail
+      const own = withoutScenario(getValues("message") ?? "")
+      setSentTo("")
+      setValue("interest", "investimento", { shouldDirty: true })
+      setValue("message", [own, text].filter(Boolean).join("\n\n"), { shouldDirty: true })
+    }
     window.addEventListener(villaInquiryEvent, choose)
-    return () => window.removeEventListener(villaInquiryEvent, choose)
-  }, [setValue])
+    window.addEventListener(scenarioEvent, describe)
+    return () => {
+      window.removeEventListener(villaInquiryEvent, choose)
+      window.removeEventListener(scenarioEvent, describe)
+    }
+  }, [setValue, getValues])
   useEffect(() => { if (sentTo) done.current?.focus() }, [sentTo])
+
+  function again() {
+    setSentTo("")
+    // The form is back on the page at the next frame.
+    requestAnimationFrame(() => { document.getElementById("modulo")?.scrollIntoView(); setFocus("firstName") })
+  }
 
   async function send(values: LeadFormValues) {
     setFailure("")
@@ -49,16 +71,25 @@ export function LeadForm() {
     } catch { setFailure(unreachable) }
   }
 
-  const panel = "rounded-xl bg-granito p-6 text-mare sm:p-9"
+  const panel = "rounded-xl bg-granito p-6 text-mare sm:p-9 basso:px-8 basso:py-6"
   if (sentTo) return (
     <div ref={done} tabIndex={-1} role="status" className={`${panel} flex min-h-96 flex-col justify-center outline-none`}>
       <h3 className="titolo-2">Richiesta inviata</h3>
       <p className="testo mt-3 max-w-[44ch] text-pietra">Ti rispondiamo a {sentTo} con il dossier e le disponibilità. Se non vedi nulla, controlla anche la posta indesiderata.</p>
-      <button type="button" onClick={() => setSentTo("")} className="btn btn-linea mt-7 w-fit">Invia un’altra richiesta</button>
+      <button type="button" onClick={again} className="btn btn-linea mt-7 w-fit">Invia un’altra richiesta</button>
     </div>
   )
   return (
-    <form noValidate onSubmit={handleSubmit(send)} className={`${panel} grid gap-5`}>
+    <form id="modulo" noValidate onSubmit={handleSubmit(send)} className={`${panel} grid scroll-mt-24 gap-5 basso:scroll-mt-22 basso:gap-3.5`}>
+      {(chosen || withScenario) && (
+        <div role="status" className="-mb-1 border-b border-pietra/30 pb-4">
+          {chosen && <p className="flex flex-wrap items-baseline justify-between gap-x-4 font-heading text-2xl">
+            Richiesta per {chosen.name}
+            <button type="button" onClick={() => { setValue("villaId", ""); requestAnimationFrame(() => setFocus("villaId")) }} className="link min-h-10 font-sans text-base">Togli la scelta</button>
+          </p>}
+          {withScenario && <p className="text-pietra">I numeri del calcolo sono già nel messaggio, qui sotto.</p>}
+        </div>
+      )}
       <input tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" {...register("website")} />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="firstName" label="Nome" error={errors.firstName?.message}>
@@ -97,7 +128,7 @@ export function LeadForm() {
         </Field>
       </div>
       <Field id="message" label="Messaggio" optional error={errors.message?.message}>
-        <textarea {...described("message", errors.message?.message)} rows={3} className={`${control} py-3`} {...register("message")} />
+        <textarea {...described("message", errors.message?.message)} rows={withScenario ? 7 : 2} className={`${control} py-3`} {...register("message")} />
       </Field>
       <div>
         <label className="flex items-start gap-3">

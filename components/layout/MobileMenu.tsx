@@ -1,7 +1,7 @@
 "use client"
 
 import { Menu, X } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { useAnchor } from "@/components/layout/use-section"
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton"
@@ -15,9 +15,15 @@ export function MobileMenu({ current }: { current?: string }) {
   const [open, setOpen] = useState(false)
   const to = useAnchor()
   const close = () => setOpen(false)
+  useEffect(() => {
+    if (!open) return
+    const leave = () => setOpen(false)
+    window.addEventListener("popstate", leave)
+    return () => window.removeEventListener("popstate", leave)
+  }, [open])
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger aria-label="Apri il menu" className={`${icon} -mr-2.5 lg:hidden`}>
+      <DialogTrigger aria-label="Apri il menu" className={`${icon} -mr-2.5 xl:hidden`}>
         <Menu aria-hidden="true" className="size-6" />
       </DialogTrigger>
       <DialogContent showCloseButton={false}
