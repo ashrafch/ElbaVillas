@@ -47,7 +47,7 @@ export function SecchetoVisit() {
   const types = useRef<HTMLDivElement>(null)
   const visit = visitFor(building)
   const last = visit.length - 1
-  const index = Math.min(last, Math.round(position))
+  const index = Math.min(last, Math.max(0, Math.round(position)))
   const chapter = visit[index]
   const panorama = panoramaFor(building, index)
   const cinematic = !staticTour && !reduced
@@ -67,8 +67,8 @@ export function SecchetoVisit() {
   const arriving = position > last - .5
   const toPlans = () => window.dispatchEvent(new CustomEvent(planHomeEvent, { detail: building }))
   useEffect(() => {
-    if (arriving) window.dispatchEvent(new CustomEvent(planHomeEvent, { detail: building }))
-  }, [arriving, building])
+    if (arriving || reduced) window.dispatchEvent(new CustomEvent(planHomeEvent, { detail: building }))
+  }, [arriving, building, reduced])
   async function expand() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()

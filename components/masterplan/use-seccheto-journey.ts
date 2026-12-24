@@ -26,7 +26,8 @@ export function useSecchetoJourney(reduced: boolean) {
     // film towards the scroll position so it passes through the poses between.
     function animate(now: number) {
       glide = 0
-      const elapsed = Math.min(64, now - then)
+      // A frame can carry a time from before the scroll that asked for it: never step backwards.
+      const elapsed = Math.min(64, Math.max(0, now - then))
       then = now
       shown! += (target - shown!) * (1 - Math.exp(-elapsed / 110))
       if (Math.abs(target - shown!) < 1 / 576) shown = target // an eighth of a pose
