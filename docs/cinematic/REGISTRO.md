@@ -451,11 +451,11 @@ Ogni voce dice cosa c'era prima, cosa cambia, perché, e dove si trova il lavoro
 - **Cambia.** `use-seccheto-journey.ts` non torna mai indietro nel tempo; `SecchetoVisit.tsx` limita la tappa anche verso il basso.
 - **Verifica.** `assets/qa/orologio.mjs` forza il ritardo: la produzione si rompe, la nuova build regge. `assets/qa/caccia.mjs`, aperture con processore rallentato e salti casuali: prima della correzione l’errore è comparso, dopo 0 su 38.
 
-### Piante: su una linea lenta si entra comunque
+### Linee lente: la visita si apre sempre, le piante non aspettano
 
-- **Prima.** Il volo verso la pianta (circa 1 MB) doveva arrivare per intero. Sulla Preview, con una linea reale di circa 5 Mbit/s occupata dal filmato della visita, la pianta si apriva dopo 11–19 secondi, con la facciata ferma.
-- **Cambia.** Se il volo non parte entro 1,8 secondi, la pianta si apre in dissolvenza (`PlanFrame.tsx`). Il volo resta quando la linea lo permette.
-- **Verifica.** `assets/qa/volo.mjs`, linea simulata in locale, clic dopo 4 secondi sulla facciata: a 50 e 20 Mbit/s il volo parte (0,4 e 1 secondo), a 5 Mbit/s si entra in dissolvenza dopo 1,9 secondi. A 20 Mbit/s, con un clic quasi immediato, si entra in dissolvenza.
+- **Prima.** Ogni pezzo del filmato della visita aveva 15 secondi in tutto per arrivare: a 5 Mbit/s o meno veniva scartato e la visita non partiva mai (**succede anche nella produzione attuale** `38e262a`, provato). Saltando alle piante, cinque pezzi del filmato già coperto (circa 11 MB) continuavano a occupare la linea; il volo verso la pianta si chiedeva solo passando il mouse su un piano e la pianta aspettava il volo per intero, sulla Preview da 11 a 19 secondi.
+- **Cambia.** `seccheto-reel.ts`: il pezzo si abbandona solo se la linea tace per 15 secondi; quando la visita è coperta i download in corso si fermano e riprendono al ritorno, o dopo 6 secondi quelli che servono ad aprirla. `PlanExplorer.tsx`: i due voli della villa scelta si scaricano appena la facciata è in vista. `PlanFrame.tsx`: se il volo non parte entro 1,8 secondi, la pianta si apre in dissolvenza. Immagini, pose e tempi della visita non cambiano.
+- **Verifica**, linea simulata in locale. `visita-lenta.mjs`: visita pronta in 12, 22 e 37 secondi a 10, 5 e 3 Mbit/s (telefono 6, 11 e 17). `volo.mjs`: a 20 e 50 Mbit/s il volo parte anche con un clic dopo un secondo; a 5 si entra in dissolvenza. `ritorno-visita.mjs`: sette andate e ritorni a metà caricamento, la visita riprende sempre.
 
 ### Verifiche del 24 dicembre (build di produzione in locale)
 

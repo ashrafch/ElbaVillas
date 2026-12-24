@@ -7,12 +7,12 @@ import styles from "./plans.module.css"
 
 type Props = { home: Home; hover?: Floor; onHover: (floor?: Floor) => void; onEnter: (floor: Floor) => void }
 
-// The flight is fetched once the visitor points at a floor, so it starts at once on click.
+// The flights are fetched while the visitor looks at the facade, the floor pointed at first.
 const warmed = new Set<string>()
-function warm(src: string) {
+export async function warm(src: string) {
   if (warmed.has(src)) return
   warmed.add(src)
-  fetch(src).catch(() => warmed.delete(src))
+  await fetch(src).then(response => response.arrayBuffer()).catch(() => warmed.delete(src))
 }
 
 /** The floors drawn on the dusk facade: pointing lights one up, a click flies into it. */
@@ -21,7 +21,7 @@ export function PlanBands({ home, hover, onHover, onEnter }: Props) {
   return <svg className={styles.bands} viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
     {floors.map(({ id, label }) => {
       const points = band(home, id).map(p => p.join(",")).join(" ")
-      const point = () => { onHover(id); warm(flight(home, id)) }
+      const point = () => { onHover(id); void warm(flight(home, id)) }
       return <polygon key={`${home}-${id}`} points={points} className={styles.band} data-on={hover === id}
         onPointerEnter={point} onPointerLeave={() => onHover(undefined)} onClick={() => onEnter(id)}>
         <title>{label}</title>
@@ -41,7 +41,7 @@ export function PlanFacade({ home, hover, onHover, onEnter }: Props) {
       <p className={styles.captionMeta}>Tocca un piano per entrare: sono {total} m² interni in tutto.</p>
       <div className={styles.floorKeys} tabIndex={-1} data-arrivo role="group" aria-label="Scegli il piano">
         {all.map(f => <button key={f.id} type="button" data-on={hover === f.id}
-          onPointerEnter={() => { onHover(f.id); warm(flight(home, f.id)) }} onPointerLeave={() => onHover(undefined)}
+          onPointerEnter={() => { onHover(f.id); void warm(flight(home, f.id)) }} onPointerLeave={() => onHover(undefined)}
           onClick={() => onEnter(f.id)}>{f.label}</button>)}
       </div>
     </div>

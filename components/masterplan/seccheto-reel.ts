@@ -5,6 +5,16 @@ export type Format = keyof typeof studyFormats
 type Deferred = { promise: Promise<void>; resolve: () => void; reject: (error: unknown) => void }
 export type Cursor = { plate: string; frame: number }
 
+async function readAll(response: Response, alive: () => void) {
+  const reader = response.body!.getReader()
+  const parts: Uint8Array<ArrayBuffer>[] = []
+  for (let next = await reader.read(); !next.done; next = await reader.read()) {
+    alive()
+    parts.push(next.value)
+  }
+  return new Uint8Array(await new Blob(parts).arrayBuffer())
+}
+
 // Keep compressed WebPs for both paths. Only the current frame and its neighbours
 // are expanded into bitmaps. Never mount a different renderer while decoding.
 // The visit opens once the first three sheets of the current path, the first of
@@ -26,6 +36,11 @@ export function createReel(format: Format) {
   const { signal } = controller
   let wake = () => {}
   let paused = false
+  // Just covered: the line goes to the plans' own images and flights for a few seconds.
+  let quiet = false
+  let timers: ReturnType<typeof setTimeout>[] = []
+  const inflight = new Set<AbortController>()
+  let opening = new Set<Sheet>()
   let wanted = new Set<string>()
   const decoders = 4
   let cursor: Cursor = { plate: sheets[0].plate.name, frame: 0 }
@@ -48,6 +63,7 @@ export function createReel(format: Format) {
 
   // The visitor reads forward, so sheets ahead count half as far as sheets behind.
   function nextSheet() {
+    if (quiet) return
     while (urgent.length && started.has(urgent[0])) urgent.shift()
     if (urgent.length) return urgent.shift()
     if (paused) return
@@ -66,30 +82,40 @@ export function createReel(format: Format) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const timeout = new AbortController()
       const abort = () => timeout.abort()
+      inflight.add(timeout)
       signal.addEventListener("abort", abort, { once: true })
-      const timer = setTimeout(abort, 15000)
+      // A slow line is fine, a silent one is not: the clock restarts at every piece of data.
+      let timer = setTimeout(abort, 15000)
+      const alive = () => { clearTimeout(timer); timer = setTimeout(abort, 15000) }
       try {
         const response = await fetch("/seccheto/studio/" + name, {
           signal: timeout.signal, cache: attempt ? "reload" : "default",
         })
         if (!response.ok) throw Error(name)
-        const bytes = new Uint8Array(await response.arrayBuffer())
+        const bytes = await readAll(response, alive)
         const count = Math.min(plate.chunkSize, plate.last-start)
         const offsets = splitPacket(bytes,count)
-        if (signal.aborted) return
+        if (signal.aborted) return false
         const packet = new Blob([bytes])
         for (let i=0; i<count; i++) {
           files.set(plate.name + "/" + (start+i), packet.slice(offsets[i],offsets[i+1],"image/webp"))
         }
         arrival(sheet).resolve()
-        return
+        return true
       } catch (error) {
+        if (timeout.signal.reason === "covered" && !signal.aborted) {
+          // Interrupted for the plans: back in the queue, its waiters keep waiting.
+          started.delete(sheet)
+          if (opening.has(sheet)) urgent.push(sheet)
+          return false
+        }
         if (signal.aborted || attempt) {
           arrival(sheet).reject(error)
           throw error
         }
       } finally {
         clearTimeout(timer)
+        inflight.delete(timeout)
         signal.removeEventListener("abort",abort)
       }
     }
@@ -98,7 +124,7 @@ export function createReel(format: Format) {
   // Resolves when the visit can open; `failed` hears of any later sheet that cannot load.
   function load(origin: Cursor, progress: (percent: number) => void, failed: (error: unknown) => void) {
     cursor = origin
-    const opening = new Set(Object.values(cycleRoutes).flatMap(plate =>
+    opening = new Set(Object.values(cycleRoutes).flatMap(plate =>
       sheets.filter(s => s.plate === plate).slice(0, plate.name === origin.plate ? 3 : 1)))
     const here = sheetOf(origin)
     if (here) opening.add(here)
@@ -109,9 +135,9 @@ export function createReel(format: Format) {
       for (let sheet = nextSheet(); sheet && !signal.aborted; sheet = nextSheet()) {
         busy()
         started.add(sheet)
-        await fetchSheet(sheet)
+        const arrived = await fetchSheet(sheet)
         if (signal.aborted) return
-        if (opening.has(sheet)) progress(Math.floor(99 * ++complete / opening.size))
+        if (arrived && opening.has(sheet)) progress(Math.floor(99 * ++complete / opening.size))
       }
     }
     // Workers stop when the path is in; choosing the other home starts them again.
@@ -160,7 +186,7 @@ export function createReel(format: Format) {
       // Not downloaded yet: fetch its sheet next and keep showing the last pose.
       const sheet = sheetOf(cursor)!
       // Poses a fast scroll has already passed lose their turn.
-      if (!started.has(sheet)) { urgent.splice(0, urgent.length, sheet); wake() }
+      if (!started.has(sheet)) { urgent.splice(0, urgent.length, sheet, ...urgent.filter(s => opening.has(s) && s !== sheet)); wake() }
       return arrival(sheet).promise.then(() => undefined)
     }
     // A long fling can cross dozens of frames in a second. Avoid a backlog.
@@ -176,14 +202,24 @@ export function createReel(format: Format) {
 
   function dispose() {
     controller.abort()
+    timers.forEach(clearTimeout)
     files.clear()
     decoded.forEach(bitmap => bitmap.close())
     decoded.clear()
   }
-  // Once covered, the visit leaves the line to the plans; it picks up again when it comes back.
+  // Once covered, the visit leaves the line to the plans, dropping what it was downloading;
+  // it picks up again when it comes back. What it needs to open arrives after a few seconds.
   function pause(value: boolean) {
+    if (value === paused) return
     paused = value
-    if (!value) wake()
+    timers.forEach(clearTimeout)
+    timers = []
+    quiet = false
+    if (!value) return wake()
+    timers.push(
+      setTimeout(() => { quiet = true; inflight.forEach(request => request.abort("covered")) }, 250),
+      setTimeout(() => { quiet = false; wake() }, 6000),
+    )
   }
   return { load, focus, pause, dispose, get: (name: string) => decoded.get(name) }
 }

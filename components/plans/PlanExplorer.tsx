@@ -4,8 +4,8 @@ import { ArrowLeft, Box, Moon, Rotate3D, Sun } from "lucide-react"
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react"
 
 import { SecchetoModel } from "@/components/masterplan/SecchetoModel"
-import { type Floor, type Home, type Room, floors, planHomeEvent, roomsOf } from "@/lib/seccheto-plans"
-import { PlanBands, PlanFacade } from "./PlanFacade"
+import { type Floor, type Home, type Room, flight, floors, planHomeEvent, roomsOf } from "@/lib/seccheto-plans"
+import { PlanBands, PlanFacade, warm } from "./PlanFacade"
 import { PlanFrame } from "./PlanFrame"
 import { PlanPanorama } from "./PlanPanorama"
 import { PlanStage } from "./PlanStage"
@@ -44,6 +44,15 @@ export function PlanExplorer() {
     window.addEventListener(planHomeEvent, choose)
     return () => window.removeEventListener(planHomeEvent, choose)
   }, [home])
+  // Facade on screen: have its two flights ready before the click, one after the other.
+  useEffect(() => {
+    if (waiting || scene !== "facade" || calm()) return
+    let left = false
+    const timer = window.setTimeout(async () => {
+      for (const { id } of floors) if (!left) await warm(flight(home, id))
+    }, 300)
+    return () => { left = true; window.clearTimeout(timer) }
+  }, [waiting, scene, home])
   // The control that starts a flight goes away with it: on landing the focus moves to what replaced it.
   const travelled = useRef(false)
   useEffect(() => {
