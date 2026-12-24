@@ -1,10 +1,13 @@
 "use client"
 
 import Image from "next/image"
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useEffect, useRef, useState } from "react"
 
 import { type Floor, type Home, duskFacade, flight, floors, planImage } from "@/lib/seccheto-plans"
 import styles from "./plans.module.css"
+
+// On a slow line nobody waits in front of a still facade: past this the plan opens in a dissolve.
+const patience = 1800
 
 type Props = {
   home: Home; floor: Floor; light: number
@@ -30,6 +33,13 @@ export function PlanFrame({ home, floor, light, scene, onLanded, children }: Pro
   const [rolling, setRolling] = useState("")
   const film = scene === "in" || scene === "out" ? flight(home, floor, scene === "out") : ""
   const playing = film !== "" && rolling === film
+  const landed = useRef(onLanded)
+  useEffect(() => { landed.current = onLanded })
+  useEffect(() => {
+    if (!film || playing) return
+    const timer = window.setTimeout(() => landed.current(), patience)
+    return () => window.clearTimeout(timer)
+  }, [film, playing])
   const facadeOn = scene === "facade" || scene === "out" || (scene === "in" && !playing)
   const topOn = scene === "plan" || (scene === "out" && !playing)
   const video = film || rolling
